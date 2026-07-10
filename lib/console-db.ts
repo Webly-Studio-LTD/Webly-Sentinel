@@ -1,0 +1,367 @@
+// Console data layer. All access via the service role (RLS has no policies),
+// so EVERY read/write must be scoped by the operator's user id or a site the
+// operator owns. Server-side only.
+
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import type { Teardown } from "./types";
+
+let client: SupabaseClient | null = null;
+
+function svc(): SupabaseClient {
+  const url = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) throw new Error("Supabase server credentials are not configured");
+  if (!client) client = createClient(url, key, { auth: { persistSession: false } });
+  return client;
+}
+
+export interface SiteRow {
+  id: string;
+  user_id: string;
+  url: string;
+  property_string: string | null;
+  gsc_connected: boolean;
+  wp_connected: boolean;
+  platform_detected: string | null;
+  plugin_token: string;
+  created_at: string;
+}
+
+export interface SettingsRow {
+  site_id: string;
+  master_lock: boolean;
+  pro_view: boolean;
+  auto_paused: boolean;
+}
+
+export interface ChangeRow {
+  id: string;
+  site_id: string;
+  kind: "meta" | "title" | "link" | "content";
+  status: "pending" | "approved" | "published" | "reverted";
+  target: string | null;
+  before: Record<string, unknown> | null;
+  after: Record<string, unknown> | null;
+  diff: { removed: string; added: string; label: string } | null;
+  source: "manual" | "auto";
+  created_at: string;
+  approved_at: string | null;
+  published_at: string | null;
+  reverted_at: string | null;
+}
+
+export interface DraftRow {
+  id: string;
+  site_id: string;
+  change_id: string | null;
+  title: string;
+  body: string;
+  meta_description: string | null;
+  target_keyword: string;
+  status: string;
+  wp_draft_id: string | null;
+  created_at: string;
+}
+
+export interface BrandRow {
+  site_id: string;
+  summary: string | null;
+  positioning: string | null;
+  audience: string | null;
+  tone: string | null;
+  focus_keywords: string[];
+}
+
+function fail(op: string, error: { message: string } | null): never {
+  throw new Error(`${op} failed: ${error?.message ?? "unknown"}`);
+}
+
+// ── Sites ───────────────────────────────────────────────────────────────
+
+export async function listSitesFor(userId: string): Promise<SiteRow[]> {
+  const { data, error } = await svc()
+    .from("sentinal_sites")
+    .select("*")
+    .eq("user_id", userId)
+    .order("created_at");
+  if (error) fail("listSites", error);
+  return data as SiteRow[];
+}
+
+export async function getSiteFor(userId: string, siteId: string): Promise<SiteRow | null> {
+  const { data, error } = await svc()
+    .from("sentinal_sites")
+    .select("*")
+    .eq("id", siteId)
+    .eq("user_id", userId)
+    .maybeSingle();
+  if (error) fail("getSite", error);
+  return (data as SiteRow) ?? null;
+}
+
+export async function createSite(userId: string, url: string): Promise<SiteRow> {
+  const { data, error } = await svc()
+    .from("sentinal_sites")
+    .insert({ user_id: userId, url })
+    .select("*")
+    .single();
+  if (error) fail("createSite", error);
+  // settings row exists from birth
+  await svc().from("sentinal_settings").insert({ site_id: (data as SiteRow).id });
+  return data as SiteRow;
+}
+
+export async function updateSite(
+  siteId: string,
+  patch: Partial<Pick<SiteRow, "property_string" | "gsc_connected" | "wp_connected" | "platform_detected">>,
+): Promise<void> {
+  const { error } = await svc().from("sentinal_sites").update(patch).eq("id", siteId);
+  if (error) fail("updateSite", error);
+}
+
+// ── Teardowns (site-scoped) ─────────────────────────────────────────────
+
+export async function saveSiteTeardown(siteId: string, t: Teardown): Promise<string> {
+  const { data, error } = await svc()
+    .from("sentinal_teardowns")
+    .insert({
+      domain: t.domain,
+      report: t,
+      opportunity_score: t.opportunityScore,
+      est_monthly_traffic_uplift: t.estMonthlyTrafficUplift,
+      fetch_failed: t.fetchFailed ?? false,
+      site_id: siteId,
+    })
+    .select("id")
+    .single();
+  if (error) fail("saveSiteTeardown", error);
+  return data.id as string;
+}
+
+export async function latestSiteTeardown(
+  siteId: string,
+): Promise<{ id: string; report: Teardown; created_at: string } | null> {
+  const { data, error } = await svc()
+    .from("sentinal_teardowns")
+    .select("id, report, created_at")
+    .eq("site_id", siteId)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error) fail("latestSiteTeardown", error);
+  return data as { id: string; report: Teardown; created_at: string } | null;
+}
+
+// ── Brand ───────────────────────────────────────────────────────────────
+
+export async function upsertBrand(siteId: string, brand: Partial<Omit<BrandRow, "site_id">>) {
+  const { error } = await svc()
+    .from("sentinal_brand")
+    .upsert({ site_id: siteId, ...brand, updated_at: new Date().toISOString() });
+  if (error) fail("upsertBrand", error);
+}
+
+export async function getBrand(siteId: string): Promise<BrandRow | null> {
+  const { data, error } = await svc()
+    .from("sentinal_brand")
+    .select("site_id, summary, positioning, audience, tone, focus_keywords")
+    .eq("site_id", siteId)
+    .maybeSingle();
+  if (error) fail("getBrand", error);
+  return (data as BrandRow) ?? null;
+}
+
+// ── Settings ────────────────────────────────────────────────────────────
+
+export async function getSettings(siteId: string): Promise<SettingsRow> {
+  const { data, error } = await svc()
+    .from("sentinal_settings")
+    .select("site_id, master_lock, pro_view, auto_paused")
+    .eq("site_id", siteId)
+    .maybeSingle();
+  if (error) fail("getSettings", error);
+  if (data) return data as SettingsRow;
+  const { data: created, error: insErr } = await svc()
+    .from("sentinal_settings")
+    .insert({ site_id: siteId })
+    .select("site_id, master_lock, pro_view, auto_paused")
+    .single();
+  if (insErr) fail("getSettings:insert", insErr);
+  return created as SettingsRow;
+}
+
+export async function updateSettings(
+  siteId: string,
+  patch: Partial<Pick<SettingsRow, "master_lock" | "pro_view" | "auto_paused">>,
+): Promise<void> {
+  const { error } = await svc()
+    .from("sentinal_settings")
+    .update({ ...patch, updated_at: new Date().toISOString() })
+    .eq("site_id", siteId);
+  if (error) fail("updateSettings", error);
+}
+
+// ── Issues ──────────────────────────────────────────────────────────────
+
+export async function insertIssues(
+  siteId: string,
+  issues: { type: string; severity?: string; detail: string }[],
+): Promise<void> {
+  if (!issues.length) return;
+  const { error } = await svc()
+    .from("sentinal_issues")
+    .insert(issues.map((i) => ({ site_id: siteId, ...i })));
+  if (error) fail("insertIssues", error);
+}
+
+export async function listIssues(siteId: string) {
+  const { data, error } = await svc()
+    .from("sentinal_issues")
+    .select("*")
+    .eq("site_id", siteId)
+    .order("detected_at", { ascending: false });
+  if (error) fail("listIssues", error);
+  return data;
+}
+
+// ── GSC snapshots ───────────────────────────────────────────────────────
+
+export async function upsertSnapshot(
+  siteId: string,
+  snap: {
+    date: string;
+    clicks: number;
+    impressions: number;
+    ctr: number;
+    position: number;
+    top_queries: unknown;
+  },
+): Promise<void> {
+  const { error } = await svc()
+    .from("sentinal_gsc_snapshots")
+    .upsert({ site_id: siteId, ...snap }, { onConflict: "site_id,date" });
+  if (error) fail("upsertSnapshot", error);
+}
+
+// ── Changes (the write queue) ───────────────────────────────────────────
+
+export async function insertChanges(
+  siteId: string,
+  changes: Array<
+    Pick<ChangeRow, "kind" | "target" | "before" | "after" | "diff"> & {
+      source?: "manual" | "auto";
+      status?: "pending" | "approved";
+    }
+  >,
+): Promise<number> {
+  if (!changes.length) return 0;
+  const { error, count } = await svc()
+    .from("sentinal_changes")
+    .insert(
+      changes.map((c) => ({ site_id: siteId, source: "manual", ...c })),
+      { count: "exact" },
+    );
+  if (error) fail("insertChanges", error);
+  return count ?? changes.length;
+}
+
+export async function listChanges(siteId: string): Promise<ChangeRow[]> {
+  const { data, error } = await svc()
+    .from("sentinal_changes")
+    .select("*")
+    .eq("site_id", siteId)
+    .order("created_at", { ascending: false });
+  if (error) fail("listChanges", error);
+  return data as ChangeRow[];
+}
+
+export async function getChange(siteId: string, changeId: string): Promise<ChangeRow | null> {
+  const { data, error } = await svc()
+    .from("sentinal_changes")
+    .select("*")
+    .eq("id", changeId)
+    .eq("site_id", siteId)
+    .maybeSingle();
+  if (error) fail("getChange", error);
+  return (data as ChangeRow) ?? null;
+}
+
+export async function setChangeStatus(
+  siteId: string,
+  changeId: string,
+  status: ChangeRow["status"],
+): Promise<void> {
+  const stamp: Record<string, string> = {};
+  if (status === "approved") stamp.approved_at = new Date().toISOString();
+  if (status === "published") stamp.published_at = new Date().toISOString();
+  if (status === "reverted") stamp.reverted_at = new Date().toISOString();
+  const { error } = await svc()
+    .from("sentinal_changes")
+    .update({ status, ...stamp })
+    .eq("id", changeId)
+    .eq("site_id", siteId);
+  if (error) fail("setChangeStatus", error);
+}
+
+/** Count of changes approved/published in the last hour — the auto-mode kill switch input. */
+export async function recentChangeCount(siteId: string): Promise<number> {
+  const oneHourAgo = new Date(Date.now() - 3600_000).toISOString();
+  const { count, error } = await svc()
+    .from("sentinal_changes")
+    .select("id", { count: "exact", head: true })
+    .eq("site_id", siteId)
+    .gte("approved_at", oneHourAgo);
+  if (error) fail("recentChangeCount", error);
+  return count ?? 0;
+}
+
+// ── Drafts ──────────────────────────────────────────────────────────────
+
+export async function insertDraft(
+  siteId: string,
+  draft: Pick<DraftRow, "title" | "body" | "meta_description" | "target_keyword"> & {
+    change_id?: string | null;
+  },
+): Promise<DraftRow> {
+  const { data, error } = await svc()
+    .from("sentinal_drafts")
+    .insert({ site_id: siteId, ...draft })
+    .select("*")
+    .single();
+  if (error) fail("insertDraft", error);
+  return data as DraftRow;
+}
+
+export async function listSiteDrafts(siteId: string): Promise<DraftRow[]> {
+  const { data, error } = await svc()
+    .from("sentinal_drafts")
+    .select("*")
+    .eq("site_id", siteId)
+    .order("created_at", { ascending: false });
+  if (error) fail("listSiteDrafts", error);
+  return data as DraftRow[];
+}
+
+// ── Plugin channel ──────────────────────────────────────────────────────
+
+export async function getSiteByPluginToken(token: string): Promise<SiteRow | null> {
+  const { data, error } = await svc()
+    .from("sentinal_sites")
+    .select("*")
+    .eq("plugin_token", token)
+    .maybeSingle();
+  if (error) fail("getSiteByPluginToken", error);
+  return (data as SiteRow) ?? null;
+}
+
+export async function listApprovedChanges(siteId: string): Promise<ChangeRow[]> {
+  const { data, error } = await svc()
+    .from("sentinal_changes")
+    .select("*")
+    .eq("site_id", siteId)
+    .eq("status", "approved")
+    .order("created_at")
+    .limit(10); // blast-radius cap per poll
+  if (error) fail("listApprovedChanges", error);
+  return data as ChangeRow[];
+}

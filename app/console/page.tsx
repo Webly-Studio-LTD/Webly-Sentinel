@@ -1,7 +1,14 @@
 import Link from "next/link";
-import { MOCK_SITES } from "@/lib/mock-console";
+import { listSitesFor } from "@/lib/console-db";
+import { requireOperator } from "@/lib/console-helpers";
 
-export default function SitesIndex() {
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+export default async function SitesIndex() {
+  const user = await requireOperator();
+  const sites = await listSitesFor(user.id);
+
   return (
     <main className="mx-auto max-w-3xl px-4 py-10 sm:px-8 sm:py-12">
       <header className="mb-8 flex items-end justify-between gap-4">
@@ -10,46 +17,62 @@ export default function SitesIndex() {
           <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight">Sites</h1>
           <p className="mt-2 text-sm text-muted">Every site Sentinal is watching.</p>
         </div>
-        <button
-          type="button"
-          disabled
-          title="Add-site flow arrives in Phase 2"
-          className="shrink-0 cursor-not-allowed rounded-md bg-ink px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.2em] text-paper opacity-50"
+        <Link
+          href="/console/add-site"
+          className="shrink-0 rounded-md bg-ink px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.2em] text-paper transition-colors hover:bg-panel focus:outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
         >
           + Add site
-        </button>
+        </Link>
       </header>
 
-      <ul className="overflow-hidden rounded-lg border border-hairline bg-white shadow-sm">
-        {MOCK_SITES.map((site, i) => (
-          <li key={site.id} className={i > 0 ? "border-t border-hairline" : ""}>
-            <Link
-              href={`/console/sites/${site.id}/dashboard`}
-              className="flex items-center justify-between gap-4 px-5 py-4 transition-colors hover:bg-paper focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-signal"
-            >
-              <div className="flex min-w-0 items-center gap-3">
-                <span
-                  aria-hidden
-                  className={`h-2 w-2 shrink-0 rounded-full ${
-                    site.status === "healthy" ? "bg-good" : "bg-warn"
-                  }`}
-                />
-                <div className="min-w-0">
-                  <p className="truncate font-mono text-sm text-ink">{site.url}</p>
-                  <p className="mt-0.5 truncate text-xs text-muted">{site.statusNote}</p>
+      {sites.length === 0 ? (
+        <div className="rounded-lg border border-dashed border-ink/15 px-6 py-16 text-center">
+          <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-muted">
+            No sites yet
+          </p>
+          <p className="mx-auto mt-2 max-w-md text-sm text-muted">
+            Add your first site — Sentinal will run its teardown and start watching it.
+          </p>
+          <Link
+            href="/console/add-site"
+            className="mt-6 inline-block rounded-md bg-ink px-6 py-3 font-mono text-xs uppercase tracking-[0.2em] text-paper transition-colors hover:bg-panel"
+          >
+            Add your first site
+          </Link>
+        </div>
+      ) : (
+        <ul className="overflow-hidden rounded-lg border border-hairline bg-white shadow-sm">
+          {sites.map((site, i) => (
+            <li key={site.id} className={i > 0 ? "border-t border-hairline" : ""}>
+              <Link
+                href={`/console/sites/${site.id}/dashboard`}
+                className="flex items-center justify-between gap-4 px-5 py-4 transition-colors hover:bg-paper focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-signal"
+              >
+                <div className="flex min-w-0 items-center gap-3">
+                  <span
+                    aria-hidden
+                    className={`h-2 w-2 shrink-0 rounded-full ${
+                      site.gsc_connected ? "bg-good" : "bg-warn"
+                    }`}
+                  />
+                  <div className="min-w-0">
+                    <p className="truncate font-mono text-sm text-ink">{site.url}</p>
+                    <p className="mt-0.5 truncate text-xs text-muted">
+                      {site.gsc_connected
+                        ? "Search data connected"
+                        : "Not connected to Search Console yet"}
+                      {site.wp_connected ? " · WordPress linked" : ""}
+                    </p>
+                  </div>
                 </div>
-              </div>
-              <span aria-hidden className="font-mono text-xs text-muted">
-                →
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-
-      <p className="mt-4 font-mono text-[10px] uppercase tracking-[0.15em] text-muted">
-        Phase 1 — hardcoded sites. Phase 2 wires auth + the add-site flow.
-      </p>
+                <span aria-hidden className="font-mono text-xs text-muted">
+                  →
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
     </main>
   );
 }

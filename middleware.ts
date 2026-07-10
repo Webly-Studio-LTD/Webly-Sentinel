@@ -1,29 +1,64 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { createServerClient } from "@supabase/ssr";
 import { SESSION_COOKIE, safeEqual, sessionToken } from "@/lib/auth";
 
-// Everything is gated except the login flow. Two ways in:
-//   1. Browser session cookie (set by /api/login with SENTINAL_ADMIN_PASSWORD)
-//   2. x-sentinal-key header matching SENTINAL_API_KEY (server-to-server, e.g.
-//      the Webly site triggering a scan at checkout)
-// If SENTINAL_ADMIN_PASSWORD is unset (bare local dev), the gate is open.
+// Two auth perimeters:
+//
+//  /console/**, /api/console/**  → Supabase auth (the operator account).
+//  everything else               → the standalone Sentinal gate:
+//      1. session cookie from /api/login (SENTINAL_ADMIN_PASSWORD)
+//      2. x-sentinal-key header (server-to-server, e.g. the Webly site)
+//  /api/plugin/** → its own per-site plugin token, checked in the route.
 
-const PUBLIC_PATHS = new Set(["/login", "/api/login"]);
+const PUBLIC_PATHS = new Set(["/login", "/api/login", "/console/login"]);
+
+async function consoleAuth(req: NextRequest): Promise<NextResponse> {
+  const res = NextResponse.next({ request: req });
+  const supabase = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      cookies: {
+        getAll: () => req.cookies.getAll(),
+        setAll: (list) =>
+          list.forEach(({ name, value, options }) => res.cookies.set(name, value, options)),
+      },
+    },
+  );
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (user) return res;
+
+  if (req.nextUrl.pathname.startsWith("/api/")) {
+    return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
+  }
+  const login = req.nextUrl.clone();
+  login.pathname = "/console/login";
+  login.search = "";
+  return NextResponse.redirect(login);
+}
 
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
   if (PUBLIC_PATHS.has(pathname)) return NextResponse.next();
 
-  const expected = await sessionToken();
-  if (!expected) return NextResponse.next(); // auth not configured — open (dev)
+  // Plugin channel authenticates per-site inside the route handlers
+  if (pathname.startsWith("/api/plugin/")) return NextResponse.next();
 
-  // Machine access for the Webly site
+  if (pathname.startsWith("/console") || pathname.startsWith("/api/console")) {
+    return consoleAuth(req);
+  }
+
+  const expected = await sessionToken();
+  if (!expected) return NextResponse.next(); // standalone auth not configured — open (dev)
+
   const apiKey = process.env.SENTINAL_API_KEY;
   const headerKey = req.headers.get("x-sentinal-key");
   if (apiKey && headerKey && safeEqual(headerKey, apiKey)) {
     return NextResponse.next();
   }
 
-  // Browser session
   const cookie = req.cookies.get(SESSION_COOKIE)?.value;
   if (cookie && safeEqual(cookie, expected)) return NextResponse.next();
 
@@ -37,6 +72,5 @@ export async function middleware(req: NextRequest) {
 }
 
 export const config = {
-  // Gate everything except Next internals and static assets
   matcher: ["/((?!_next/|favicon.ico|.*\\.(?:png|jpg|svg|ico|webp)$).*)"],
 };

@@ -1,8 +1,9 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { MOCK_SITES } from "@/lib/mock-console";
+import { supabaseBrowser } from "@/lib/supabase/browser";
 
 const SECTIONS = [
   { slug: "dashboard", label: "Dashboard" },
@@ -12,6 +13,11 @@ const SECTIONS = [
   { slug: "site", label: "Your site" },
   { slug: "settings", label: "Settings" },
 ];
+
+interface NavSite {
+  id: string;
+  url: string;
+}
 
 function RadarLogo() {
   return (
@@ -24,7 +30,6 @@ function RadarLogo() {
       strokeLinecap="round"
       aria-hidden
     >
-      {/* radar arcs + sweep, à la tabler radar-2 */}
       <path d="M12 3 a9 9 0 0 1 9 9" />
       <path d="M12 7 a5 5 0 0 1 5 5" />
       <circle cx="12" cy="12" r="1" fill="#0AA6B8" stroke="none" />
@@ -61,9 +66,28 @@ function NavLink({
 export default function ConsoleLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
+  const [sites, setSites] = useState<NavSite[]>([]);
+
+  const isLogin = pathname === "/console/login";
   const match = pathname.match(/^\/console\/sites\/([^/]+)(?:\/([^/]+))?/);
   const siteId = match?.[1] ?? null;
   const section = match?.[2] ?? "dashboard";
+
+  useEffect(() => {
+    if (isLogin) return;
+    fetch("/api/console/sites")
+      .then((r) => (r.ok ? r.json() : { sites: [] }))
+      .then((d) => setSites((d.sites ?? []).map((s: NavSite) => ({ id: s.id, url: s.url }))))
+      .catch(() => {});
+  }, [isLogin, pathname]);
+
+  async function signOut() {
+    await supabaseBrowser().auth.signOut();
+    router.push("/console/login");
+    router.refresh();
+  }
+
+  if (isLogin) return <>{children}</>;
 
   return (
     <div className="min-h-screen bg-paper md:grid md:grid-cols-[230px_1fr]">
@@ -77,7 +101,7 @@ export default function ConsoleLayout({ children }: { children: React.ReactNode 
           <span className="font-display text-lg font-semibold tracking-tight">Sentinal</span>
         </Link>
 
-        {siteId && (
+        {siteId && sites.length > 0 && (
           <div className="px-4 pb-3">
             <label htmlFor="site-switcher" className="sr-only">
               Current site
@@ -88,7 +112,7 @@ export default function ConsoleLayout({ children }: { children: React.ReactNode 
               onChange={(e) => router.push(`/console/sites/${e.target.value}/${section}`)}
               className="w-full rounded-md border border-paper/15 bg-panel px-2 py-2 font-mono text-xs text-paper focus:outline-none focus-visible:ring-2 focus-visible:ring-signal"
             >
-              {MOCK_SITES.map((s) => (
+              {sites.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.url}
                 </option>
@@ -117,9 +141,13 @@ export default function ConsoleLayout({ children }: { children: React.ReactNode 
         </nav>
 
         <div className="hidden md:mt-auto md:block">
-          <p className="px-5 pb-5 font-mono text-[9px] uppercase tracking-[0.2em] text-paper/30">
-            v3 · Phase 1 · mock data
-          </p>
+          <button
+            type="button"
+            onClick={signOut}
+            className="mx-3 mb-3 rounded-md px-3 py-2 text-left font-mono text-[10px] uppercase tracking-[0.18em] text-paper/40 transition-colors hover:text-paper focus:outline-none focus-visible:ring-2 focus-visible:ring-signal"
+          >
+            Sign out
+          </button>
         </div>
       </aside>
 
