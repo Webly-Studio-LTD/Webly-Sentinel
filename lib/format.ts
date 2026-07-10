@@ -36,6 +36,20 @@ export function formatPositionDelta(current: number, previous: number): Delta | 
   };
 }
 
+/**
+ * Simple-view rank translation: position → "Page N", with a climbing flag
+ * when position improved (lower) vs the previous period.
+ */
+export function formatRankPage(
+  position: number,
+  prevPosition: number,
+): { page: string; climbing: boolean } {
+  return {
+    page: `Page ${Math.max(1, Math.ceil(position / 10))}`,
+    climbing: prevPosition > position,
+  };
+}
+
 export const fmtInt = (n: number) => Math.round(n).toLocaleString("en-US");
 export const fmtCtr = (ctr: number) => `${(ctr * 100).toFixed(1)}%`;
 export const fmtPos = (p: number) => p.toFixed(1);
