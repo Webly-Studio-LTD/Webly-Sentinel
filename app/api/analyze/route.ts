@@ -11,11 +11,19 @@ export const maxDuration = 60;
 
 export async function POST(req: Request) {
   let domainInput: unknown;
+  let clientIdInput: unknown;
   try {
-    ({ domain: domainInput } = await req.json());
+    ({ domain: domainInput, clientId: clientIdInput } = await req.json());
   } catch {
     return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
   }
+
+  // Optional: the Webly site passes the purchasing customer's profile id
+  const clientId =
+    typeof clientIdInput === "string" &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(clientIdInput)
+      ? clientIdInput
+      : undefined;
 
   if (typeof domainInput !== "string" || !domainInput.trim()) {
     return NextResponse.json({ error: "A domain is required" }, { status: 400 });
@@ -49,7 +57,7 @@ export async function POST(req: Request) {
     // Persist when storage is configured; a save failure never fails the scan.
     let id: string | null = null;
     try {
-      id = await saveTeardown(teardown);
+      id = await saveTeardown(teardown, clientId);
     } catch (err) {
       console.error("[analyze] save failed:", err);
     }

@@ -13,6 +13,7 @@ export interface TeardownRow {
   est_monthly_traffic_uplift: number;
   fetch_failed: boolean;
   created_at: string;
+  client_id: string | null; // set when the teardown belongs to a Webly customer
 }
 
 let client: SupabaseClient | null = null;
@@ -33,7 +34,7 @@ export function isDbConfigured(): boolean {
 }
 
 /** Persist a teardown; returns the new row id, or null when storage isn't configured. */
-export async function saveTeardown(t: Teardown): Promise<string | null> {
+export async function saveTeardown(t: Teardown, clientId?: string): Promise<string | null> {
   const c = db();
   if (!c) return null;
   const { data, error } = await c
@@ -44,6 +45,7 @@ export async function saveTeardown(t: Teardown): Promise<string | null> {
       opportunity_score: t.opportunityScore,
       est_monthly_traffic_uplift: t.estMonthlyTrafficUplift,
       fetch_failed: t.fetchFailed ?? false,
+      client_id: clientId ?? null,
     })
     .select("id")
     .single();
@@ -56,7 +58,9 @@ export async function listTeardowns(): Promise<TeardownRow[]> {
   if (!c) return [];
   const { data, error } = await c
     .from(TABLE)
-    .select("id, domain, opportunity_score, est_monthly_traffic_uplift, fetch_failed, created_at")
+    .select(
+      "id, domain, opportunity_score, est_monthly_traffic_uplift, fetch_failed, created_at, client_id",
+    )
     .order("created_at", { ascending: false })
     .limit(200);
   if (error) throw new Error(`Failed to list teardowns: ${error.message}`);
