@@ -74,7 +74,7 @@ export default function ContentPanel({
           value={keyword}
           onChange={(e) => setKeyword(e.target.value)}
           placeholder="target keyword"
-          className="w-full rounded-md border border-ink/15 bg-white px-4 py-3 font-mono text-sm text-ink placeholder:text-muted/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
+          className="w-full rounded-md border border-ink/15 bg-card px-4 py-3 font-mono text-sm text-ink placeholder:text-muted/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
         />
         <button
           type="submit"
@@ -116,7 +116,7 @@ export default function ContentPanel({
 
       <ul className="mt-6 space-y-3">
         {drafts.map((d) => (
-          <li key={d.id} className="rounded-lg border border-hairline bg-white shadow-sm">
+          <li key={d.id} className="rounded-lg border border-hairline bg-card shadow-sm">
             <div className="flex w-full items-start justify-between gap-4 px-5 py-4">
               <button
                 type="button"

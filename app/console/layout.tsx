@@ -25,14 +25,14 @@ function RadarLogo() {
       viewBox="0 0 24 24"
       className="h-6 w-6 shrink-0"
       fill="none"
-      stroke="#0AA6B8"
+      stroke="rgb(var(--c-signal))"
       strokeWidth="1.8"
       strokeLinecap="round"
       aria-hidden
     >
       <path d="M12 3 a9 9 0 0 1 9 9" />
       <path d="M12 7 a5 5 0 0 1 5 5" />
-      <circle cx="12" cy="12" r="1" fill="#0AA6B8" stroke="none" />
+      <circle cx="12" cy="12" r="1" fill="rgb(var(--c-signal))" stroke="none" />
       <path d="M12 12 L18.4 5.6" />
       <path d="M3 12 a9 9 0 0 0 9 9 a9 9 0 0 0 9 -9" opacity="0.35" />
     </svg>
@@ -54,8 +54,8 @@ function NavLink({
       aria-current={active ? "page" : undefined}
       className={`whitespace-nowrap rounded-md border-l-2 px-3 py-2 font-mono text-[11px] uppercase tracking-[0.18em] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-signal ${
         active
-          ? "border-signal bg-paper/5 text-signal"
-          : "border-transparent text-paper/60 hover:text-paper"
+          ? "border-signal bg-ink/5 text-signal"
+          : "border-transparent text-ink/60 hover:text-ink"
       }`}
     >
       {children}
@@ -90,15 +90,15 @@ export default function ConsoleLayout({ children }: { children: React.ReactNode 
   if (isLogin) return <>{children}</>;
 
   return (
-    <div className="min-h-screen bg-paper md:grid md:grid-cols-[230px_1fr]">
+    <div className="theme-webly min-h-screen bg-paper font-body text-ink md:grid md:grid-cols-[230px_1fr]">
       {/* ── Nav rail (top bar on mobile) ─────────────────────────────── */}
-      <aside className="bg-panel text-paper md:sticky md:top-0 md:flex md:h-screen md:flex-col">
+      <aside className="bg-panel text-ink md:sticky md:top-0 md:flex md:h-screen md:flex-col">
         <Link
           href="/console"
           className="flex items-center gap-2.5 px-5 py-5 focus:outline-none focus-visible:ring-2 focus-visible:ring-signal"
         >
           <RadarLogo />
-          <span className="font-display text-lg font-semibold tracking-tight">Sentinal</span>
+          <span className="font-display text-xl font-semibold italic tracking-tight">Sentinal</span>
         </Link>
 
         {siteId && sites.length > 0 && (
@@ -110,7 +110,7 @@ export default function ConsoleLayout({ children }: { children: React.ReactNode 
               id="site-switcher"
               value={siteId}
               onChange={(e) => router.push(`/console/sites/${e.target.value}/${section}`)}
-              className="w-full rounded-md border border-paper/15 bg-panel px-2 py-2 font-mono text-xs text-paper focus:outline-none focus-visible:ring-2 focus-visible:ring-signal"
+              className="w-full rounded-md border border-ink/15 bg-panel px-2 py-2 font-mono text-xs text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-signal"
             >
               {sites.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -144,7 +144,7 @@ export default function ConsoleLayout({ children }: { children: React.ReactNode 
           <button
             type="button"
             onClick={signOut}
-            className="mx-3 mb-3 rounded-md px-3 py-2 text-left font-mono text-[10px] uppercase tracking-[0.18em] text-paper/40 transition-colors hover:text-paper focus:outline-none focus-visible:ring-2 focus-visible:ring-signal"
+            className="mx-3 mb-3 rounded-md px-3 py-2 text-left font-mono text-[10px] uppercase tracking-[0.18em] text-ink/40 transition-colors hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-signal"
           >
             Sign out
           </button>

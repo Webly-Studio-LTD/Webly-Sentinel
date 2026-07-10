@@ -48,11 +48,12 @@ export default function ChangeCard({ siteId, change }: { siteId: string; change:
   const revertable = change.status === "published" || change.status === "approved";
 
   return (
-    <li className="rounded-lg border border-hairline bg-white shadow-sm">
+    <li className="rounded-lg border border-hairline bg-card shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline px-5 py-3">
         <div className="flex items-center gap-2">
           <span className="rounded-sm border border-signal/40 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.15em] text-signal">
-            {KIND_LABEL[change.kind]} · {change.kind}
+            {KIND_LABEL[change.kind]}
+            {KIND_LABEL[change.kind].toLowerCase() !== change.kind ? ` · ${change.kind}` : ""}
           </span>
           {change.source === "auto" && (
             <span className="rounded-sm border border-warn/50 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.15em] text-warn">

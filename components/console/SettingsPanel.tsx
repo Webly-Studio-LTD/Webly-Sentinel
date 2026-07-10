@@ -70,7 +70,7 @@ export default function SettingsPanel(props: SettingsPanelProps) {
     }
   }
 
-  const card = "rounded-lg border border-hairline bg-white px-5 py-5 shadow-sm";
+  const card = "rounded-lg border border-hairline bg-card px-5 py-5 shadow-sm";
   const heading = "font-mono text-[11px] uppercase tracking-[0.25em] text-muted";
 
   return (
@@ -96,7 +96,7 @@ export default function SettingsPanel(props: SettingsPanelProps) {
             value={selected}
             onChange={(e) => setSelected(e.target.value)}
             aria-label="Search Console property"
-            className="w-full rounded-md border border-ink/15 bg-white px-3 py-2.5 font-mono text-xs text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-signal"
+            className="w-full rounded-md border border-ink/15 bg-card px-3 py-2.5 font-mono text-xs text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-signal"
           >
             <option value="">— select property —</option>
             {properties.map((p) => (
@@ -171,7 +171,7 @@ export default function SettingsPanel(props: SettingsPanelProps) {
                   value={confirmDomain}
                   onChange={(e) => setConfirmDomain(e.target.value)}
                   placeholder={props.siteUrl}
-                  className="w-full rounded-md border border-ink/15 bg-white px-3 py-2 font-mono text-xs text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-warn"
+                  className="w-full rounded-md border border-ink/15 bg-card px-3 py-2 font-mono text-xs text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-warn"
                 />
                 <button
                   type="button"

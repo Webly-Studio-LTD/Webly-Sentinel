@@ -41,7 +41,7 @@ export default async function SitesIndex() {
           </Link>
         </div>
       ) : (
-        <ul className="overflow-hidden rounded-lg border border-hairline bg-white shadow-sm">
+        <ul className="overflow-hidden rounded-lg border border-hairline bg-card shadow-sm">
           {sites.map((site, i) => (
             <li key={site.id} className={i > 0 ? "border-t border-hairline" : ""}>
               <Link

@@ -25,7 +25,7 @@ export default async function TeardownSection({ params }: { params: { siteId: st
       </header>
 
       {teardown ? (
-        <ReportView
+        <div className="theme-light">{/* the report stays a light print artifact */}<ReportView
           teardown={teardown.report}
           generatedAt={new Date(teardown.created_at).toLocaleDateString("en-GB", {
             day: "2-digit",
@@ -33,6 +33,7 @@ export default async function TeardownSection({ params }: { params: { siteId: st
             year: "numeric",
           })}
         />
+        </div>
       ) : (
         <div className="rounded-lg border border-dashed border-ink/15 px-6 py-16 text-center">
           <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-muted">

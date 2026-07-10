@@ -2,8 +2,56 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
+/* ── Theme variables ──────────────────────────────────────────────────────
+   :root / .theme-light = Sentinal "site-intelligence readout" (light):
+   the standalone scanner and the printed teardown report.
+   .theme-webly = the Webly brand theme (dark, blue-400, Playfair/Jakarta):
+   the agency console. */
+
+:root,
+.theme-light {
   color-scheme: light;
+  --c-paper: 244 246 248;
+  --c-ink: 11 26 43;
+  --c-panel: 12 24 38;
+  --c-signal: 10 166 184;
+  --c-warn: 245 166 35;
+  --c-good: 15 122 90;
+  --c-bad: 192 69 59;
+  --c-muted: 91 107 122;
+  --c-hairline: 221 227 232;
+  --c-card: 255 255 255;
+}
+
+.theme-webly {
+  color-scheme: dark;
+  --c-paper: 10 10 10; /* page background */
+  --c-ink: 245 245 245; /* primary text (flipped) */
+  --c-panel: 17 17 17; /* nav rail / raised surface */
+  --c-signal: 96 165 250; /* Webly blue-400 primary */
+  --c-warn: 251 191 36;
+  --c-good: 74 222 128;
+  --c-bad: 248 113 113;
+  --c-muted: 161 161 170;
+  --c-hairline: 39 39 42;
+  --c-card: 26 26 26; /* card surface */
+  --font-display: var(--font-webly-display); /* Playfair Display */
+  --font-body: var(--font-webly-body); /* Plus Jakarta Sans */
+}
+
+/* Webly primary buttons: solid ink buttons become blue with dark text */
+.theme-webly .bg-ink {
+  background-color: rgb(96 165 250);
+}
+.theme-webly .hover\:bg-panel:hover {
+  background-color: rgb(59 130 246);
+}
+.theme-webly .text-paper {
+  color: rgb(10 10 10);
+}
+/* Webly's signature soft blue glow on raised cards */
+.theme-webly .shadow-sm {
+  box-shadow: 0 10px 40px -15px rgba(96, 165, 250, 0.08);
 }
 
 body {

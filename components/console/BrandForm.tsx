@@ -57,7 +57,7 @@ export default function BrandForm({
   }
 
   const fieldClass =
-    "mt-2 w-full rounded-md border border-ink/15 bg-white px-4 py-3 text-sm text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-paper";
+    "mt-2 w-full rounded-md border border-ink/15 bg-card px-4 py-3 text-sm text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-paper";
   const labelClass = "mt-6 block font-mono text-[11px] uppercase tracking-[0.25em] text-muted";
 
   return (
