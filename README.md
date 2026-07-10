@@ -34,3 +34,16 @@ npm run dev
 - Traffic numbers are LLM estimates, not real search volume (v2 seam: `lib/keywords.ts` backed by DataForSEO/Ahrefs).
 - No persistence — reports are ephemeral (v2: Supabase `teardowns` table).
 - [x] **Phase 4 — dashboard.** Teardowns persist to Supabase (`sentinal_teardowns` in the Web-ly project, RLS on / service-role only). `/dashboard` lists every scan (score, uplift, date) with view / re-scan / delete; saved reports live at `/report/[id]` with print support. Requires `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` in `.env.local` — without them scans still run, they just aren't kept.
+
+## v3 — the agency console (built overnight, all 6 phases)
+
+`/console` — multi-site SEO platform per SENTINEL_BUILD.md v3:
+
+- **P1 shell** — dark nav rail, radar mark, per-site sections, site switcher
+- **P2 auth + teardowns** — Supabase operator login (`/console/login`, your Webly admin account), add-site flow runs a live teardown and seeds the brand profile (editable in *Your site*)
+- **P3 GSC dashboard** — per-site simplified view (plain-English labels, lead sentence, "Page N · climbing"), pro-view toggle, property connect in Settings (service account), daily snapshots
+- **P4 write path** — *Propose fixes* (title/meta rewrites with diffs) → Approvals queue → master lock (typed-domain confirm to disable) → pull-model WordPress plugin (`wordpress-plugin/sentinal-connector/`) applies approved changes and reports back; one-click revert; ≤10 open changes per site; auto-mode kill switch
+- **P5 internal linking** — ≤25-page crawler, orphan detection, link insertions proposed as diffed changes
+- **P6 content** — brand-voice article drafts, queue-to-WordPress as gated content changes (always WP *drafts* — publishing stays human)
+
+Tables: `sentinal_sites/brand/teardowns(site_id)/gsc_snapshots/issues/changes/drafts/settings` in the Web-ly Supabase project, service-role-only.
