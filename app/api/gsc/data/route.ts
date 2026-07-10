@@ -1,6 +1,12 @@
 import { NextResponse } from "next/server";
-import { isGscConfigured, queryAnalytics, window28d, type GscRow } from "@/lib/gsc";
-import { getRefreshToken } from "@/lib/store";
+import {
+  currentAuthMode,
+  isGscConfigured,
+  queryAnalytics,
+  serviceAccountEmail,
+  window28d,
+  type GscRow,
+} from "@/lib/gsc";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -30,11 +36,14 @@ function totals(rows: GscRow[]): GscTotals {
 }
 
 export async function GET() {
-  if (!isGscConfigured()) {
+  const configured = await isGscConfigured();
+  if (!configured) {
     return NextResponse.json({ connected: false, configured: false });
   }
-  const refreshToken = await getRefreshToken();
-  if (!refreshToken) {
+
+  const authMode = await currentAuthMode();
+  if (!authMode) {
+    // OAuth client configured but consent not completed yet
     return NextResponse.json({ connected: false, configured: true });
   }
 
@@ -43,14 +52,15 @@ export async function GET() {
     const previous = window28d(28);
 
     const [byDate, prevByDate, topQueries] = await Promise.all([
-      queryAnalytics(refreshToken, { ...current, dimensions: ["date"], rowLimit: 1000 }),
-      queryAnalytics(refreshToken, { ...previous, dimensions: ["date"], rowLimit: 1000 }),
-      queryAnalytics(refreshToken, { ...current, dimensions: ["query"], rowLimit: 10 }),
+      queryAnalytics({ ...current, dimensions: ["date"], rowLimit: 1000 }),
+      queryAnalytics({ ...previous, dimensions: ["date"], rowLimit: 1000 }),
+      queryAnalytics({ ...current, dimensions: ["query"], rowLimit: 10 }),
     ]);
 
     return NextResponse.json({
       connected: true,
       configured: true,
+      authMode,
       siteUrl: process.env.GSC_SITE_URL,
       window: current,
       totals: totals(byDate),
@@ -66,6 +76,18 @@ export async function GET() {
     });
   } catch (err) {
     console.error("[gsc:data]", err);
+    const status = (err as { response?: { status?: number }; code?: number }).response?.status ??
+      (err as { code?: number }).code;
+
+    if (status === 403) {
+      const email = (await serviceAccountEmail()) ?? "the connected account";
+      return NextResponse.json(
+        {
+          error: `Google refused access to ${process.env.GSC_SITE_URL} (403). Add ${email} as a Restricted user: Search Console → Settings → Users and permissions.`,
+        },
+        { status: 502 },
+      );
+    }
     const message = err instanceof Error ? err.message : "Search Console query failed";
     return NextResponse.json({ error: message }, { status: 502 });
   }
