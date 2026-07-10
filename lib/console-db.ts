@@ -338,6 +338,30 @@ export async function insertDraft(
   return data as DraftRow;
 }
 
+export async function getDraft(siteId: string, draftId: string): Promise<DraftRow | null> {
+  const { data, error } = await svc()
+    .from("sentinal_drafts")
+    .select("*")
+    .eq("id", draftId)
+    .eq("site_id", siteId)
+    .maybeSingle();
+  if (error) fail("getDraft", error);
+  return (data as DraftRow) ?? null;
+}
+
+export async function updateDraft(
+  siteId: string,
+  draftId: string,
+  patch: Partial<Pick<DraftRow, "status" | "change_id" | "wp_draft_id">>,
+): Promise<void> {
+  const { error } = await svc()
+    .from("sentinal_drafts")
+    .update(patch)
+    .eq("id", draftId)
+    .eq("site_id", siteId);
+  if (error) fail("updateDraft", error);
+}
+
 export async function listSiteDrafts(siteId: string): Promise<DraftRow[]> {
   const { data, error } = await svc()
     .from("sentinal_drafts")

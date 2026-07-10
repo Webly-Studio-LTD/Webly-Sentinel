@@ -36,29 +36,39 @@ function serviceAccountPath(): string {
   );
 }
 
-export async function serviceAccountEmail(): Promise<string | null> {
+/** Key material from GSC_SERVICE_ACCOUNT_JSON (deploys) or the key file (local). */
+async function serviceAccountKey(): Promise<{ client_email: string; private_key: string } | null> {
+  const fromEnv = process.env.GSC_SERVICE_ACCOUNT_JSON;
+  if (fromEnv) {
+    try {
+      const key = JSON.parse(fromEnv);
+      if (key.client_email && key.private_key) return key;
+    } catch {
+      // fall through to the file
+    }
+  }
   try {
     const raw = await fs.readFile(serviceAccountPath(), "utf8");
     const key = JSON.parse(raw);
-    return typeof key.client_email === "string" ? key.client_email : null;
+    if (key.client_email && key.private_key) return key;
   } catch {
-    return null;
+    // not configured
   }
+  return null;
+}
+
+export async function serviceAccountEmail(): Promise<string | null> {
+  return (await serviceAccountKey())?.client_email ?? null;
 }
 
 async function serviceAccountAuth() {
-  try {
-    const raw = await fs.readFile(serviceAccountPath(), "utf8");
-    const key = JSON.parse(raw);
-    if (!key.client_email || !key.private_key) return null;
-    return new google.auth.JWT({
-      email: key.client_email,
-      key: key.private_key,
-      scopes: [SCOPE],
-    });
-  } catch {
-    return null;
-  }
+  const key = await serviceAccountKey();
+  if (!key) return null;
+  return new google.auth.JWT({
+    email: key.client_email,
+    key: key.private_key,
+    scopes: [SCOPE],
+  });
 }
 
 // ── OAuth fallback ──────────────────────────────────────────────────────
