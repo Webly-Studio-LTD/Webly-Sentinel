@@ -1,6 +1,6 @@
 import Link from "next/link";
 import ChangeCard from "@/components/console/ChangeCard";
-import ProposeFixesButton from "@/components/console/ProposeFixesButton";
+import ProposeFixesButton, { ProposeButton } from "@/components/console/ProposeFixesButton";
 import { getSettings, listChanges } from "@/lib/console-db";
 import { requireSite } from "@/lib/console-helpers";
 
@@ -21,7 +21,15 @@ export default async function ApprovalsSection({ params }: { params: { siteId: s
           <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-muted">{site.url}</p>
           <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight">Approvals</h1>
         </div>
-        <ProposeFixesButton siteId={site.id} />
+        <div className="flex flex-wrap items-center gap-3">
+          <ProposeButton
+            siteId={site.id}
+            endpoint="propose-links"
+            label="Propose links"
+            busyLabel="crawling + analysing (~3 min)…"
+          />
+          <ProposeFixesButton siteId={site.id} />
+        </div>
       </header>
 
       {/* Master lock state, always visible here */}
