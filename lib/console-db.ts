@@ -11,7 +11,13 @@ function svc(): SupabaseClient {
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) throw new Error("Supabase server credentials are not configured");
-  if (!client) client = createClient(url, key, { auth: { persistSession: false } });
+  if (!client) {
+    client = createClient(url, key, {
+      auth: { persistSession: false },
+      // Next.js patches global fetch with a cache — DB reads must never be cached
+      global: { fetch: (input, init) => fetch(input, { ...init, cache: "no-store" }) },
+    });
+  }
   return client;
 }
 
@@ -38,7 +44,7 @@ export interface ChangeRow {
   id: string;
   site_id: string;
   kind: "meta" | "title" | "link" | "content";
-  status: "pending" | "approved" | "published" | "reverted";
+  status: "pending" | "approved" | "published" | "revert_requested" | "reverted";
   target: string | null;
   before: Record<string, unknown> | null;
   after: Record<string, unknown> | null;
@@ -363,5 +369,17 @@ export async function listApprovedChanges(siteId: string): Promise<ChangeRow[]> 
     .order("created_at")
     .limit(10); // blast-radius cap per poll
   if (error) fail("listApprovedChanges", error);
+  return data as ChangeRow[];
+}
+
+export async function listRevertRequested(siteId: string): Promise<ChangeRow[]> {
+  const { data, error } = await svc()
+    .from("sentinal_changes")
+    .select("*")
+    .eq("site_id", siteId)
+    .eq("status", "revert_requested")
+    .order("created_at")
+    .limit(10);
+  if (error) fail("listRevertRequested", error);
   return data as ChangeRow[];
 }
