@@ -1,4 +1,5 @@
-import SectionStub from "@/components/console/SectionStub";
+import SettingsPanel from "@/components/console/SettingsPanel";
+import { getSettings } from "@/lib/console-db";
 import { requireSite } from "@/lib/console-helpers";
 
 export const runtime = "nodejs";
@@ -6,12 +7,23 @@ export const dynamic = "force-dynamic";
 
 export default async function SettingsSection({ params }: { params: { siteId: string } }) {
   const { site } = await requireSite(params.siteId);
+  const settings = await getSettings(site.id);
+
   return (
-    <SectionStub
-      siteUrl={site.url}
-      title="Settings"
-      description="Connections (Search Console, WordPress plugin), the master lock, and the operator pro-view toggle. Connections arrive in Phase 3; the lock in Phase 4."
-      phase="Phase 3"
-    />
+    <main className="mx-auto max-w-3xl px-4 py-10 sm:px-8 sm:py-12">
+      <header className="mb-6">
+        <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-muted">{site.url}</p>
+        <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight">Settings</h1>
+      </header>
+      <SettingsPanel
+        siteId={site.id}
+        siteUrl={site.url}
+        propertyString={site.property_string}
+        proView={settings.pro_view}
+        masterLock={settings.master_lock}
+        autoPaused={settings.auto_paused}
+        pluginToken={site.plugin_token}
+      />
+    </main>
   );
 }
