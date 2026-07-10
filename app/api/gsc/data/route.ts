@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import {
   currentAuthMode,
   isGscConfigured,
+  listSites,
   queryAnalytics,
   serviceAccountEmail,
   window28d,
@@ -35,7 +36,7 @@ function totals(rows: GscRow[]): GscTotals {
   };
 }
 
-export async function GET() {
+export async function GET(req: Request) {
   const configured = await isGscConfigured();
   if (!configured) {
     return NextResponse.json({ connected: false, configured: false });
@@ -47,21 +48,28 @@ export async function GET() {
     return NextResponse.json({ connected: false, configured: true });
   }
 
+  // Optional ?site= override — must be a property the credentials can see
+  const sites = await listSites();
+  const requested = new URL(req.url).searchParams.get("site");
+  const siteUrl =
+    requested && sites.includes(requested) ? requested : process.env.GSC_SITE_URL!;
+
   try {
     const current = window28d();
     const previous = window28d(28);
 
     const [byDate, prevByDate, topQueries] = await Promise.all([
-      queryAnalytics({ ...current, dimensions: ["date"], rowLimit: 1000 }),
-      queryAnalytics({ ...previous, dimensions: ["date"], rowLimit: 1000 }),
-      queryAnalytics({ ...current, dimensions: ["query"], rowLimit: 10 }),
+      queryAnalytics({ ...current, dimensions: ["date"], rowLimit: 1000 }, siteUrl),
+      queryAnalytics({ ...previous, dimensions: ["date"], rowLimit: 1000 }, siteUrl),
+      queryAnalytics({ ...current, dimensions: ["query"], rowLimit: 10 }, siteUrl),
     ]);
 
     return NextResponse.json({
       connected: true,
       configured: true,
       authMode,
-      siteUrl: process.env.GSC_SITE_URL,
+      siteUrl,
+      sites,
       window: current,
       totals: totals(byDate),
       prevTotals: totals(prevByDate),
@@ -83,7 +91,7 @@ export async function GET() {
       const email = (await serviceAccountEmail()) ?? "the connected account";
       return NextResponse.json(
         {
-          error: `Google refused access to ${process.env.GSC_SITE_URL} (403). Add ${email} as a Restricted user: Search Console → Settings → Users and permissions.`,
+          error: `Google refused access to ${siteUrl} (403). Add ${email} as a Restricted user: Search Console → Settings → Users and permissions.`,
         },
         { status: 502 },
       );

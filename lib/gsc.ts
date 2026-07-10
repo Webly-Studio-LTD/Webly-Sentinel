@@ -120,13 +120,27 @@ export async function currentAuthMode(): Promise<GscAuthMode | null> {
   return (await resolveAuth())?.mode ?? null;
 }
 
-/** Run a Search Analytics query for the configured property. */
-export async function queryAnalytics(body: {
-  startDate: string;
-  endDate: string;
-  dimensions: string[];
-  rowLimit?: number;
-}): Promise<GscRow[]> {
+/** All properties the current credentials can see. */
+export async function listSites(): Promise<string[]> {
+  const resolved = await resolveAuth();
+  if (!resolved) return [];
+  const webmasters = google.webmasters({ version: "v3", auth: resolved.auth as never });
+  const res = await webmasters.sites.list({});
+  return (res.data.siteEntry ?? [])
+    .map((s) => s.siteUrl)
+    .filter((s): s is string => Boolean(s));
+}
+
+/** Run a Search Analytics query for one property (defaults to GSC_SITE_URL). */
+export async function queryAnalytics(
+  body: {
+    startDate: string;
+    endDate: string;
+    dimensions: string[];
+    rowLimit?: number;
+  },
+  siteUrl?: string,
+): Promise<GscRow[]> {
   const resolved = await resolveAuth();
   if (!resolved) throw new Error("No Search Console credentials available");
   const webmasters = google.webmasters({
@@ -135,7 +149,7 @@ export async function queryAnalytics(body: {
     auth: resolved.auth as never,
   });
   const res = await webmasters.searchanalytics.query({
-    siteUrl: process.env.GSC_SITE_URL!,
+    siteUrl: siteUrl ?? process.env.GSC_SITE_URL!,
     requestBody: body,
   });
   return (res.data.rows ?? []) as GscRow[];

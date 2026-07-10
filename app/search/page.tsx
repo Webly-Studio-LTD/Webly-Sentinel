@@ -24,6 +24,7 @@ interface GscData {
   connected: boolean;
   configured: boolean;
   siteUrl?: string;
+  sites?: string[];
   window?: { startDate: string; endDate: string };
   totals?: GscTotals;
   prevTotals?: GscTotals;
@@ -136,10 +137,11 @@ function SearchDashboard() {
   const [genError, setGenError] = useState<string | null>(null);
   const [openDraft, setOpenDraft] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (site?: string) => {
+    setDataError(null);
     try {
       const [gscRes, artRes] = await Promise.all([
-        fetch("/api/gsc/data"),
+        fetch(`/api/gsc/data${site ? `?site=${encodeURIComponent(site)}` : ""}`),
         fetch("/api/articles"),
       ]);
       const gsc = await gscRes.json();
@@ -194,9 +196,23 @@ function SearchDashboard() {
           <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight">
             Search performance
           </h1>
-          {data?.siteUrl && (
-            <p className="mt-2 font-mono text-xs text-muted">{data.siteUrl}</p>
-          )}
+          {data?.siteUrl &&
+            ((data.sites?.length ?? 0) > 1 ? (
+              <select
+                value={data.siteUrl}
+                onChange={(e) => load(e.target.value)}
+                aria-label="Property"
+                className="mt-2 rounded-md border border-ink/15 bg-white px-2 py-1.5 font-mono text-xs text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-signal"
+              >
+                {data.sites!.map((s) => (
+                  <option key={s} value={s}>
+                    {s}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <p className="mt-2 font-mono text-xs text-muted">{data.siteUrl}</p>
+            ))}
         </div>
         <div className="flex shrink-0 flex-col items-end gap-2">
           <span
