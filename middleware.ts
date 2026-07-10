@@ -13,6 +13,10 @@ import { SESSION_COOKIE, safeEqual, sessionToken } from "@/lib/auth";
 const PUBLIC_PATHS = new Set(["/login", "/api/login", "/console/login"]);
 
 async function consoleAuth(req: NextRequest): Promise<NextResponse> {
+  // Local-dev bypass — mirrors devOperatorId() in lib/supabase/server.ts
+  if (process.env.NODE_ENV !== "production" && process.env.SENTINAL_DEV_OPERATOR_ID) {
+    return NextResponse.next();
+  }
   const res = NextResponse.next({ request: req });
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,

@@ -23,8 +23,22 @@ export function supabaseServer() {
   );
 }
 
+/**
+ * Local-dev bypass: with SENTINAL_DEV_OPERATOR_ID set AND the server running
+ * in development, the console skips sign-in and acts as that operator.
+ * Never active on production builds.
+ */
+export function devOperatorId(): string | null {
+  if (process.env.NODE_ENV === "production") return null;
+  return process.env.SENTINAL_DEV_OPERATOR_ID ?? null;
+}
+
 /** The signed-in operator, or null. */
 export async function currentUser(): Promise<User | null> {
+  const devId = devOperatorId();
+  if (devId) {
+    return { id: devId, email: "dev-operator@local" } as User;
+  }
   const {
     data: { user },
   } = await supabaseServer().auth.getUser();
