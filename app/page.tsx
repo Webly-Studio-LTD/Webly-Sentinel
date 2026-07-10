@@ -103,12 +103,20 @@ export default function Home() {
             gaps, content opportunities, and quick wins.
           </p>
         </div>
-        <Link
-          href="/dashboard"
-          className="shrink-0 font-mono text-[11px] uppercase tracking-[0.2em] text-muted transition-colors hover:text-ink"
-        >
-          Dashboard →
-        </Link>
+        <nav className="flex shrink-0 gap-4">
+          <Link
+            href="/dashboard"
+            className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted transition-colors hover:text-ink"
+          >
+            Reports
+          </Link>
+          <Link
+            href="/search"
+            className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted transition-colors hover:text-ink"
+          >
+            Search
+          </Link>
+        </nav>
       </header>
 
       <div className="print:hidden">

@@ -80,12 +80,20 @@ export default function Dashboard() {
           <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight">Dashboard</h1>
           <p className="mt-2 text-sm text-muted">Every teardown Sentinal has generated.</p>
         </div>
-        <Link
-          href="/"
-          className="shrink-0 rounded-md bg-ink px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.2em] text-paper transition-colors hover:bg-panel focus:outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
-        >
-          + New teardown
-        </Link>
+        <div className="flex shrink-0 items-center gap-4">
+          <Link
+            href="/search"
+            className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted transition-colors hover:text-ink"
+          >
+            Search
+          </Link>
+          <Link
+            href="/"
+            className="rounded-md bg-ink px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.2em] text-paper transition-colors hover:bg-panel focus:outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
+          >
+            + New teardown
+          </Link>
+        </div>
       </header>
 
       {error && (
