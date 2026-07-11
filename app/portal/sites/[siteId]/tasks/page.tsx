@@ -1,5 +1,5 @@
-import TaskList from "@/components/TaskList";
-import { listTasks } from "@/lib/console-db";
+import ActivityFeed from "@/components/ActivityFeed";
+import { buildActivity } from "@/lib/activity";
 import { requireClientSite } from "@/lib/portal-helpers";
 
 export const runtime = "nodejs";
@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 export default async function PortalTasks({ params }: { params: { siteId: string } }) {
   const { site } = await requireClientSite(params.siteId);
-  const tasks = await listTasks(site.id);
+  const activity = await buildActivity(site.id);
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-10 sm:px-8 sm:py-12">
@@ -15,11 +15,12 @@ export default async function PortalTasks({ params }: { params: { siteId: string
         <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-muted">{site.url}</p>
         <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight">Your tasks</h1>
         <p className="mt-2 max-w-lg text-sm text-muted">
-          What&apos;s being improved on your site. These tick themselves off automatically once the
-          fix is live.
+          Everything Sentinal is doing for your site — SEO fixes, internal links, and blog posts.
+          Each one ticks off automatically once it&apos;s live, and completed work moves to the
+          bottom.
         </p>
       </header>
-      <TaskList siteId={site.id} initialTasks={tasks} apiBase="/api/portal" />
+      <ActivityFeed siteId={site.id} initialItems={activity} apiBase="/api/portal" />
     </main>
   );
 }

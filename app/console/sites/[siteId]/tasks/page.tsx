@@ -1,5 +1,5 @@
-import TaskList from "@/components/TaskList";
-import { listTasks } from "@/lib/console-db";
+import ActivityFeed from "@/components/ActivityFeed";
+import { buildActivity } from "@/lib/activity";
 import { requireSite } from "@/lib/console-helpers";
 
 export const runtime = "nodejs";
@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 export default async function TasksSection({ params }: { params: { siteId: string } }) {
   const { site } = await requireSite(params.siteId);
-  const tasks = await listTasks(site.id);
+  const activity = await buildActivity(site.id);
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-10 sm:px-8 sm:py-12">
@@ -15,11 +15,11 @@ export default async function TasksSection({ params }: { params: { siteId: strin
         <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-muted">{site.url}</p>
         <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight">Tasks</h1>
         <p className="mt-2 max-w-lg text-sm text-muted">
-          On-page SEO to-dos. The auto-detected ones tick themselves once Sentinal sees the fix
-          live on the site — hit “Re-check now” any time.
+          Everything Sentinal can do for this site — on-page fixes, internal links, and blog posts.
+          Auto-detected items tick themselves off once live; completed work sinks to the bottom.
         </p>
       </header>
-      <TaskList siteId={site.id} initialTasks={tasks} apiBase="/api/console" allowAdd />
+      <ActivityFeed siteId={site.id} initialItems={activity} apiBase="/api/console" />
     </main>
   );
 }

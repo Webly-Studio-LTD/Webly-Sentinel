@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { addManualTask, getSiteFor, listTasks, setTaskStatus } from "@/lib/console-db";
 import { recheckTasks } from "@/lib/task-service";
+import { buildActivity } from "@/lib/activity";
 import { currentUser } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
@@ -37,7 +38,7 @@ export async function POST(req: Request, { params }: { params: { siteId: string 
   try {
     if (body.action === "recheck") {
       const result = await recheckTasks(g.site.id, g.site.url);
-      return NextResponse.json({ ...result, tasks: await listTasks(g.site.id) });
+      return NextResponse.json({ ...result, tasks: await listTasks(g.site.id), activity: await buildActivity(g.site.id) });
     }
     if (body.action === "add" && typeof body.title === "string" && body.title.trim()) {
       await addManualTask(g.site.id, body.title.trim().slice(0, 200));
