@@ -372,6 +372,125 @@ export async function listSiteDrafts(siteId: string): Promise<DraftRow[]> {
   return data as DraftRow[];
 }
 
+// ── Tasks (auto-detected completion) ────────────────────────────────────
+
+export interface TaskRow {
+  id: string;
+  site_id: string;
+  kind: string;
+  title: string;
+  detail: string | null;
+  status: "open" | "done";
+  auto: boolean;
+  evidence: Record<string, unknown> | null;
+  created_at: string;
+  done_at: string | null;
+  last_checked_at: string | null;
+}
+
+export async function listTasks(siteId: string): Promise<TaskRow[]> {
+  const { data, error } = await svc()
+    .from("sentinal_tasks")
+    .select("*")
+    .eq("site_id", siteId)
+    .order("status", { ascending: true }) // open before done
+    .order("created_at", { ascending: true });
+  if (error) fail("listTasks", error);
+  return data as TaskRow[];
+}
+
+/**
+ * Reconcile auto tasks against fresh check results:
+ *  - failing check with no open task → create an open task
+ *  - failing check with a done task → reopen it (regressed)
+ *  - passing check with an open task → mark it done (auto-detected!)
+ * Returns how many transitioned to done this run.
+ */
+export async function reconcileAutoTasks(
+  siteId: string,
+  checks: {
+    kind: string;
+    title: string;
+    detail: string;
+    passed: boolean;
+    evidence: Record<string, unknown>;
+  }[],
+): Promise<{ completed: number; open: number }> {
+  const now = new Date().toISOString();
+  const existing = (await listTasks(siteId)).filter((t) => t.auto);
+  const byKind = new Map(existing.map((t) => [t.kind, t]));
+  let completed = 0;
+  let open = 0;
+
+  for (const c of checks) {
+    const cur = byKind.get(c.kind);
+    if (c.passed) {
+      if (cur && cur.status === "open") {
+        await svc()
+          .from("sentinal_tasks")
+          .update({ status: "done", done_at: now, last_checked_at: now, evidence: c.evidence })
+          .eq("id", cur.id);
+        completed++;
+      } else if (cur) {
+        await svc()
+          .from("sentinal_tasks")
+          .update({ last_checked_at: now, evidence: c.evidence })
+          .eq("id", cur.id);
+      }
+      // passing + no task = nothing to track
+    } else {
+      open++;
+      if (!cur) {
+        await svc().from("sentinal_tasks").insert({
+          site_id: siteId,
+          kind: c.kind,
+          title: c.title,
+          detail: c.detail,
+          auto: true,
+          status: "open",
+          evidence: c.evidence,
+          last_checked_at: now,
+        });
+      } else {
+        // reopen if it had regressed; always refresh evidence
+        await svc()
+          .from("sentinal_tasks")
+          .update({
+            status: "open",
+            done_at: null,
+            last_checked_at: now,
+            evidence: c.evidence,
+          })
+          .eq("id", cur.id);
+      }
+    }
+  }
+  return { completed, open };
+}
+
+export async function addManualTask(siteId: string, title: string): Promise<TaskRow> {
+  const { data, error } = await svc()
+    .from("sentinal_tasks")
+    .insert({ site_id: siteId, kind: "manual", title, auto: false })
+    .select("*")
+    .single();
+  if (error) fail("addManualTask", error);
+  return data as TaskRow;
+}
+
+export async function setTaskStatus(
+  siteId: string,
+  taskId: string,
+  status: "open" | "done",
+): Promise<void> {
+  const { error } = await svc()
+    .from("sentinal_tasks")
+    .update({ status, done_at: status === "done" ? new Date().toISOString() : null })
+    .eq("id", taskId)
+    .eq("site_id", siteId);
+  if (error) fail("setTaskStatus", error);
+}
+
 // ── Plugin channel ──────────────────────────────────────────────────────
 
 // ── Client portal access ────────────────────────────────────────────────
