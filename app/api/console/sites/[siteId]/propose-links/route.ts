@@ -79,16 +79,21 @@ Return ONLY a JSON array, each item:
 { "targetPath": string, "original": string, "with_link": string, "reason": string }`;
 
     const proposals = await generateJson<LinkProposal[]>(SYSTEM, userPrompt);
-    const paths = new Set(crawl.pages.map((p) => p.path));
+    const pageByPath = new Map(crawl.pages.map((p) => [p.path, p]));
     const valid = (Array.isArray(proposals) ? proposals : [])
-      .filter(
-        (p) =>
-          typeof p.original === "string" &&
-          typeof p.with_link === "string" &&
-          p.original.trim() &&
-          p.with_link.includes("<a ") &&
-          paths.has(p.targetPath),
-      )
+      .filter((p) => {
+        if (
+          typeof p.original !== "string" ||
+          typeof p.with_link !== "string" ||
+          !p.original.trim() ||
+          !p.with_link.includes("<a ")
+        )
+          return false;
+        // The sentence MUST actually exist on the target page, or the applier
+        // can't safely edit it. Drop mismatches (this is what caused a no-op).
+        const page = pageByPath.get(p.targetPath);
+        return page != null && page.text.includes(p.original.trim());
+      })
       .slice(0, Math.min(MAX_LINK_PROPOSALS, MAX_OPEN_CHANGES - open.length));
 
     if (!valid.length) {

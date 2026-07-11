@@ -9,6 +9,7 @@ import {
   updateDraft,
   updateSettings,
 } from "@/lib/console-db";
+import { applyApprovedWebly } from "@/lib/apply";
 import { currentUser } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
@@ -85,6 +86,8 @@ export async function POST(
   if (autoMode && (await recentChangeCount(site.id)) > 3) {
     await updateSettings(site.id, { auto_paused: true });
   }
+
+  if (autoMode) await applyApprovedWebly(site);
 
   return NextResponse.json({ ok: true, changeId: change.id, auto: autoMode });
 }
