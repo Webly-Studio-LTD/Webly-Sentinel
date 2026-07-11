@@ -1,6 +1,7 @@
 import Link from "next/link";
 import DashboardPanel from "@/components/console/DashboardPanel";
-import { getSettings, listIssues } from "@/lib/console-db";
+import PerfBadge from "@/components/PerfBadge";
+import { getSettings, latestPerformance, listIssues } from "@/lib/console-db";
 import { requireSite } from "@/lib/console-helpers";
 
 export const runtime = "nodejs";
@@ -35,7 +36,11 @@ export default async function SiteDashboard({ params }: { params: { siteId: stri
     );
   }
 
-  const [settings, issues] = await Promise.all([getSettings(site.id), listIssues(site.id)]);
+  const [settings, issues, perf] = await Promise.all([
+    getSettings(site.id),
+    listIssues(site.id),
+    latestPerformance(site.id, "mobile"),
+  ]);
   const openIssues = ((issues ?? []) as { status: string }[]).filter(
     (i) => i.status !== "resolved",
   ).length;
@@ -49,6 +54,12 @@ export default async function SiteDashboard({ params }: { params: { siteId: stri
           Live Search Console data{settings.pro_view ? " · pro view on" : ""}.
         </p>
       </header>
+      <div className="mb-8">
+        <h2 className="mb-2 font-mono text-[11px] uppercase tracking-[0.25em] text-muted">
+          Site speed &amp; health
+        </h2>
+        <PerfBadge perf={perf} href={`/console/sites/${site.id}/performance`} />
+      </div>
       <DashboardPanel
         siteId={site.id}
         siteUrl={site.url}

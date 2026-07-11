@@ -1,6 +1,7 @@
 import DashboardPanel from "@/components/console/DashboardPanel";
 import AutoApproveToggle from "@/components/portal/AutoApproveToggle";
-import { getSettings, listChanges } from "@/lib/console-db";
+import PerfBadge from "@/components/PerfBadge";
+import { getSettings, latestPerformance, listChanges } from "@/lib/console-db";
 import { requireClientSite } from "@/lib/portal-helpers";
 
 export const runtime = "nodejs";
@@ -8,7 +9,11 @@ export const dynamic = "force-dynamic";
 
 export default async function PortalDashboard({ params }: { params: { siteId: string } }) {
   const { site } = await requireClientSite(params.siteId);
-  const [settings, changes] = await Promise.all([getSettings(site.id), listChanges(site.id)]);
+  const [settings, changes, perf] = await Promise.all([
+    getSettings(site.id),
+    listChanges(site.id),
+    latestPerformance(site.id, "mobile"),
+  ]);
   const pending = changes.filter((c) => c.status === "pending").length;
 
   return (
@@ -32,6 +37,14 @@ export default async function PortalDashboard({ params }: { params: { siteId: st
             {pending} change{pending === 1 ? "" : "s"} waiting for your approval → Changes tab
           </p>
         )}
+      </div>
+
+      {/* Site speed at a glance */}
+      <div className="mb-8">
+        <h2 className="mb-2 font-mono text-[11px] uppercase tracking-[0.25em] text-muted">
+          Site speed &amp; health
+        </h2>
+        <PerfBadge perf={perf} href={`/portal/sites/${site.id}/performance`} />
       </div>
 
       {site.property_string ? (
