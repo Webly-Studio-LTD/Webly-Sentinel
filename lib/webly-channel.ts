@@ -63,7 +63,36 @@ function setMeta(html: string, value: string): string {
 function replaceOnce(html: string, find: string, replace: string): string | null {
   const i = html.indexOf(find);
   if (i === -1) return null;
+  // Refuse if the sentence appears more than once — we can't know which to edit
+  if (html.indexOf(find, i + find.length) !== -1) return null;
   return html.slice(0, i) + replace + html.slice(i + find.length);
+}
+
+/**
+ * A link edit is only safe if `withLink` is exactly `original` with ONE anchor
+ * wrapped around a substring: same visible text, no injected scripts/attributes,
+ * and a relative (same-site) href. Guards against the LLM smuggling arbitrary
+ * HTML into the page. Returns true when the edit is safe to apply.
+ */
+export function isSafeLinkEdit(original: string, withLink: string): boolean {
+  // Exactly one <a ...>…</a> in withLink, nothing else tag-like
+  const anchors = withLink.match(/<a\b[^>]*>[\s\S]*?<\/a>/gi) ?? [];
+  if (anchors.length !== 1) return false;
+  // No other tags anywhere (no <script>, <img>, event handlers, etc.)
+  const withoutAnchor = withLink.replace(/<a\b[^>]*>|<\/a>/gi, "");
+  if (/<[^>]+>/.test(withoutAnchor)) return false;
+  // The anchor's href must be a relative same-site path
+  const href = anchors[0].match(/\bhref\s*=\s*["']([^"']*)["']/i)?.[1] ?? "";
+  if (!/^\/[^\s"'<>]*$/.test(href)) return false;
+  // The anchor tag must carry no attributes other than href
+  const attrs = anchors[0]
+    .replace(/^<a\b/i, "")
+    .replace(/>[\s\S]*$/, "")
+    .replace(/\bhref\s*=\s*["'][^"']*["']/i, "")
+    .trim();
+  if (attrs.length > 0) return false;
+  // Stripping the anchor tags must reproduce the original sentence exactly
+  return withoutAnchor === original;
 }
 
 // ── Apply / revert one change ────────────────────────────────────────────
@@ -93,9 +122,11 @@ async function applyToFiles(repo: string, change: ChangeRow, revert: boolean): P
     const payload = (revert ? change.before : change.after) as Record<string, unknown> | null;
     const original = (payload?.original as string) ?? "";
     const withLink = (payload?.with_link as string) ?? "";
+    if (!original || !withLink) return false;
+    // Security gate: never write an unsafe link edit to a live file
+    if (!isSafeLinkEdit(original, withLink)) return false;
     const find = revert ? withLink : original;
     const put = revert ? original : withLink;
-    if (!find || !put) return false;
     return editFile(file, (h) => replaceOnce(h, find, put));
   }
 
@@ -178,6 +209,40 @@ async function gitCommit(
     });
   }
   return sha.trim();
+}
+
+/**
+ * Push any local commits that haven't reached origin yet. Best-effort — covers
+ * the case where a prior apply committed but the push failed, leaving the change
+ * applied locally but not live. Safe to call any time.
+ */
+export async function pushPending(repo: string, branch: string): Promise<void> {
+  try {
+    const { stdout } = await execFileAsync("git", [
+      "-C", repo,
+      "rev-list", "--count", `origin/${branch}..HEAD`,
+    ]);
+    if (Number(stdout.trim()) > 0) {
+      await execFileAsync("git", ["-C", repo, "push", "origin", `HEAD:${branch}`], {
+        timeout: 60_000,
+      });
+    }
+  } catch {
+    // origin/branch may not exist locally yet, or push failed again — leave for next run
+  }
+}
+
+// Serialise git operations per repo path: concurrent applies to the same repo
+// would race on the index / HEAD. Chain them through a per-repo promise.
+const repoLocks = new Map<string, Promise<unknown>>();
+export function withRepoLock<T>(repo: string, fn: () => Promise<T>): Promise<T> {
+  const prev = repoLocks.get(repo) ?? Promise.resolve();
+  const next = prev.then(fn, fn);
+  repoLocks.set(
+    repo,
+    next.catch(() => {}),
+  );
+  return next;
 }
 
 export interface WriteResult {

@@ -11,7 +11,23 @@ import {
 import { crawlSite } from "@/lib/crawl";
 import { generateJson } from "@/lib/llm";
 import { applyApprovedWebly } from "@/lib/apply";
+import { isSafeLinkEdit } from "@/lib/webly-channel";
+import { normalizeDomain } from "@/lib/scrape";
 import { currentUser } from "@/lib/supabase/server";
+
+/** Fetch a page's raw HTML source so we can confirm a sentence exists verbatim. */
+async function fetchRawHtml(domain: string, path: string): Promise<string | null> {
+  try {
+    const res = await fetch(`https://${normalizeDomain(domain)}${path}`, {
+      signal: AbortSignal.timeout(8000),
+      headers: { "User-Agent": "Mozilla/5.0", Accept: "text/html" },
+    });
+    if (!res.ok) return null;
+    return await res.text();
+  } catch {
+    return null;
+  }
+}
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -80,24 +96,39 @@ Return ONLY a JSON array, each item:
 
     const proposals = await generateJson<LinkProposal[]>(SYSTEM, userPrompt);
     const pageByPath = new Map(crawl.pages.map((p) => [p.path, p]));
-    const valid = (Array.isArray(proposals) ? proposals : [])
-      .filter((p) => {
-        if (
-          typeof p.original !== "string" ||
-          typeof p.with_link !== "string" ||
-          !p.original.trim() ||
-          !p.with_link.includes("<a ")
-        )
-          return false;
-        // The sentence MUST actually exist on the target page, or the applier
-        // can't safely edit it. Drop mismatches (this is what caused a no-op).
-        const page = pageByPath.get(p.targetPath);
-        return page != null && page.text.includes(p.original.trim());
-      })
-      .slice(0, Math.min(MAX_LINK_PROPOSALS, MAX_OPEN_CHANGES - open.length));
+
+    // First-pass filter: shape + safety + exists in rendered text + on a real page
+    const candidates = (Array.isArray(proposals) ? proposals : []).filter((p) => {
+      if (
+        typeof p.original !== "string" ||
+        typeof p.with_link !== "string" ||
+        !p.original.trim()
+      )
+        return false;
+      const page = pageByPath.get(p.targetPath);
+      if (!page || !page.text.includes(p.original.trim())) return false;
+      // Reject anything that isn't a single safe same-site anchor insertion
+      return isSafeLinkEdit(p.original.trim(), p.with_link.trim());
+    });
+
+    // Second pass: confirm the sentence exists verbatim in the page's RAW HTML
+    // source (what the applier actually edits), fetching each target once.
+    const rawCache = new Map<string, string | null>();
+    const valid: LinkProposal[] = [];
+    for (const p of candidates) {
+      if (valid.length >= Math.min(MAX_LINK_PROPOSALS, MAX_OPEN_CHANGES - open.length)) break;
+      if (!rawCache.has(p.targetPath)) {
+        rawCache.set(p.targetPath, await fetchRawHtml(site.url, p.targetPath));
+      }
+      const raw = rawCache.get(p.targetPath);
+      // Must appear exactly once in source so replaceOnce can safely target it
+      if (raw && raw.indexOf(p.original.trim()) !== -1 && raw.indexOf(p.original.trim()) === raw.lastIndexOf(p.original.trim())) {
+        valid.push(p);
+      }
+    }
 
     if (!valid.length) {
-      return NextResponse.json({ created: 0, note: "No worthwhile link insertions found." });
+      return NextResponse.json({ created: 0, note: "No safely-applicable link insertions found." });
     }
 
     const settings = await getSettings(site.id);
