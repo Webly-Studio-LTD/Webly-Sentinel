@@ -6,7 +6,7 @@ import { supabaseBrowser } from "@/lib/supabase/browser";
 
 const SECTIONS = [
   { slug: "dashboard", label: "Overview" },
-  { slug: "teardown", label: "SEO report" },
+  { slug: "teardown", label: "Sentinal report" },
   { slug: "approvals", label: "Changes" },
 ];
 
@@ -36,7 +36,7 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
               Webly
             </span>
             <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-signal">
-              SEO
+              Sentinal
             </span>
           </Link>
           <button

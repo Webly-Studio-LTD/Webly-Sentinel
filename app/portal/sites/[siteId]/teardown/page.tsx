@@ -16,7 +16,7 @@ export default async function PortalTeardown({ params }: { params: { siteId: str
         <div>
           <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-muted">{site.url}</p>
           <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight">
-            Your SEO report
+            Your Sentinal report
           </h1>
         </div>
         {teardown && <PrintButton />}
