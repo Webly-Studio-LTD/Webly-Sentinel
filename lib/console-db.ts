@@ -34,6 +34,7 @@ export interface SiteRow {
   git_repo_path: string | null;
   git_push: boolean; // true = push after commit → deploy host publishes to the live domain
   git_branch: string;
+  content_schedule: "off" | "daily" | "weekly";
   created_at: string;
 }
 
@@ -134,6 +135,7 @@ export async function updateSite(
       | "git_repo_path"
       | "git_push"
       | "git_branch"
+      | "content_schedule"
     >
   >,
 ): Promise<void> {
@@ -593,6 +595,16 @@ export async function listAllSites(): Promise<Pick<SiteRow, "id" | "url">[]> {
   const { data, error } = await svc().from("sentinal_sites").select("id, url");
   if (error) fail("listAllSites", error);
   return data as Pick<SiteRow, "id" | "url">[];
+}
+
+/** Sites opted into a content schedule (for the content cron). */
+export async function listScheduledContentSites(cadence: "daily" | "weekly"): Promise<SiteRow[]> {
+  const { data, error } = await svc()
+    .from("sentinal_sites")
+    .select("*")
+    .eq("content_schedule", cadence);
+  if (error) fail("listScheduledContentSites", error);
+  return data as SiteRow[];
 }
 
 export async function getSiteByPluginToken(token: string): Promise<SiteRow | null> {
