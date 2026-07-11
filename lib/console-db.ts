@@ -374,6 +374,85 @@ export async function listSiteDrafts(siteId: string): Promise<DraftRow[]> {
 
 // ── Plugin channel ──────────────────────────────────────────────────────
 
+// ── Client portal access ────────────────────────────────────────────────
+
+export async function listClientSites(userId: string): Promise<SiteRow[]> {
+  const { data, error } = await svc()
+    .from("sentinal_site_clients")
+    .select("site:sentinal_sites(*)")
+    .eq("user_id", userId);
+  if (error) fail("listClientSites", error);
+  return ((data ?? []) as unknown as { site: SiteRow }[]).map((r) => r.site).filter(Boolean);
+}
+
+export async function clientCanAccess(userId: string, siteId: string): Promise<SiteRow | null> {
+  const { data, error } = await svc()
+    .from("sentinal_site_clients")
+    .select("site:sentinal_sites(*)")
+    .eq("user_id", userId)
+    .eq("site_id", siteId)
+    .maybeSingle();
+  if (error) fail("clientCanAccess", error);
+  return ((data as unknown as { site: SiteRow } | null)?.site) ?? null;
+}
+
+export interface SiteClientRow {
+  id: string;
+  user_id: string;
+  granted_at: string;
+  email: string | null;
+}
+
+export async function listSiteClients(siteId: string): Promise<SiteClientRow[]> {
+  const { data, error } = await svc()
+    .from("sentinal_site_clients")
+    .select("id, user_id, granted_at")
+    .eq("site_id", siteId)
+    .order("granted_at");
+  if (error) fail("listSiteClients", error);
+  const rows = (data ?? []) as Omit<SiteClientRow, "email">[];
+  // Resolve emails from profiles for display
+  const ids = rows.map((r) => r.user_id);
+  const emails: Record<string, string> = {};
+  if (ids.length) {
+    const { data: profs } = await svc().from("profiles").select("id, email").in("id", ids);
+    for (const p of (profs ?? []) as { id: string; email: string }[]) emails[p.id] = p.email;
+  }
+  return rows.map((r) => ({ ...r, email: emails[r.user_id] ?? null }));
+}
+
+/** Grant a client (by email → profile) access to a site. Returns null if no such profile. */
+export async function grantClientAccessByEmail(
+  siteId: string,
+  email: string,
+  grantedBy: string,
+): Promise<{ ok: true } | { ok: false; reason: string }> {
+  const { data: profile, error: pErr } = await svc()
+    .from("profiles")
+    .select("id")
+    .ilike("email", email)
+    .maybeSingle();
+  if (pErr) fail("grantClientAccess:lookup", pErr);
+  if (!profile) return { ok: false, reason: "No Webly account found with that email" };
+  const { error } = await svc()
+    .from("sentinal_site_clients")
+    .upsert(
+      { site_id: siteId, user_id: (profile as { id: string }).id, granted_by: grantedBy },
+      { onConflict: "site_id,user_id" },
+    );
+  if (error) fail("grantClientAccess", error);
+  return { ok: true };
+}
+
+export async function revokeClientAccess(siteId: string, accessId: string): Promise<void> {
+  const { error } = await svc()
+    .from("sentinal_site_clients")
+    .delete()
+    .eq("id", accessId)
+    .eq("site_id", siteId);
+  if (error) fail("revokeClientAccess", error);
+}
+
 export async function getSiteByPluginToken(token: string): Promise<SiteRow | null> {
   const { data, error } = await svc()
     .from("sentinal_sites")

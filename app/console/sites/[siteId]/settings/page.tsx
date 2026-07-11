@@ -1,4 +1,5 @@
 import SettingsPanel from "@/components/console/SettingsPanel";
+import ClientAccess from "@/components/console/ClientAccess";
 import { getSettings } from "@/lib/console-db";
 import { requireSite } from "@/lib/console-helpers";
 
@@ -24,6 +25,9 @@ export default async function SettingsSection({ params }: { params: { siteId: st
         autoPaused={settings.auto_paused}
         pluginToken={site.plugin_token}
       />
+      <div className="mt-4 max-w-2xl">
+        <ClientAccess siteId={site.id} />
+      </div>
     </main>
   );
 }

@@ -101,11 +101,15 @@ export default function DashboardPanel({
   siteUrl,
   proView,
   openIssues,
+  apiBase = "/api/console",
+  approvalsHref,
 }: {
   siteId: string;
   siteUrl: string;
   proView: boolean;
   openIssues: number;
+  apiBase?: string;
+  approvalsHref?: string;
 }) {
   const [range, setRange] = useState<RangeKey>("28d");
   const [data, setData] = useState<RangeSummary | null>(null);
@@ -117,7 +121,7 @@ export default function DashboardPanel({
       setLoading(true);
       setError(null);
       try {
-        const res = await fetch(`/api/console/sites/${siteId}/gsc?range=${r}`);
+        const res = await fetch(`${apiBase}/sites/${siteId}/gsc?range=${r}`);
         const d = await res.json();
         if (!res.ok) throw new Error(d?.error ?? "Search Console query failed");
         setData(d);
@@ -127,7 +131,7 @@ export default function DashboardPanel({
         setLoading(false);
       }
     },
-    [siteId],
+    [siteId, apiBase],
   );
 
   useEffect(() => {
@@ -294,7 +298,7 @@ export default function DashboardPanel({
           {openIssues > 0 && (
             <section className="mt-10">
               <Link
-                href={`/console/sites/${siteId}/approvals`}
+                href={approvalsHref ?? `/console/sites/${siteId}/approvals`}
                 className="flex items-center justify-between gap-4 rounded-lg border border-signal/30 bg-signal/5 px-5 py-4 transition-colors hover:border-signal/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-signal"
               >
                 <p className="text-sm text-ink">

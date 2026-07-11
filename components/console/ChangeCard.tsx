@@ -21,7 +21,15 @@ function fmtDateTime(iso: string | null): string {
   });
 }
 
-export default function ChangeCard({ siteId, change }: { siteId: string; change: ChangeRow }) {
+export default function ChangeCard({
+  siteId,
+  change,
+  apiBase = "/api/console",
+}: {
+  siteId: string;
+  change: ChangeRow;
+  apiBase?: string;
+}) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -31,7 +39,7 @@ export default function ChangeCard({ siteId, change }: { siteId: string; change:
     setBusy(true);
     setError(null);
     try {
-      const res = await fetch(`/api/console/sites/${siteId}/changes/${change.id}`, {
+      const res = await fetch(`${apiBase}/sites/${siteId}/changes/${change.id}`, {
         method: "PATCH",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ action }),

@@ -10,13 +10,10 @@ import { SESSION_COOKIE, safeEqual, sessionToken } from "@/lib/auth";
 //      2. x-sentinal-key header (server-to-server, e.g. the Webly site)
 //  /api/plugin/** → its own per-site plugin token, checked in the route.
 
-const PUBLIC_PATHS = new Set(["/login", "/api/login", "/console/login"]);
+const PUBLIC_PATHS = new Set(["/login", "/api/login", "/console/login", "/portal/login"]);
 
-async function consoleAuth(req: NextRequest): Promise<NextResponse> {
-  // Local-dev bypass — mirrors devOperatorId() in lib/supabase/server.ts
-  if (process.env.NODE_ENV !== "production" && process.env.SENTINAL_DEV_OPERATOR_ID) {
-    return NextResponse.next();
-  }
+/** Require a signed-in Supabase user; redirect to `loginPath` otherwise. */
+async function requireSupabaseUser(req: NextRequest, loginPath: string): Promise<NextResponse> {
   const res = NextResponse.next({ request: req });
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -38,9 +35,17 @@ async function consoleAuth(req: NextRequest): Promise<NextResponse> {
     return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
   }
   const login = req.nextUrl.clone();
-  login.pathname = "/console/login";
+  login.pathname = loginPath;
   login.search = "";
   return NextResponse.redirect(login);
+}
+
+async function consoleAuth(req: NextRequest): Promise<NextResponse> {
+  // Local-dev bypass — mirrors devOperatorId() in lib/supabase/server.ts
+  if (process.env.NODE_ENV !== "production" && process.env.SENTINAL_DEV_OPERATOR_ID) {
+    return NextResponse.next();
+  }
+  return requireSupabaseUser(req, "/console/login");
 }
 
 export async function middleware(req: NextRequest) {
@@ -52,6 +57,15 @@ export async function middleware(req: NextRequest) {
 
   if (pathname.startsWith("/console") || pathname.startsWith("/api/console")) {
     return consoleAuth(req);
+  }
+
+  // Client portal — any signed-in Supabase user; per-site access checked in routes
+  if (pathname.startsWith("/portal") || pathname.startsWith("/api/portal")) {
+    // Same local-dev bypass as the console (acts as SENTINAL_DEV_OPERATOR_ID)
+    if (process.env.NODE_ENV !== "production" && process.env.SENTINAL_DEV_OPERATOR_ID) {
+      return NextResponse.next();
+    }
+    return requireSupabaseUser(req, "/portal/login");
   }
 
   const expected = await sessionToken();
