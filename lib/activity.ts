@@ -5,7 +5,7 @@
 
 import { listChanges, listTasks, type ChangeRow, type TaskRow } from "./console-db";
 
-export type ActivityCategory = "check" | "seo" | "link" | "content";
+export type ActivityCategory = "check" | "seo" | "link" | "content" | "performance";
 export type ActivityStatus = "open" | "in_progress" | "done";
 
 export interface ActivityItem {
@@ -58,7 +58,7 @@ export async function buildActivity(siteId: string): Promise<ActivityItem[]> {
 
   const fromTasks: ActivityItem[] = (tasks as TaskRow[]).map((t) => ({
     id: `task:${t.id}`,
-    category: "check",
+    category: t.kind.startsWith("perf:") ? "performance" : "check",
     title: t.title,
     detail: t.detail ?? undefined,
     status: t.status === "done" ? "done" : "open",

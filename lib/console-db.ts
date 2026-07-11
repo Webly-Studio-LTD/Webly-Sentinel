@@ -486,6 +486,75 @@ export async function reconcileAutoTasks(
   return { completed, open };
 }
 
+/**
+ * Reconcile performance opportunities (from a PageSpeed run) into auto tasks.
+ * Each opportunity above the savings threshold becomes an open task; when a
+ * later run no longer reports it, the task auto-completes. Task kind is
+ * `perf:<auditId>` so it's distinguishable in the activity feed.
+ */
+export async function reconcilePerfTasks(
+  siteId: string,
+  opportunities: { id: string; title: string; description: string; savingsMs: number }[],
+  minSavingsMs = 150,
+): Promise<{ open: number; completed: number }> {
+  const now = new Date().toISOString();
+  const current = new Map(
+    opportunities.filter((o) => o.savingsMs >= minSavingsMs).map((o) => [`perf:${o.id}`, o]),
+  );
+
+  const { data: existing, error } = await svc()
+    .from("sentinal_tasks")
+    .select("*")
+    .eq("site_id", siteId)
+    .like("kind", "perf:%");
+  if (error) fail("reconcilePerfTasks:list", error);
+  const byKind = new Map((existing as TaskRow[]).map((t) => [t.kind, t]));
+
+  let open = 0;
+  let completed = 0;
+
+  // Current opportunities → open tasks (create or keep/reopen)
+  for (const [kind, opp] of Array.from(current)) {
+    open++;
+    const cur = byKind.get(kind);
+    if (!cur) {
+      await svc().from("sentinal_tasks").insert({
+        site_id: siteId,
+        kind,
+        title: opp.title,
+        detail: `${opp.description}`.slice(0, 400) || `Save ~${(opp.savingsMs / 1000).toFixed(1)}s`,
+        auto: true,
+        status: "open",
+        evidence: { savingsMs: opp.savingsMs },
+        last_checked_at: now,
+      });
+    } else {
+      await svc()
+        .from("sentinal_tasks")
+        .update({
+          status: "open",
+          done_at: null,
+          last_checked_at: now,
+          evidence: { savingsMs: opp.savingsMs },
+        })
+        .eq("id", cur.id);
+    }
+  }
+
+  // Previously-open perf tasks no longer reported → auto-complete
+  for (const t of existing as TaskRow[]) {
+    if (!current.has(t.kind) && t.status === "open") {
+      await svc()
+        .from("sentinal_tasks")
+        .update({ status: "done", done_at: now, last_checked_at: now })
+        .eq("id", t.id);
+      completed++;
+    }
+  }
+
+  return { open, completed };
+}
+
 export async function addManualTask(siteId: string, title: string): Promise<TaskRow> {
   const { data, error } = await svc()
     .from("sentinal_tasks")

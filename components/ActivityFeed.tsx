@@ -8,6 +8,7 @@ const CATEGORY_LABEL: Record<ActivityItem["category"], string> = {
   seo: "SEO",
   link: "Link",
   content: "Content",
+  performance: "Speed",
 };
 
 function fmtDate(iso: string | null): string {
@@ -114,7 +115,9 @@ export default function ActivityFeed({
                     </span>
                     {it.auto && !done && (
                       <span className="font-mono text-[9px] uppercase tracking-[0.15em] text-signal">
-                        {it.category === "check" ? "auto-detected" : "auto"}
+                        {it.category === "check" || it.category === "performance"
+                          ? "auto-detected"
+                          : "auto"}
                       </span>
                     )}
                     {done && (
