@@ -8,10 +8,21 @@ import { buildPrompt } from "./prompt";
 import { fetchSite, normalizeDomain } from "./scrape";
 import type { Teardown } from "./types";
 
+// Hosts we must never fetch — loopback, link-local/cloud-metadata, and internal
+// pseudo-TLDs — to prevent SSRF via an operator-supplied domain.
+const BLOCKED_HOST = /(^|\.)(localhost|local|internal|lan|home|corp|intranet)$/i;
+const IP_LITERAL = /^\d{1,3}(\.\d{1,3}){3}$/;
+
 export function validateDomain(input: string): string {
   const domain = normalizeDomain(input);
   if (!/^[a-z0-9][a-z0-9.-]*\.[a-z]{2,}$/.test(domain)) {
     throw new Error(`"${input}" doesn't look like a domain`);
+  }
+  // Defence-in-depth against SSRF: reject IP literals and internal-only hosts.
+  // (The TLD requirement above already blocks bare IPs/localhost; this is belt
+  // and braces for pseudo-TLDs like .local / .internal.)
+  if (IP_LITERAL.test(domain) || BLOCKED_HOST.test(domain)) {
+    throw new Error(`"${input}" is not a public web address`);
   }
   return domain;
 }
