@@ -7,6 +7,7 @@ import { supabaseBrowser } from "@/lib/supabase/browser";
 const SECTIONS = [
   { slug: "dashboard", label: "Overview" },
   { slug: "tasks", label: "Tasks" },
+  { slug: "performance", label: "Speed" },
   { slug: "teardown", label: "Sentinal report" },
   { slug: "approvals", label: "Changes" },
 ];

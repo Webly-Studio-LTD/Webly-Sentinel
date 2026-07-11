@@ -511,6 +511,65 @@ export async function setTaskStatus(
 
 // ── Plugin channel ──────────────────────────────────────────────────────
 
+// ── Performance snapshots (PageSpeed / Lighthouse) ──────────────────────
+
+export interface PerfRow {
+  id: string;
+  site_id: string;
+  strategy: "mobile" | "desktop";
+  performance: number | null;
+  accessibility: number | null;
+  best_practices: number | null;
+  seo: number | null;
+  metrics: Record<string, { value: number; display: string }> | null;
+  field: Record<string, { percentile: number; category: string }> | null;
+  opportunities: { id: string; title: string; description: string; savingsMs: number }[] | null;
+  created_at: string;
+}
+
+export async function latestPerformance(
+  siteId: string,
+  strategy: "mobile" | "desktop" = "mobile",
+): Promise<PerfRow | null> {
+  const { data, error } = await svc()
+    .from("sentinal_performance")
+    .select("*")
+    .eq("site_id", siteId)
+    .eq("strategy", strategy)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error) fail("latestPerformance", error);
+  return (data as PerfRow) ?? null;
+}
+
+export async function savePerformance(
+  siteId: string,
+  p: {
+    strategy: "mobile" | "desktop";
+    performance: number | null;
+    accessibility: number | null;
+    bestPractices: number | null;
+    seo: number | null;
+    metrics: unknown;
+    field: unknown;
+    opportunities: unknown;
+  },
+): Promise<void> {
+  const { error } = await svc().from("sentinal_performance").insert({
+    site_id: siteId,
+    strategy: p.strategy,
+    performance: p.performance,
+    accessibility: p.accessibility,
+    best_practices: p.bestPractices,
+    seo: p.seo,
+    metrics: p.metrics,
+    field: p.field,
+    opportunities: p.opportunities,
+  });
+  if (error) fail("savePerformance", error);
+}
+
 // ── Client portal access ────────────────────────────────────────────────
 
 export async function listClientSites(userId: string): Promise<SiteRow[]> {
