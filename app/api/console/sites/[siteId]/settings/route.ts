@@ -42,6 +42,12 @@ export async function PATCH(req: Request, { params }: { params: { siteId: string
     if (typeof body.git_repo_path === "string") {
       await updateSite(site.id, { git_repo_path: body.git_repo_path.trim() || null });
     }
+    if (typeof body.git_push === "boolean") {
+      await updateSite(site.id, { git_push: body.git_push });
+    }
+    if (typeof body.git_branch === "string" && body.git_branch.trim()) {
+      await updateSite(site.id, { git_branch: body.git_branch.trim() });
+    }
 
     const settingsPatch: Record<string, boolean> = {};
     for (const key of ["pro_view", "master_lock", "auto_paused"] as const) {

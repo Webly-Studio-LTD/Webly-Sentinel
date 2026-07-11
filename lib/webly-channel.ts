@@ -154,7 +154,11 @@ function renderArticle(title: string, meta: string, bodyMarkdown: string): strin
 
 // ── Git ───────────────────────────────────────────────────────────────────
 
-async function gitCommit(repo: string, message: string): Promise<string | null> {
+async function gitCommit(
+  repo: string,
+  message: string,
+  push: { branch: string } | null,
+): Promise<string | null> {
   await execFileAsync("git", ["-C", repo, "add", "-A"]);
   // Nothing staged? bail without an empty commit.
   const { stdout: status } = await execFileAsync("git", ["-C", repo, "status", "--porcelain"]);
@@ -166,6 +170,13 @@ async function gitCommit(repo: string, message: string): Promise<string | null> 
     "commit", "-m", message,
   ]);
   const { stdout: sha } = await execFileAsync("git", ["-C", repo, "rev-parse", "--short", "HEAD"]);
+  // Push AFTER a successful commit → the deploy host publishes to the live domain.
+  // A push failure throws, so the caller won't mark the change published.
+  if (push) {
+    await execFileAsync("git", ["-C", repo, "push", "origin", `HEAD:${push.branch}`], {
+      timeout: 60_000,
+    });
+  }
   return sha.trim();
 }
 
@@ -184,6 +195,7 @@ export async function applyChangeWebly(site: SiteRow, change: ChangeRow): Promis
     const ref = await gitCommit(
       site.git_repo_path,
       `Sentinal: ${change.kind}${change.target ? ` on ${change.target}` : ""} [${change.id.slice(0, 8)}]`,
+      site.git_push ? { branch: site.git_branch } : null,
     );
     return { ok: true, ref: ref ?? undefined };
   } catch (err) {
@@ -200,6 +212,7 @@ export async function revertChangeWebly(site: SiteRow, change: ChangeRow): Promi
     const ref = await gitCommit(
       site.git_repo_path,
       `Sentinal: revert ${change.kind}${change.target ? ` on ${change.target}` : ""} [${change.id.slice(0, 8)}]`,
+      site.git_push ? { branch: site.git_branch } : null,
     );
     return { ok: true, ref: ref ?? undefined };
   } catch (err) {

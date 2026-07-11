@@ -32,6 +32,8 @@ export interface SiteRow {
   plugin_token: string;
   write_channel: "wordpress" | "webly_git";
   git_repo_path: string | null;
+  git_push: boolean; // true = push after commit → deploy host publishes to the live domain
+  git_branch: string;
   created_at: string;
 }
 
@@ -130,6 +132,8 @@ export async function updateSite(
       | "platform_detected"
       | "write_channel"
       | "git_repo_path"
+      | "git_push"
+      | "git_branch"
     >
   >,
 ): Promise<void> {
