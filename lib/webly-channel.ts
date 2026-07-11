@@ -1,0 +1,208 @@
+// The Webly write channel: applies approved changes to a git repo on disk by
+// editing the HTML source and committing. Used for Webly-built static sites.
+// Writes ONLY to site.git_repo_path — never to a live domain.
+
+import { execFile } from "child_process";
+import { promises as fs } from "fs";
+import path from "path";
+import { promisify } from "util";
+import type { ChangeRow, SiteRow } from "./console-db";
+
+const execFileAsync = promisify(execFile);
+
+const GIT_NAME = "Sentinal";
+const GIT_EMAIL = "sentinal@webly.local";
+
+function escapeAttr(s: string): string {
+  return s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+function escapeText(s: string): string {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+function slugify(s: string): string {
+  return s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "post";
+}
+
+/** Map a target path ("/", "/about/") to a file inside the repo. */
+async function resolveFile(repo: string, target: string | null): Promise<string | null> {
+  const t = (target ?? "/").replace(/^\/+|\/+$/g, "");
+  const candidates = t === "" ? ["index.html"] : [`${t}.html`, `${t}/index.html`, `${t}`];
+  for (const c of candidates) {
+    const full = path.join(repo, c);
+    try {
+      await fs.access(full);
+      return full;
+    } catch {
+      /* keep looking */
+    }
+  }
+  return null;
+}
+
+// ── HTML edits (targeted, formatting-preserving) ─────────────────────────
+
+function setTitle(html: string, value: string): string {
+  const tag = `<title>${escapeText(value)}</title>`;
+  if (/<title>[\s\S]*?<\/title>/i.test(html)) {
+    return html.replace(/<title>[\s\S]*?<\/title>/i, tag);
+  }
+  return html.replace(/<head[^>]*>/i, (m) => `${m}\n    ${tag}`);
+}
+
+function setMeta(html: string, value: string): string {
+  const tag = `<meta name="description" content="${escapeAttr(value)}">`;
+  const re =
+    /<meta\s+[^>]*name=["']description["'][^>]*>|<meta\s+[^>]*content=["'][^"']*["'][^>]*name=["']description["'][^>]*>/i;
+  if (re.test(html)) return html.replace(re, tag);
+  if (/<title>[\s\S]*?<\/title>/i.test(html)) {
+    return html.replace(/(<title>[\s\S]*?<\/title>)/i, `$1\n    ${tag}`);
+  }
+  return html.replace(/<head[^>]*>/i, (m) => `${m}\n    ${tag}`);
+}
+
+function replaceOnce(html: string, find: string, replace: string): string | null {
+  const i = html.indexOf(find);
+  if (i === -1) return null;
+  return html.slice(0, i) + replace + html.slice(i + find.length);
+}
+
+// ── Apply / revert one change ────────────────────────────────────────────
+
+async function editFile(file: string, fn: (html: string) => string | null): Promise<boolean> {
+  const html = await fs.readFile(file, "utf8");
+  const next = fn(html);
+  if (next == null || next === html) return false;
+  await fs.writeFile(file, next, "utf8");
+  return true;
+}
+
+async function applyToFiles(repo: string, change: ChangeRow, revert: boolean): Promise<boolean> {
+  const value = (v: Record<string, unknown> | null) => (v?.value as string) ?? "";
+
+  if (change.kind === "title" || change.kind === "meta") {
+    const file = await resolveFile(repo, change.target);
+    if (!file) return false;
+    const val = revert ? value(change.before) : value(change.after);
+    if (!val) return false;
+    return editFile(file, (h) => (change.kind === "title" ? setTitle(h, val) : setMeta(h, val)));
+  }
+
+  if (change.kind === "link") {
+    const file = await resolveFile(repo, change.target);
+    if (!file) return false;
+    const payload = (revert ? change.before : change.after) as Record<string, unknown> | null;
+    const original = (payload?.original as string) ?? "";
+    const withLink = (payload?.with_link as string) ?? "";
+    const find = revert ? withLink : original;
+    const put = revert ? original : withLink;
+    if (!find || !put) return false;
+    return editFile(file, (h) => replaceOnce(h, find, put));
+  }
+
+  if (change.kind === "content") {
+    const after = change.after as Record<string, unknown> | null;
+    const title = (after?.title as string) ?? "";
+    const body = (after?.body as string) ?? "";
+    if (!title) return false;
+    const dir = path.join(repo, "blog");
+    const file = path.join(dir, `${slugify(title)}.html`);
+    if (revert) {
+      try {
+        await fs.unlink(file);
+        return true;
+      } catch {
+        return false;
+      }
+    }
+    await fs.mkdir(dir, { recursive: true });
+    await fs.writeFile(file, renderArticle(title, (after?.metaDescription as string) ?? "", body), "utf8");
+    return true;
+  }
+
+  return false;
+}
+
+function renderArticle(title: string, meta: string, bodyMarkdown: string): string {
+  // Minimal readable page. A later version reuses the site's header/footer.
+  const paras = bodyMarkdown
+    .split(/\n{2,}/)
+    .map((p) => {
+      const t = p.trim();
+      if (!t) return "";
+      if (t.startsWith("## ")) return `<h2>${escapeText(t.slice(3))}</h2>`;
+      if (t.startsWith("# ")) return `<h1>${escapeText(t.slice(2))}</h1>`;
+      return `<p>${escapeText(t)}</p>`;
+    })
+    .join("\n    ");
+  return `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>${escapeText(title)}</title>
+    <meta name="description" content="${escapeAttr(meta)}">
+  </head>
+  <body>
+    <article style="max-width:720px;margin:40px auto;padding:0 20px;font-family:system-ui,sans-serif;line-height:1.6">
+    <h1>${escapeText(title)}</h1>
+    ${paras}
+    </article>
+  </body>
+</html>
+`;
+}
+
+// ── Git ───────────────────────────────────────────────────────────────────
+
+async function gitCommit(repo: string, message: string): Promise<string | null> {
+  await execFileAsync("git", ["-C", repo, "add", "-A"]);
+  // Nothing staged? bail without an empty commit.
+  const { stdout: status } = await execFileAsync("git", ["-C", repo, "status", "--porcelain"]);
+  if (!status.trim()) return null;
+  await execFileAsync("git", [
+    "-C", repo,
+    "-c", `user.name=${GIT_NAME}`,
+    "-c", `user.email=${GIT_EMAIL}`,
+    "commit", "-m", message,
+  ]);
+  const { stdout: sha } = await execFileAsync("git", ["-C", repo, "rev-parse", "--short", "HEAD"]);
+  return sha.trim();
+}
+
+export interface WriteResult {
+  ok: boolean;
+  ref?: string; // commit sha
+  error?: string;
+}
+
+/** Apply an approved change to the repo and commit. */
+export async function applyChangeWebly(site: SiteRow, change: ChangeRow): Promise<WriteResult> {
+  if (!site.git_repo_path) return { ok: false, error: "No git_repo_path configured" };
+  try {
+    const changed = await applyToFiles(site.git_repo_path, change, false);
+    if (!changed) return { ok: false, error: "Nothing to change (target not found or already applied)" };
+    const ref = await gitCommit(
+      site.git_repo_path,
+      `Sentinal: ${change.kind}${change.target ? ` on ${change.target}` : ""} [${change.id.slice(0, 8)}]`,
+    );
+    return { ok: true, ref: ref ?? undefined };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : "apply failed" };
+  }
+}
+
+/** Revert a published change in the repo and commit. */
+export async function revertChangeWebly(site: SiteRow, change: ChangeRow): Promise<WriteResult> {
+  if (!site.git_repo_path) return { ok: false, error: "No git_repo_path configured" };
+  try {
+    const changed = await applyToFiles(site.git_repo_path, change, true);
+    if (!changed) return { ok: false, error: "Nothing to revert" };
+    const ref = await gitCommit(
+      site.git_repo_path,
+      `Sentinal: revert ${change.kind}${change.target ? ` on ${change.target}` : ""} [${change.id.slice(0, 8)}]`,
+    );
+    return { ok: true, ref: ref ?? undefined };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : "revert failed" };
+  }
+}

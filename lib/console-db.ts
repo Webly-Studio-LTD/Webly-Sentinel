@@ -30,6 +30,8 @@ export interface SiteRow {
   wp_connected: boolean;
   platform_detected: string | null;
   plugin_token: string;
+  write_channel: "wordpress" | "webly_git";
+  git_repo_path: string | null;
   created_at: string;
 }
 
@@ -119,7 +121,17 @@ export async function createSite(userId: string, url: string): Promise<SiteRow> 
 
 export async function updateSite(
   siteId: string,
-  patch: Partial<Pick<SiteRow, "property_string" | "gsc_connected" | "wp_connected" | "platform_detected">>,
+  patch: Partial<
+    Pick<
+      SiteRow,
+      | "property_string"
+      | "gsc_connected"
+      | "wp_connected"
+      | "platform_detected"
+      | "write_channel"
+      | "git_repo_path"
+    >
+  >,
 ): Promise<void> {
   const { error } = await svc().from("sentinal_sites").update(patch).eq("id", siteId);
   if (error) fail("updateSite", error);

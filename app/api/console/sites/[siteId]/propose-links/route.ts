@@ -10,6 +10,7 @@ import {
 } from "@/lib/console-db";
 import { crawlSite } from "@/lib/crawl";
 import { generateJson } from "@/lib/llm";
+import { applyApprovedWebly } from "@/lib/apply";
 import { currentUser } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
@@ -115,6 +116,8 @@ Return ONLY a JSON array, each item:
     if (autoMode && (await recentChangeCount(site.id)) > 3) {
       await updateSettings(site.id, { auto_paused: true });
     }
+
+    if (autoMode) await applyApprovedWebly(site);
 
     return NextResponse.json({ created, auto: autoMode, crawled: crawl.pages.length });
   } catch (err) {

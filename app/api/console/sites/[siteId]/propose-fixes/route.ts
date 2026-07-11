@@ -10,6 +10,7 @@ import {
 } from "@/lib/console-db";
 import { generateJson } from "@/lib/llm";
 import { fetchSite } from "@/lib/scrape";
+import { applyApprovedWebly } from "@/lib/apply";
 import { currentUser } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
@@ -113,6 +114,9 @@ Return ONLY a JSON array (possibly empty), each item:
     if (autoMode && (await recentChangeCount(site.id)) > 3) {
       await updateSettings(site.id, { auto_paused: true });
     }
+
+    // Webly-git sites in auto mode apply the approved changes immediately
+    if (autoMode) await applyApprovedWebly(site);
 
     return NextResponse.json({ created, auto: autoMode });
   } catch (err) {

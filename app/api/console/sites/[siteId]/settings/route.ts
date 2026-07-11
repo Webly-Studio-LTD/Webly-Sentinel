@@ -35,6 +35,14 @@ export async function PATCH(req: Request, { params }: { params: { siteId: string
       await updateSite(site.id, { property_string: null, gsc_connected: false });
     }
 
+    // Write channel (wordpress | webly_git) + local repo path for the git channel
+    if (body.write_channel === "wordpress" || body.write_channel === "webly_git") {
+      await updateSite(site.id, { write_channel: body.write_channel });
+    }
+    if (typeof body.git_repo_path === "string") {
+      await updateSite(site.id, { git_repo_path: body.git_repo_path.trim() || null });
+    }
+
     const settingsPatch: Record<string, boolean> = {};
     for (const key of ["pro_view", "master_lock", "auto_paused"] as const) {
       if (typeof body[key] === "boolean") settingsPatch[key] = body[key] as boolean;
