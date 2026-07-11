@@ -572,6 +572,13 @@ export async function revokeClientAccess(siteId: string, accessId: string): Prom
   if (error) fail("revokeClientAccess", error);
 }
 
+/** Every site across all operators — used only by the cron recheck. */
+export async function listAllSites(): Promise<Pick<SiteRow, "id" | "url">[]> {
+  const { data, error } = await svc().from("sentinal_sites").select("id, url");
+  if (error) fail("listAllSites", error);
+  return data as Pick<SiteRow, "id" | "url">[];
+}
+
 export async function getSiteByPluginToken(token: string): Promise<SiteRow | null> {
   const { data, error } = await svc()
     .from("sentinal_sites")

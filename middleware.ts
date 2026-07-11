@@ -55,6 +55,9 @@ export async function middleware(req: NextRequest) {
   // Plugin channel authenticates per-site inside the route handlers
   if (pathname.startsWith("/api/plugin/")) return NextResponse.next();
 
+  // Cron authenticates itself via CRON_SECRET inside the route handler
+  if (pathname.startsWith("/api/cron/")) return NextResponse.next();
+
   if (pathname.startsWith("/console") || pathname.startsWith("/api/console")) {
     return consoleAuth(req);
   }
