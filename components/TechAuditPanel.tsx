@@ -74,6 +74,8 @@ export default function TechAuditPanel({
   const [data, setData] = useState<TechAuditRow | null>(initial);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [llmsBusy, setLlmsBusy] = useState(false);
+  const [llmsNote, setLlmsNote] = useState<string | null>(null);
 
   async function run() {
     setBusy(true);
@@ -87,6 +89,27 @@ export default function TechAuditPanel({
       setError(err instanceof Error ? err.message : "Audit failed");
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function publishLlms() {
+    setLlmsBusy(true);
+    setLlmsNote(null);
+    try {
+      const res = await fetch(`${apiBase}/sites/${siteId}/propose-llms`, { method: "POST" });
+      const d = await res.json();
+      if (!res.ok) throw new Error(d?.error ?? "Could not generate llms.txt");
+      if (d.created === 0) setLlmsNote(d.note ?? "llms.txt is already up to date.");
+      else
+        setLlmsNote(
+          d.auto
+            ? "llms.txt generated and published — it'll be live after the next deploy."
+            : "llms.txt generated and queued for approval in Changes.",
+        );
+    } catch (err) {
+      setLlmsNote(err instanceof Error ? err.message : "Could not generate llms.txt");
+    } finally {
+      setLlmsBusy(false);
     }
   }
 
@@ -145,6 +168,22 @@ export default function TechAuditPanel({
               <FileCheck label="robots.txt" ok={data.files.robots} />
               <FileCheck label="llms.txt" ok={data.files.llms} />
             </div>
+            {!data.files.llms && (
+              <div className="mt-3 flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={publishLlms}
+                  disabled={llmsBusy}
+                  className="rounded-md border border-signal px-4 py-2 font-mono text-[11px] uppercase tracking-[0.2em] text-signal transition-colors hover:bg-signal/10 disabled:opacity-60"
+                >
+                  {llmsBusy ? "Generating…" : "Generate llms.txt"}
+                </button>
+                <span className="text-xs text-muted">
+                  Auto-writes an AI-crawler file from your pages and publishes it.
+                </span>
+              </div>
+            )}
+            {llmsNote && <p className="mt-2 text-xs text-signal">{llmsNote}</p>}
           </section>
 
           <section className="mt-8">

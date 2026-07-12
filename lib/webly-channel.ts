@@ -155,6 +155,25 @@ async function applyToFiles(repo: string, change: ChangeRow, revert: boolean): P
     return true;
   }
 
+  if (change.kind === "llms_txt") {
+    // Single additive file at the site root. `before.content` is the prior
+    // llms.txt (empty string if none existed), `after.content` the new one.
+    const file = path.join(repo, "llms.txt");
+    const next = ((revert ? change.before : change.after)?.content as string) ?? "";
+    if (revert && !next) {
+      // We created it — remove on revert.
+      try {
+        await fs.unlink(file);
+        return true;
+      } catch {
+        return false;
+      }
+    }
+    if (!next) return false;
+    await fs.writeFile(file, next, "utf8");
+    return true;
+  }
+
   return false;
 }
 

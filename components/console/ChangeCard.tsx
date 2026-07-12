@@ -9,6 +9,7 @@ const KIND_LABEL: Record<ChangeRow["kind"], string> = {
   title: "Fix",
   link: "Link",
   content: "Content",
+  llms_txt: "AI file",
 };
 
 function fmtDateTime(iso: string | null): string {

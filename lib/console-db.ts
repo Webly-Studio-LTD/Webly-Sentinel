@@ -48,7 +48,7 @@ export interface SettingsRow {
 export interface ChangeRow {
   id: string;
   site_id: string;
-  kind: "meta" | "title" | "link" | "content";
+  kind: "meta" | "title" | "link" | "content" | "llms_txt";
   status: "pending" | "approved" | "published" | "revert_requested" | "reverted";
   target: string | null;
   before: Record<string, unknown> | null;
