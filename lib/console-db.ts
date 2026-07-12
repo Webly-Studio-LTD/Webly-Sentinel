@@ -691,6 +691,62 @@ export async function saveAiVisibility(
   if (error) fail("saveAiVisibility", error);
 }
 
+// ── Composite technical audit ───────────────────────────────────────────
+
+export interface TechAuditIssue {
+  key: string;
+  title: string;
+  detail: string;
+  category: "seo" | "llm" | "files";
+}
+
+export interface TechAuditRow {
+  id: string;
+  site_id: string;
+  health_score: number;
+  seo_score: number;
+  llm_score: number;
+  pagespeed_score: number | null;
+  files: { sitemap: boolean; robots: boolean; llms: boolean };
+  issues: TechAuditIssue[];
+  created_at: string;
+}
+
+export async function latestTechAudit(siteId: string): Promise<TechAuditRow | null> {
+  const { data, error } = await svc()
+    .from("sentinal_tech_audit")
+    .select("*")
+    .eq("site_id", siteId)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error) fail("latestTechAudit", error);
+  return (data as TechAuditRow) ?? null;
+}
+
+export async function saveTechAudit(
+  siteId: string,
+  a: {
+    healthScore: number;
+    seoScore: number;
+    llmScore: number;
+    pagespeedScore: number | null;
+    files: { sitemap: boolean; robots: boolean; llms: boolean };
+    issues: TechAuditIssue[];
+  },
+): Promise<void> {
+  const { error } = await svc().from("sentinal_tech_audit").insert({
+    site_id: siteId,
+    health_score: a.healthScore,
+    seo_score: a.seoScore,
+    llm_score: a.llmScore,
+    pagespeed_score: a.pagespeedScore,
+    files: a.files,
+    issues: a.issues,
+  });
+  if (error) fail("saveTechAudit", error);
+}
+
 // ── Client portal access ────────────────────────────────────────────────
 
 export async function listClientSites(userId: string): Promise<SiteRow[]> {

@@ -9,6 +9,7 @@ const SECTIONS = [
   { slug: "dashboard", label: "Dashboard" },
   { slug: "tasks", label: "Tasks" },
   { slug: "performance", label: "Performance" },
+  { slug: "tech-audit", label: "Audit" },
   { slug: "ai-visibility", label: "AI Search" },
   { slug: "teardown", label: "Teardown" },
   { slug: "content", label: "Content" },
