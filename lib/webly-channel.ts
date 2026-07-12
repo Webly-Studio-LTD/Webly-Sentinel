@@ -6,6 +6,7 @@ import { execFile } from "child_process";
 import { promises as fs } from "fs";
 import path from "path";
 import { promisify } from "util";
+import * as cheerio from "cheerio";
 import type { ChangeRow, SiteRow } from "./console-db";
 
 const execFileAsync = promisify(execFile);
@@ -146,15 +147,18 @@ async function applyToFiles(repo: string, change: ChangeRow, revert: boolean): P
       }
     }
     await fs.mkdir(dir, { recursive: true });
-    await fs.writeFile(file, renderArticle(title, (after?.metaDescription as string) ?? "", body), "utf8");
+    await fs.writeFile(
+      file,
+      await renderArticle(repo, title, (after?.metaDescription as string) ?? "", body),
+      "utf8",
+    );
     return true;
   }
 
   return false;
 }
 
-function renderArticle(title: string, meta: string, bodyMarkdown: string): string {
-  // Minimal readable page. A later version reuses the site's header/footer.
+function articleBody(title: string, bodyMarkdown: string): string {
   const paras = bodyMarkdown
     .split(/\n{2,}/)
     .map((p) => {
@@ -164,7 +168,93 @@ function renderArticle(title: string, meta: string, bodyMarkdown: string): strin
       if (t.startsWith("# ")) return `<h1>${escapeText(t.slice(2))}</h1>`;
       return `<p>${escapeText(t)}</p>`;
     })
-    .join("\n    ");
+    .join("\n      ");
+  // Scoped typography. A site's global reset (e.g. Tailwind preflight) strips
+  // heading sizes, so restore hierarchy here without touching the rest of the
+  // page. Colours inherit from the site theme; the display font is the site's
+  // if loaded (Playfair Display) else a serif fallback.
+  const style = `<style>
+      .sentinal-article{font-size:1.075rem}
+      .sentinal-article h1{font-family:"Playfair Display",Georgia,serif;font-size:2.5rem;line-height:1.15;font-weight:700;margin:0 0 1.25rem}
+      .sentinal-article h2{font-family:"Playfair Display",Georgia,serif;font-size:1.6rem;line-height:1.25;font-weight:700;margin:2.25rem 0 .75rem}
+      .sentinal-article p{margin:0 0 1.15rem}
+      @media (max-width:640px){.sentinal-article h1{font-size:2rem}.sentinal-article h2{font-size:1.4rem}}
+    </style>`;
+  return `${style}
+    <article class="sentinal-article" style="max-width:760px;margin:0 auto;padding:32px 20px 80px;line-height:1.7">
+      <h1>${escapeText(title)}</h1>
+      ${paras}
+    </article>`;
+}
+
+/**
+ * Pull the site's own <head> (CSS/fonts), header and footer from its index.html
+ * so generated posts render native. Generic — works for any Webly-built site.
+ * Returns null if there's no usable template (caller falls back to a bare page).
+ */
+async function loadSiteTemplate(
+  repo: string,
+): Promise<{ htmlAttrs: string; head: string; header: string; footer: string } | null> {
+  try {
+    const html = await fs.readFile(path.join(repo, "index.html"), "utf8");
+    const $ = cheerio.load(html);
+    // Drop the homepage's own title/description — the post supplies its own.
+    $("head title, head meta[name='description'], head meta[property^='og:']").remove();
+    const head = ($("head").html() ?? "").trim();
+    if (!head) return null;
+    // Preserve the <html> tag's attributes (e.g. class="light" / lang) — the
+    // theme's colour tokens are often scoped to a class on <html>.
+    const htmlEl = $("html").first();
+    const attrs = htmlEl.length ? (htmlEl.attr() ?? {}) : {};
+    const htmlAttrs = Object.entries(attrs)
+      .map(([k, v]) => (v === "" ? k : `${k}="${escapeAttr(String(v))}"`))
+      .join(" ");
+    const headerEl = $("header").first().length ? $("header").first() : $("nav").first();
+    const footerEl = $("footer").last();
+    return {
+      htmlAttrs: htmlAttrs || 'lang="en"',
+      head,
+      header: headerEl.length ? $.html(headerEl) : "",
+      footer: footerEl.length ? $.html(footerEl) : "",
+    };
+  } catch {
+    return null;
+  }
+}
+
+async function renderArticle(
+  repo: string,
+  title: string,
+  meta: string,
+  bodyMarkdown: string,
+): Promise<string> {
+  const body = articleBody(title, bodyMarkdown);
+  const tpl = await loadSiteTemplate(repo);
+
+  if (tpl) {
+    // Native page: site's <html> attrs (theme class) + head (with <base href="/">
+    // so relative assets resolve from the site root, not /blog/), site header +
+    // footer around the article. Top padding clears a fixed/sticky site nav.
+    return `<!doctype html>
+<html ${tpl.htmlAttrs}>
+  <head>
+    <base href="/">
+    <title>${escapeText(title)}</title>
+    <meta name="description" content="${escapeAttr(meta)}">
+    ${tpl.head}
+  </head>
+  <body>
+    ${tpl.header}
+    <main style="padding-top:6rem">
+    ${body}
+    </main>
+    ${tpl.footer}
+  </body>
+</html>
+`;
+  }
+
+  // Fallback: minimal standalone page.
   return `<!doctype html>
 <html lang="en">
   <head>
@@ -173,11 +263,8 @@ function renderArticle(title: string, meta: string, bodyMarkdown: string): strin
     <title>${escapeText(title)}</title>
     <meta name="description" content="${escapeAttr(meta)}">
   </head>
-  <body>
-    <article style="max-width:720px;margin:40px auto;padding:0 20px;font-family:system-ui,sans-serif;line-height:1.6">
-    <h1>${escapeText(title)}</h1>
-    ${paras}
-    </article>
+  <body style="font-family:system-ui,sans-serif">
+    ${body}
   </body>
 </html>
 `;
