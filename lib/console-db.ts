@@ -639,6 +639,58 @@ export async function savePerformance(
   if (error) fail("savePerformance", error);
 }
 
+// ── AI search visibility (GEO/AEO) ──────────────────────────────────────
+
+export interface AiVisibilityPrompt {
+  prompt: string;
+  intent: string; // Awareness | Consideration | Evaluation | Research
+  mentioned: boolean; // did the brand surface in the model's answer?
+}
+
+export interface AiVisibilityRow {
+  id: string;
+  site_id: string;
+  visibility_score: number; // 0–100, share of prompts the brand appeared in
+  prompts: AiVisibilityPrompt[];
+  brands_mentioned: { name: string; count: number }[];
+  top_sources: { domain: string; count: number }[];
+  engine: string;
+  created_at: string;
+}
+
+export async function latestAiVisibility(siteId: string): Promise<AiVisibilityRow | null> {
+  const { data, error } = await svc()
+    .from("sentinal_ai_visibility")
+    .select("*")
+    .eq("site_id", siteId)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error) fail("latestAiVisibility", error);
+  return (data as AiVisibilityRow) ?? null;
+}
+
+export async function saveAiVisibility(
+  siteId: string,
+  v: {
+    visibilityScore: number;
+    prompts: AiVisibilityPrompt[];
+    brandsMentioned: { name: string; count: number }[];
+    topSources: { domain: string; count: number }[];
+    engine: string;
+  },
+): Promise<void> {
+  const { error } = await svc().from("sentinal_ai_visibility").insert({
+    site_id: siteId,
+    visibility_score: v.visibilityScore,
+    prompts: v.prompts,
+    brands_mentioned: v.brandsMentioned,
+    top_sources: v.topSources,
+    engine: v.engine,
+  });
+  if (error) fail("saveAiVisibility", error);
+}
+
 // ── Client portal access ────────────────────────────────────────────────
 
 export async function listClientSites(userId: string): Promise<SiteRow[]> {
