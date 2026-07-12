@@ -58,6 +58,10 @@ export async function middleware(req: NextRequest) {
   // Cron authenticates itself via CRON_SECRET inside the route handler
   if (pathname.startsWith("/api/cron/")) return NextResponse.next();
 
+  // Public free-teardown widget (embedded on the Web-ly marketing site).
+  // Unauthenticated by design; the route rate-limits and validates itself.
+  if (pathname.startsWith("/api/free-teardown")) return NextResponse.next();
+
   if (pathname.startsWith("/console") || pathname.startsWith("/api/console")) {
     return consoleAuth(req);
   }

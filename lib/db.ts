@@ -57,6 +57,50 @@ export async function saveTeardown(t: Teardown, clientId?: string): Promise<stri
   return data.id as string;
 }
 
+/** Capture a free-audit lead (domain + optional email). Best-effort: returns
+ * the new id, or null if storage isn't configured. */
+export async function insertLead(lead: {
+  domain: string;
+  email?: string | null;
+  source?: string;
+  teardownId?: string | null;
+}): Promise<string | null> {
+  const c = db();
+  if (!c) return null;
+  const { data, error } = await c
+    .from("sentinal_leads")
+    .insert({
+      domain: lead.domain,
+      email: lead.email ?? null,
+      source: lead.source ?? "web-ly-free-audit",
+      teardown_id: lead.teardownId ?? null,
+    })
+    .select("id")
+    .single();
+  if (error) throw new Error(`Failed to save lead: ${error.message}`);
+  return data.id as string;
+}
+
+/** Link a captured lead to the teardown it produced (best-effort). */
+export async function linkLeadTeardown(leadId: string, teardownId: string): Promise<void> {
+  const c = db();
+  if (!c) return;
+  await c.from("sentinal_leads").update({ teardown_id: teardownId }).eq("id", leadId);
+}
+
+/** How many leads for this domain since `sinceIso` — used to dedup/rate-limit. */
+export async function leadCountForDomainSince(domain: string, sinceIso: string): Promise<number> {
+  const c = db();
+  if (!c) return 0;
+  const { count, error } = await c
+    .from("sentinal_leads")
+    .select("id", { count: "exact", head: true })
+    .eq("domain", domain)
+    .gte("created_at", sinceIso);
+  if (error) return 0;
+  return count ?? 0;
+}
+
 export async function listTeardowns(): Promise<TeardownRow[]> {
   const c = db();
   if (!c) return [];
