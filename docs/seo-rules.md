@@ -446,6 +446,22 @@ Recommends fixing standard technical issues (misconfigured robots.txt, slow load
 
 **Why it matters:** Check web-ly.co.uk's CTAs use specific labels rather than vague ones, that pricing/service details are real text (not images), and that no pop-up blocks the main content path — this helps AI-agent browsing and human usability at once.
 
+### 9 ways to improve SEO rankings and traffic
+**Source:** SEMrush — https://www.semrush.com/blog/improve-seo/
+**Date:** 2026-06-04
+
+Recommends optimizing title tags (under ~60 characters) and meta descriptions (under ~135 characters) with target keywords, a proper H1/H2 hierarchy with related keywords, and descriptive alt text on every image. On the technical side: check indexing status in Search Console, fix crawl errors and redirect chains, and keep page speed fast; also recommends consolidating pages that target similar keywords to prevent cannibalization.
+
+**Why it matters:** Nothing new versus other checklists in this document, but the explicit link to keyword cannibalization is a useful reminder to check web-ly.co.uk's keyword map (see entries above) before adding a page that might compete with an existing one.
+
+### Keyword strategy in SEO: What it is & how to create one
+**Source:** SEMrush — https://www.semrush.com/blog/keyword-strategy/
+**Date:** 2026-06-04
+
+Recommends establishing a baseline from current Search Console/AI-platform visibility, finding gaps via competitor and prompt analysis, then organizing opportunities into topic clusters built around a pillar page with supporting subpages — each evaluated for search intent, difficulty, and the resources needed to compete. Recommends tracking results with position tracking and adjusting the strategy as rankings shift.
+
+**Why it matters:** The pillar-page-plus-supporting-subpages structure is a concrete pattern to apply when web-ly.co.uk's keyword map (already recommended above) reveals a cluster of related terms — build one authoritative page and link supporting content into it, rather than one page per keyword.
+
 ### How to get your website indexed by Google
 **Source:** SEMrush — https://www.semrush.com/blog/google-index/
 **Date:** 2026-06-02
@@ -578,6 +594,38 @@ Google is piloting "Web Bot Auth," an experimental cryptographic protocol (HTTP 
 
 **Why it matters:** No immediate action needed for web-ly.co.uk; it's worth asking the hosting provider whether/when Web Bot Auth support is planned, but continue relying on existing bot-verification methods (IP/reverse-DNS/user-agent checks) for now.
 
+### SEO basics: How to do SEO for beginners
+**Source:** SEMrush — https://www.semrush.com/blog/seo-basics/
+**Date:** 2026-05-20
+
+A foundational checklist: title tags (50–60 characters) and meta descriptions (under ~105 characters) with target keywords, a logical H1–H6 heading hierarchy, descriptive hyphenated URLs, image alt text, and internal links with descriptive anchor text. Technical basics: submit an XML sitemap via Search Console, enforce HTTPS, and monitor Core Web Vitals for page load performance.
+
+**Why it matters:** A concise baseline checklist worth running against any new web-ly.co.uk page before publishing — nothing here is new versus other entries in this document, but it's a fast single-pass sanity check.
+
+### Google publishes guide to optimizing for generative AI search
+**Source:** SEMrush — https://www.semrush.com/blog/google-publishes-generative-ai-search-guide/
+**Date:** 2026-05-15
+
+Covers Google's own official guidance that standard SEO remains the foundation for AI visibility: keep content high-quality and technically sound enough to rank in regular search, avoid artificially fragmenting multi-topic pages, and skip special AI-only formatting like `llms.txt` files or separate schema-only versions of a page.
+
+**Why it matters:** Reinforces other entries in this document — don't build separate AI-optimized versions of web-ly.co.uk pages; the same technically sound, well-structured page that ranks normally is what Google says its AI features rely on too.
+
+### How to find buyer intent keywords for organic & AI search
+**Source:** SEMrush — https://www.semrush.com/blog/buyer-keywords/
+**Date:** 2026-05-15
+
+Recommends four ways to surface buyer-intent keywords: look for purchase-modifier terms ("buy," "best," "discount") in Keyword Planner, mine autocomplete/"People Also Ask"/"People Also Search For" for commercial queries, validate volume and intent with a keyword database tool, and check how people phrase commercial questions to AI systems (e.g. "what's the best [product]").
+
+**Why it matters:** When planning new web-ly.co.uk service pages, prioritize terms with purchase intent over generic informational keywords — a page ranking for "buy QR code signage UK" is worth more to a small business than one ranking for a broad, informational term with more volume but less intent.
+
+### How to do keyword research in 2026 (6 ways + framework)
+**Source:** SEMrush — https://www.semrush.com/blog/keyword-research/
+**Date:** 2026-05-05
+
+Lists six ways to find keywords beyond standard tools: check existing visibility in Search Console/Bing Webmaster Tools, mine first-party data from sales calls and support tickets, scan social platforms (Reddit, YouTube comments) for real phrasing, run competitor gap analyses, and review SERP features like "People Also Ask." Recommends prioritizing by conversion potential and "click potential" — how likely a keyword is to drive an actual visit rather than being fully answered by an AI Overview.
+
+**Why it matters:** Mining real customer language from sales calls/support messages is a free, high-signal keyword source for a small business like web-ly.co.uk that competitor tools won't surface — worth doing before reaching for paid keyword databases.
+
 ---
 
 ## April 2026
@@ -629,6 +677,46 @@ Recommends a four-phase workflow where SEO and content work jointly around 3–5
 Data from 24 million requests found ChatGPT-User now generates 3.6x more crawl requests than Googlebot, and most robots.txt files — written for a "Googlebot-first" world — have no explicit directives for AI crawlers like ChatGPT-User, ClaudeBot, or PerplexityBot.
 
 **Why it matters:** Review web-ly.co.uk's robots.txt to explicitly state (allow or block) each major AI crawler by name rather than leaving them to fall through on default behavior, and clean up any stale URLs throwing errors, since AI bots now generate more crawl volume than Google's own crawler.
+
+### 11 SEO blog tips to rank in Google and get cited by AI
+**Source:** SEMrush — https://www.semrush.com/blog/blog-seo/
+**Date:** 2026-04-29
+
+Recommends working target keywords naturally into title tags, meta descriptions, the H1, and body copy, structuring posts with clear H2/H3 subheadings that lead with a direct answer to the reader's likely question, and keeping paragraphs concise and scannable. Also recommends descriptive alt text, schema markup, and a technical check (indexing status, page speed) once the content itself is solid.
+
+**Why it matters:** For any web-ly.co.uk blog/article content, lead each subsection with the direct answer before the supporting explanation — this is the same "answer-first" structure recommended elsewhere in this document for both human scanning and AI extraction.
+
+### What is technical SEO? Basics and best practices
+**Source:** SEMrush — https://www.semrush.com/blog/technical-seo/
+**Date:** 2026-04-23
+
+Sets out the technical foundation: a clear site structure with every page reachable within a few clicks of the homepage, an XML sitemap submitted to Search Console, and HTTPS throughout. Beyond that baseline, recommends fixing duplicate content, optimizing page speed and mobile responsiveness, adding structured data, fixing broken pages with proper redirects, and monitoring Core Web Vitals — framed as ongoing maintenance, not a one-off task.
+
+**Why it matters:** Use the "few clicks from the homepage" rule as a concrete test for web-ly.co.uk's structure — if a service or location page needs more than 2-3 clicks from the homepage to reach, that's a real, fixable technical issue rather than an abstract best practice.
+
+### 10 link building strategies that still work in 2026
+**Source:** SEMrush — https://www.semrush.com/blog/link-building-strategies/
+**Date:** 2026-04-22
+
+Lays out ten link-building tactics ranked roughly by effort: analyzing competitor backlink profiles for prospects, fixing broken links on other sites with your own content, converting unlinked brand mentions into real links, and creating genuinely citable assets (calculators, original research). Higher-effort tactics include pitching content to publications, guest posting, HARO-style journalist requests, digital PR, reclaiming lost backlinks, and partner/community links.
+
+**Why it matters:** Reinforces the low-effort-first approach already logged for web-ly.co.uk's link building — unlinked-mention conversion and broken-link fixes cost little and are worth running as a recurring quarterly check before investing in guest posting or digital PR.
+
+### How to do a website audit in 2026 (+ free tracker)
+**Source:** SEMrush — https://www.semrush.com/blog/website-audit/
+**Date:** 2026-04-15
+
+Lays out nine audit steps: check crawlability/indexability via Search Console, verify AI-bot access and page structure, check Core Web Vitals, review on-page elements (title tags, meta descriptions), assess content quality via engagement metrics, analyze the backlink profile, test mobile/accessibility, and validate schema markup. Recommends prioritizing fixes by severity (errors, warnings, notices) rather than tackling everything at once.
+
+**Why it matters:** Use this as Sentinal's standing audit checklist for web-ly.co.uk — the severity-based prioritization (fix errors before notices) is a practical way to sequence audit findings rather than treating every flagged issue as equally urgent.
+
+### Local Keyword Research for SEO: What It Is & How to Do It
+**Source:** SEMrush — https://www.semrush.com/blog/local-keyword-research/
+**Date:** 2026-04-14
+
+Recommends listing services and target locations, then researching high-intent, manageable-difficulty local terms and mapping each to a dedicated location page. Also recommends working local keywords into the Google Business Profile description, tracking rankings by device and location, and mining competitor keywords plus neighborhood-level terms for lower-competition, higher-conversion opportunities.
+
+**Why it matters:** For web-ly.co.uk or any client with multiple service areas, map local keywords to dedicated location pages rather than one generic page — neighborhood-level terms specifically are called out as a low-competition opportunity small local sites can realistically win.
 
 ---
 
@@ -698,6 +786,38 @@ AI bots interpret site content differently from humans and from Googlebot; the p
 
 **Why it matters:** Periodically check web-ly.co.uk's server logs for AI-bot user agents (GPTBot, ClaudeBot, PerplexityBot, etc.) to verify they can actually reach and read key pages — this is the same discipline recommended elsewhere in this document for AI-search visibility audits.
 
+### 12 SEO Techniques to Boost Your Visibility and Traffic [2026]
+**Source:** SEMrush — https://www.semrush.com/blog/seo-techniques/
+**Date:** 2026-03-25
+
+Recommends fixing technical errors, warnings, and duplicate-content issues surfaced by a site audit as the foundation, then structuring content with descriptive headings and self-sufficient paragraphs so both users and AI systems can extract meaning without reading the whole page. Also recommends building internal links from a site's highest-authority pages using descriptive anchor text, and refreshing outdated content to signal freshness.
+
+**Why it matters:** Use this as a priority order for web-ly.co.uk work — clear a site audit's error list first, then make each paragraph stand on its own (a real answer, not a lead-in), before spending time on freshness refreshes or new internal links.
+
+### What Is On-Page SEO? And How to Do It
+**Source:** SEMrush — https://www.semrush.com/blog/on-page-seo/
+**Date:** 2026-03-20
+
+An 11-item on-page checklist: place keywords naturally in headings and URLs, write accurate title tags (50–60 characters) and meta descriptions, structure content with a proper H1/H2/H3 hierarchy, write unique content that directly answers the query, add internal/external links with descriptive anchor text, use descriptive image filenames and alt text, compress images for speed, and add schema markup.
+
+**Why it matters:** A useful standalone checklist to run web-ly.co.uk's key pages through periodically — most items overlap with other entries in this document, but having them as one 11-point list makes it easy to spot-check a page in a single pass.
+
+### Google Knowledge Panel: What It Is & How to Get One
+**Source:** SEMrush — https://www.semrush.com/blog/google-knowledge-panel/
+**Date:** 2026-03-17
+
+Recommends optimizing the site's About page with clear key facts and links to official social profiles, adding Organization schema markup, and creating/maintaining a Wikidata entry (which has less strict requirements than Wikipedia). Also recommends building a consistent web presence — press mentions, directory listings, verified social profiles, quality backlinks, and a Google Business Profile — then claiming the panel via Google's verification process once one appears.
+
+**Why it matters:** A Wikidata entry plus Organization schema on web-ly.co.uk's About page is a concrete, doable step toward a Knowledge Panel and reinforces the `sameAs` entity-identity work already recommended elsewhere in this document — worth doing together rather than as separate tasks.
+
+### What Is Landing Page Optimization? And How to Do It
+**Source:** SEMrush — https://www.semrush.com/blog/landing-page-optimization/
+**Date:** 2026-03-11
+
+Recommends identifying the single main action a landing page should drive, prioritizing a clear headline and CTA above the fold, and keeping on-page messaging consistent with whatever ad, link, or search result brought the visitor there. Also recommends testing button design and trust indicators via A/B tests, checking mobile performance specifically, and tracking which traffic sources actually convert using UTM parameters.
+
+**Why it matters:** Apply this to web-ly.co.uk's core service/landing pages — check each one has one clear action above the fold that matches the promise made in whatever link (search result, ad, social post) drove the click, rather than a generic homepage-style layout.
+
 ---
 
 ## February 2026
@@ -733,3 +853,35 @@ Cloudflare launched a feature that automatically converts HTML pages to markdown
 John Mueller explained that a leftover, non-redirected HTTP version of a homepage can cause Google to display the wrong site name/favicon in search results, because Googlebot may index that stale HTTP page differently than what real users see over HTTPS. Recommends checking the HTTP version directly with `curl` or Search Console's URL Inspection tool.
 
 **Why it matters:** Confirm web-ly.co.uk's HTTP homepage redirects to HTTPS at the server level (not just via a meta refresh or client-side redirect) — an un-redirected HTTP leftover can silently corrupt how the site's name/icon appears in Google results.
+
+### What Is a Title Tag? How to Optimize Your SEO Titles
+**Source:** SEMrush — https://www.semrush.com/blog/title-tag/
+**Date:** 2026-02-24
+
+Recommends keeping title tags concise but descriptive (roughly 50–60 characters to avoid truncation), including the primary keyword exactly once, and matching the title tag closely to the page's H1 and to what top-ranking pages for that query actually promise. Also suggests glancing at competitor titles for structural inspiration rather than copying them outright.
+
+**Why it matters:** Audit web-ly.co.uk's title tags against this checklist — keyword once, under ~60 characters, matching the H1 — since title tags remain one of the highest-leverage, lowest-effort on-page fixes available.
+
+### How to Optimize Your Content for LLMs With Semrush
+**Source:** SEMrush — https://www.semrush.com/blog/optimize-content-for-llms-with-semrush/
+**Date:** 2026-02-23
+
+Recommends structuring content so the direct answer to a likely question appears early in each section (question-and-answer framing rather than purely topical headings), breaking dense paragraphs into short, scannable sections and lists, adding visible author credentials, and backing claims with linked sources — the same signals LLMs weigh when deciding what to cite.
+
+**Why it matters:** When restructuring web-ly.co.uk service/FAQ pages, lead each section with a direct one- or two-sentence answer before the supporting detail — this is a concrete, low-cost change that helps both skimming visitors and AI systems extract a citable answer.
+
+### 7 Google Business Profile Optimization Tips to Drive Visibility
+**Source:** SEMrush — https://www.semrush.com/blog/google-business-profile-optimization/
+**Date:** 2026-02-19
+
+Recommends selecting the most accurate primary and secondary GBP categories, writing a keyword-rich business description (up to 750 characters), regularly uploading fresh photos/videos, listing specific products and services, and posting updates consistently — alongside accumulating genuine reviews and keeping business information identical across platforms.
+
+**Why it matters:** Turn this into a recurring checklist for web-ly.co.uk's and client Google Business Profiles — category accuracy and description quality are one-time fixes, but photo/post cadence needs an ongoing owner to keep the profile "active" per the freshness signals covered elsewhere in this document.
+
+### 301 Redirects: How to Use Them & How They Affect SEO
+**Source:** SEMrush — https://www.semrush.com/blog/301-redirects/
+**Date:** 2026-02-18
+
+Recommends updating internal links to point directly at a redirect's final destination rather than through it, removing redirected URLs from the XML sitemap in favor of their replacements, and avoiding redirect chains/loops by always pointing 301s straight at the ultimate target URL. Suggests a site-audit tool to catch chains and loops systematically.
+
+**Why it matters:** After any page rename or content merge on web-ly.co.uk, update the internal links and sitemap to point at the new URL directly rather than leaving them to rely on the redirect — this shortens load times and keeps crawl budget from being spent walking redirect chains.
