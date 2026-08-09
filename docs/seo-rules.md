@@ -6,6 +6,14 @@ Auto-maintained living reference of current SEO best practice, sourced daily fro
 
 ## August 2026
 
+### AI Referrals Are Recreating The Oldest Mistake In Conversion Optimization
+**Source:** Search Engine Journal — https://www.searchenginejournal.com/ai-referrals-are-recreating-the-oldest-mistake-in-conversion-optimization/584331/
+**Date:** 2026-08-05
+
+AI chatbots frequently cite deep, specific pages as evidence but then send the actual click-through to a site's homepage rather than the cited page, creating an intent mismatch — an estimated 29% of AI referral traffic lands on internal site-search results pages instead of the specific answer. The piece recommends running your top 10 customer queries through your own on-site search to see what a first-time AI-referred visitor would actually find.
+
+**Why it matters:** Test web-ly.co.uk's on-site search (if present) and key entry pages against real customer questions — if AI tools are citing a specific service/FAQ page but funneling clicks to the homepage or a weak search results page, that mismatch quietly kills conversions from otherwise well-qualified AI-referred visitors.
+
 ### Google Recommends Using 304 Status Code To Conserve Crawl Budget
 **Source:** Search Engine Journal — https://www.searchenginejournal.com/google-recommends-using-304-status-code-to-conserve-crawl-budget/584543/
 **Date:** 2026-08-03
@@ -30,6 +38,14 @@ Cloudflare's AI-bot-blocking feature can inadvertently block "mixed-purpose" cra
 
 **Why it matters:** If the site sits behind Cloudflare (or any CDN/WAF with AI-bot-blocking toggles), verify Googlebot and Bingbot are explicitly allow-listed before any bot-blocking rule changes take effect, and re-test with Search Console's URL Inspection tool after any CDN security config change.
 
+### Reviews, Reputation & Listings: The Local Signals AI Now Reads
+**Source:** Search Engine Journal — https://www.searchenginejournal.com/reviews-reputation-listings-the-local-signals-ai-now-reads/583795/
+**Date:** 2026-08-03
+
+AI assistants and AI Overviews now lean on the same signals that power local search rankings — consistent business listings and review content — to decide which local businesses to describe or recommend. The piece recommends keeping name, address, phone, hours, categories, and attributes identical across Google Business Profile, Apple Business Connect, Bing Places and other directories, and encouraging reviews that mention specific services or location details rather than just a star rating.
+
+**Why it matters:** Run a NAP consistency check across every directory/listing web-ly.co.uk (and client sites) appear on, and nudge clients toward reviews that name specific services rather than generic praise — AI systems reportedly extract more from descriptive review text than from star ratings alone.
+
 ---
 
 ## July 2026
@@ -50,6 +66,14 @@ When metadata conflicts across a page's raw HTML, its rendered content, and any 
 
 **Why it matters:** Whenever schema/structured data is added to a page, cross-check it against the visible on-page text so the two never disagree — treat any mismatch as a bug to fix immediately, not an edge case to test.
 
+### Google's Illyes Unsure On Shifting unavailable_after Dates
+**Source:** Search Engine Journal — https://www.searchenginejournal.com/googles-illyes-unsure-on-shifting-unavailable_after-dates/584064/
+**Date:** 2026-07-29
+
+Google's Gary Illyes said he isn't certain whether repeatedly pushing forward the `unavailable_after` meta tag date on renewed or recurring listings causes any problems — his "gut feeling" is that it's fine, but he noted Google still needs to recrawl the page to actually detect the changed date.
+
+**Why it matters:** If web-ly.co.uk or a client site uses `unavailable_after` on time-limited listings or offers, don't assume repeatedly extending the date is risk-free without verification — request re-crawling via Search Console after changing it rather than relying on it updating silently.
+
 ### Google On SEO Impact Of URLs Injected By CMS Platforms
 **Source:** Search Engine Journal — https://www.searchenginejournal.com/google-on-seo-impact-of-urls-injected-into-html-by-cms-platforms/584037/
 **Date:** 2026-07-28
@@ -65,6 +89,14 @@ Mueller confirmed that internal, platform-generated URLs some CMSs inject into t
 Independent testing debunked the popular myth that Google's Web Rendering Service has a hard 5-second cutoff for JavaScript rendering; Google's renderer uses a virtual clock that can pause during network requests, so rendering can legitimately continue well past 5 seconds.
 
 **Why it matters:** Don't over-engineer pages purely to "beat a 5-second render deadline" — instead focus on making sure JS-rendered content actually resolves correctly and loads real content, which is the thing Google's renderer is actually checking.
+
+### Why Data Integrity Is The New Technical SEO: From Crawling To Trust
+**Source:** Search Engine Journal — https://www.searchenginejournal.com/why-data-integrity-is-the-new-technical-seo-from-crawling-to-trust/582189/
+**Date:** 2026-07-28
+
+Argues that ensuring machines can accurately interpret a site — not just crawl it — is now core technical SEO. Recommends a practical sequence: stabilize entity identifiers with `sameAs` links to authorities like Wikidata, test how tools like NLWeb interpret your content, audit product feeds if you sell online, and only then experiment with emerging protocols like WebMCP.
+
+**Why it matters:** Adding a `sameAs` schema link from web-ly.co.uk's Organization markup to an authoritative profile (e.g. a verified Wikidata or LinkedIn entity) is a low-effort, concrete step that reduces ambiguity about who Web-ly is, before investing time in speculative AI-agent protocols.
 
 ### Indexed Claude Chats Show Why Disallow Is Not Noindex
 **Source:** Search Engine Journal — https://www.searchenginejournal.com/indexed-claude-chats-show-why-disallow-is-not-noindex/583852/
@@ -98,6 +130,14 @@ Reinforces that `noindex` meta tags, not robots.txt, are the correct tool to kee
 
 **Why it matters:** Audit the robots.txt file for any Googlebot-specific (or other bot-specific) `user-agent` blocks and confirm they contain every disallow rule the wildcard block has — a partial bot-specific section silently overrides, rather than adds to, the general rules.
 
+### AI Overviews Now Answer Most Local Searches – How To Get Your Business Cited
+**Source:** Search Engine Journal — https://www.searchenginejournal.com/ai-overviews-now-answer-most-local-searches-how-to-get-your-business-cited/580757/
+**Date:** 2026-07-22
+
+With AI Overviews now appearing in a majority of local searches, this piece recommends rebuilding location pages around structured, fact-dense content: tables listing NAP/hours, local testimonials, market-specific FAQs, real landmark photos with descriptive alt text, and a dedicated pricing/cost guide, plus quarterly directory-consistency audits.
+
+**Why it matters:** When building or refreshing local/service pages for web-ly.co.uk or client sites, use a structured, table-based format for hours/NAP/pricing rather than prose paragraphs — this is what gets cited most reliably by both classic local pack results and AI Overviews.
+
 ### Why Your Pages Are Stuck In Crawled-Currently Not Indexed & What To Do About It
 **Source:** Search Engine Journal — https://www.searchenginejournal.com/why-your-pages-are-stuck-in-crawled-currently-not-indexed-what-to-do-about-it/582585/
 **Date:** 2026-07-20
@@ -122,6 +162,14 @@ Mueller advised against hiding or removing homepage links purely to manipulate w
 
 **Why it matters:** When restructuring navigation or internal links for design reasons, reorder visually rather than deleting/hiding links in markup — internal link structure should stay complete and crawlable even as layout changes.
 
+### Why Scaled AI Content Fails: Google's Crawl Economics Explained
+**Source:** Search Engine Journal — https://www.searchenginejournal.com/scaled-ai-content-often-fails-googles-crawl-economics-explain-why/581325/
+**Date:** 2026-07-14
+
+Explains that Google allocates crawl budget based on perceived value, and mass-produced thin AI content gets throttled and de-indexed — often within 75–140 days — once it fails to earn clicks or links, with the most aggressive cases triggering "Scaled Content Abuse" manual actions.
+
+**Why it matters:** Avoid batch-publishing AI-drafted pages on web-ly.co.uk without editing them for genuine value — pages need real engagement signals (links, clicks) to survive long-term indexing, not just initial publication.
+
 ### Google's Mueller Flags A Case On Why LCP Fixes Miss the Target
 **Source:** Search Engine Journal — https://www.searchenginejournal.com/googles-mueller-flags-a-case-on-why-lcp-fixes-miss-the-target/581413/
 **Date:** 2026-07-02
@@ -137,6 +185,22 @@ A Google case study showed LCP optimization often fails because developers optim
 Google now routes searchers directly to a site's own AMP pages instead of serving them through Google's AMP cache/viewer. AMP content still ranks exactly like any other page — this only changes the delivery mechanism, not ranking.
 
 **Why it matters:** No action needed if web-ly.co.uk doesn't use AMP; if it ever does, AMP cache/signed-exchange configuration can be retired without any ranking risk — keeping AMP is now purely a technical/business choice, not an SEO requirement.
+
+### Lighthouse Fails Your Llms.txt Without Markdown Links
+**Source:** Search Engine Journal — https://www.searchenginejournal.com/lighthouse-fails-your-llms-txt-without-markdown-links/577590/
+**Date:** 2026-07-03
+
+Chrome's new Lighthouse "Agentic Browsing" audit requires an `llms.txt` file to use markdown link syntax (`[text](url)`) rather than plain-text URLs to pass, even though the file itself is served as plain text — a five-character formatting fix turned a failing audit into a passing one.
+
+**Why it matters:** If web-ly.co.uk ever adds an `llms.txt` file, format every link inside it with proper markdown syntax rather than bare URLs — otherwise it can fail automated readiness checks despite being technically present and readable.
+
+### Ask An SEO: Should I Block AI Crawlers Or Measure Their Value First?
+**Source:** Search Engine Journal — https://www.searchenginejournal.com/ask-an-seo-should-i-block-ai-crawlers-or-measure-their-value-first/580005/
+**Date:** 2026-07-02
+
+Rather than blanket-blocking or blanket-allowing AI bots, recommends building a simple decision matrix per crawler — weighing referral traffic, citations, brand mentions, data sensitivity, and infrastructure cost — to sort each one into "Keep," "Monitor/Restrict," or "Block," reviewed quarterly since bot value shifts over time.
+
+**Why it matters:** Before adding blanket AI-bot blocks to web-ly.co.uk's robots.txt, check server logs for which AI crawlers actually send referral traffic or citations first — a quarterly review beats a one-off decision given how fast this space changes.
 
 ### What is schema markup? And how to add it to your site
 **Source:** SEMrush — https://www.semrush.com/blog/schema-markup/
@@ -206,6 +270,14 @@ Recommends identifying pages competing for the same keywords using Search Consol
 
 ## June 2026
 
+### How ChatGPT Actually Picks Sources (I Read The Network Traffic, Not The Outputs)
+**Source:** Search Engine Journal — https://www.searchenginejournal.com/how-chatgpt-actually-picks-sources-i-read-the-network-traffic-not-the-outputs/580895/
+**Date:** 2026-06-30
+
+Analysis of ChatGPT's actual network requests found it fetches content via commercial scraping pipelines and distinguishes between merely "fetched," "cited," and "mentioned" sources — with data trapped in images or loaded via JavaScript effectively invisible to it.
+
+**Why it matters:** Keep key facts, prices, and specs on web-ly.co.uk as real HTML text rather than inside images or JS-rendered widgets — ChatGPT (and similar tools) cannot parse dynamically-loaded or image-based content and will cite a competitor's plain-text page instead.
+
 ### The Absolute Best Way To Write Meta Descriptions
 **Source:** Search Engine Journal — https://www.searchenginejournal.com/on-page-seo/optimize-meta-description/
 **Date:** 2026-06-30
@@ -270,6 +342,14 @@ Advises consolidating overlapping/fragmented content instead of continuously pub
 
 **Why it matters:** Before adding new blog/service pages to web-ly.co.uk, check whether an existing page already covers similar ground and would be better served by consolidation and a content upgrade than a new, thinner page.
 
+### How To Build an AI Trust Signal Strategy That Doubles as a Review Generation Strategy
+**Source:** Search Engine Journal — https://www.searchenginejournal.com/ai-trust-signal-strategy-reviewly-spa/578121/
+**Date:** 2026-06-16
+
+Recommends building continuous review generation rather than one-off campaigns — a steady 5–10 new reviews a month reads better to AI systems than a large but stagnant total. Concrete steps: map customer touchpoints for review requests, prioritize Google Reviews, encourage detailed review text, and respond to every review, especially negative ones.
+
+**Why it matters:** Set up a lightweight recurring review-request process for web-ly.co.uk/client work (e.g. an automated post-project text or email) rather than a single push — steady review velocity and response rate are concrete, checkable practices, not vague "get more reviews" advice.
+
 ### Google's Unexpected Take On Site Folder Structure And SEO
 **Source:** Search Engine Journal — https://www.searchenginejournal.com/googles-unexpected-take-on-site-folder-structure-and-seo/579268/
 **Date:** 2026-06-15
@@ -286,6 +366,14 @@ Google's "agent-friendly" website rules for AI agents largely restate standard w
 
 **Why it matters:** A standard accessibility pass on web-ly.co.uk (semantic markup, labelled forms, visible focus/hover states, stable layout) now double-serves both human usability and AI-agent/crawler readability — worth treating as one unified checklist rather than two.
 
+### Google Ask Maps Updates – How They Impact Your Business Profile
+**Source:** Search Engine Journal — https://www.searchenginejournal.com/google-ask-maps-updates-how-they-impact-your-business-profile/577542/
+**Date:** 2026-06-08
+
+Google's Ask Maps feature answers complex, multi-condition local queries (e.g. "24-hour locksmiths available now") by pulling from Business Profile completeness — accurate hours, recent reviews, complete attributes, and a working website link.
+
+**Why it matters:** Keep web-ly.co.uk's and client Google Business Profiles fully filled in (hours, attributes, working website link) rather than minimally set up — incomplete profiles are less likely to surface in AI-generated conversational answers like Ask Maps.
+
 ### How Can You Implement Entity Optimization Without Relying On Schema Markup? – Ask An SEO
 **Source:** Search Engine Journal — https://www.searchenginejournal.com/ask-an-seo-what-does-entity-optimization-mean/575597/
 **Date:** 2026-06-04
@@ -301,6 +389,14 @@ Entity optimization goes beyond schema: keep how the brand/product/person is nam
 Pre-migration: crawl the existing site to document every URL and its tags, map each old URL to a tested 301 redirect, and audit structured data. Post-launch: confirm robots.txt and noindex tags are correctly set on the live (not staging) site before it goes live, and submit a fresh XML sitemap immediately. SEO should be involved before migration, not brought in afterward to fix problems.
 
 **Why it matters:** Directly applicable to Webly's client site redesign/relaunch work — before any site relaunch (including web-ly.co.uk's own), produce a full URL/redirect map and double-check robots.txt/noindex settings are flipped correctly for production, not left in a staging-safe "block everything" state.
+
+### How To Use Lighthouse To Test Your Website For Agentic Readiness
+**Source:** Search Engine Journal — https://www.searchenginejournal.com/how-to-use-lighthouse-to-test-your-website-for-agentic-readiness/577421/
+**Date:** 2026-06-02
+
+Walks through Chrome's new Lighthouse "Agentic Browsing" report, which checks three things: proper accessibility-tree structure so AI agents can navigate the page, optional WebMCP support for exposing structured tools to agents, and — separately, for agent-specific instructions rather than SEO — an optional `llms.txt` file.
+
+**Why it matters:** Run Lighthouse's Agentic Browsing report against key web-ly.co.uk pages as a free, low-effort way to spot accessibility-tree gaps that hurt both AI-agent navigation and standard screen-reader accessibility at once.
 
 ### The technical SEO checklist for search engines and AI search
 **Source:** SEMrush — https://www.semrush.com/blog/technical-seo-checklist/
@@ -362,6 +458,14 @@ Recommends submitting an XML sitemap via Search Console, using the URL Inspectio
 
 ## May 2026
 
+### Google SERP Layout Shift: Position 1 Now Appears Halfway Down The Page
+**Source:** Search Engine Journal — https://www.searchenginejournal.com/updated-serps-new-study-measures-the-serp-in-pixels-not-ranks-recap/577359/
+**Date:** 2026-05-29
+
+New data shows organic position #1 now sits roughly 635 pixels down the desktop page (and is invisible on mobile roughly 60% of the time) as AI Overviews and ads push it below the fold, while rich-snippet elements like images, prices, and ratings can nearly double a result's visual footprint.
+
+**Why it matters:** When prioritizing SEO work on web-ly.co.uk, weight schema/rich-snippet work by likely pixel/visual gain on target keywords, not just search volume — a plain blue link at position 1 may now be less visible than a smaller listing with rich results.
+
 ### Core Web Vitals: WordPress And Astro Versus Everyone Else
 **Source:** Search Engine Journal — https://www.searchenginejournal.com/core-web-vitals-wordpress-and-astro/575818/
 **Date:** 2026-05-27
@@ -378,6 +482,14 @@ Proposes a four-pillar site architecture: establish a clear, resolvable organiza
 
 **Why it matters:** When restructuring web-ly.co.uk's information architecture, nail down consistent business/entity identity and a clear content data model first, before focusing on visual page design — getting the foundation right makes every page built on top of it easier to keep consistent.
 
+### All You Need To Know About Cloudflare's Agent Readiness Score
+**Source:** Search Engine Journal — https://www.searchenginejournal.com/all-you-need-to-know-about-cloudflares-agent-readiness-score/574226/
+**Date:** 2026-05-24
+
+Reviews Cloudflare's "Agent Readiness Score" scanner (isitagentready.com), which checks 16 signals across discoverability, content negotiation, bot access, API/auth discovery, and commerce protocols — but warns against optimizing for the composite score itself, since gaming it (e.g. adding empty protocol declarations) doesn't reflect real readiness.
+
+**Why it matters:** If checking web-ly.co.uk's AI-agent readiness, use a tool like this to review individual checks (robots.txt, sitemap, Markdown content negotiation) rather than chasing the headline score — the real-world signals it flags are worth fixing regardless of the score itself.
+
 ### How To Stress-Test A Staging Environment To Surface Risks Pre-Launch – Ask An SEO
 **Source:** Search Engine Journal — https://www.searchenginejournal.com/ask-an-seo-how-do-you-stress-test-a-staging-environment/573559/
 **Date:** 2026-05-21
@@ -386,6 +498,22 @@ Before launching a redesign or migration, crawl the staging site with multiple u
 
 **Why it matters:** For any Webly client redesign (or a web-ly.co.uk relaunch), crawl the staging build with a search-bot user agent before launch and compare against a benchmark of the current live site's key metrics/pages.
 
+### Mueller Explains Why Google Uses Markdown On Dev Docs
+**Source:** Search Engine Journal — https://www.searchenginejournal.com/mueller-explains-why-google-uses-markdown-on-dev-docs/575465/
+**Date:** 2026-05-20
+
+John Mueller said Google publishes markdown versions of its developer docs to help AI coding tools parse reference material more efficiently, calling it "a temporary crutch," but explicitly said this practice doesn't make sense for non-developer sites even as agentic traffic grows.
+
+**Why it matters:** Don't add a markdown-mirror of every web-ly.co.uk page chasing AI-agent readiness — per Google's own team, that's a narrow fix for developer-documentation sites, not a general SEO practice worth the maintenance overhead.
+
+### Google's llms.txt Guidance Depends On Which Product You Ask
+**Source:** Search Engine Journal — https://www.searchenginejournal.com/googles-llms-txt-guidance-depends-on-which-product-you-ask/575431/
+**Date:** 2026-05-20
+
+Google's Search team says `llms.txt` isn't needed for Search visibility — its AI-optimization guide says it "should be skipped" — even though Chrome's Lighthouse tool separately checks for its presence as part of browser-agent readiness. Two different Google teams give two different answers.
+
+**Why it matters:** Don't build an `llms.txt` file for web-ly.co.uk expecting an SEO or AI Overview ranking benefit — it has no bearing on Google Search visibility; only add one if supporting third-party AI agents/browsers is a goal in its own right.
+
 ### SERP FAQ Removal & New Data Challenge Schema's AI Search Value
 **Source:** Search Engine Journal — https://www.searchenginejournal.com/serp-faq-removal-new-data-challenge-schemas-ai-search-value/574993/
 **Date:** 2026-05-16
@@ -393,6 +521,14 @@ Before launching a redesign or migration, crawl the staging site with multiple u
 Google discontinued FAQ rich results in the SERP, and separate Ahrefs research found adding FAQ/JSON-LD schema produced no measurable increase in AI Overview, AI Mode, or ChatGPT citations. The practical case for FAQ schema specifically as an AI-visibility tactic has weakened; direct, clearly structured prose answers in the visible HTML matter more than hidden markup.
 
 **Why it matters:** Don't rely on FAQ schema alone to earn AI citations or rich results — keep FAQ schema for genuine FAQ content if desired, but put the real effort into clear, direct, visible answer text in the page itself.
+
+### Data Shows AI Overviews Exposing Negative Reviews Without User Intent. What To Do Next
+**Source:** Search Engine Journal — https://www.searchenginejournal.com/data-shows-ai-overviews-exposing-negative-reviews-spa/574755/
+**Date:** 2026-05-13
+
+AI Overviews can surface negative reviews or complaints about a brand even without the searcher asking a comparison question. Recommends a four-step response: query AI tools directly with comparative questions to see what negative claims surface, search complaint platforms and Reddit to map the footprint, correct or remove inaccurate content where possible, and build up positive, citable content that AI systems prefer.
+
+**Why it matters:** Periodically prompt ChatGPT/Perplexity/AI Overviews with comparison-style questions about Web-ly and its services to see what negative material AI is surfacing, then address inaccurate claims directly and keep positive, factual content well-maintained to crowd it out.
 
 ### How To Build Local Pages That Win In AI-Powered Search
 **Source:** Search Engine Journal — https://www.searchenginejournal.com/how-to-build-local-pages-that-win-in-ai-powered-search/574668/
@@ -417,3 +553,183 @@ Five-step audit: check server logs for AI bot user agents (OAI-SearchBot, Perple
 Ahrefs testing found adding schema markup to pages already cited by AI systems did not increase citation rates in Google AI Overviews, AI Mode, or ChatGPT. Pages cited by AI are about three times more likely to already have schema, but that correlation appears to reflect overall site quality rather than schema causing the citation.
 
 **Why it matters:** Treat schema markup as a hygiene/rich-results tool, not a lever for AI-citation growth — don't over-invest engineering time expecting schema alone to drive AI visibility gains; content quality and clarity matter more.
+
+### Google Drops FAQ Rich Results From Search
+**Source:** Search Engine Journal — https://www.searchenginejournal.com/google-drops-faq-rich-results-from-search/574429/
+**Date:** 2026-05-10
+
+Google permanently discontinued FAQ rich results in Search, completing a deprecation begun in 2023. FAQ schema markup carries no penalty for remaining on a page but will no longer generate a visible rich result, and Google is removing FAQ reporting from Search Console (June 2026) and API support (August 2026).
+
+**Why it matters:** Don't invest further effort adding FAQ schema to web-ly.co.uk expecting a rich-result snippet — it's safe to leave existing FAQ schema in place, but there's no upside left in adding more of it purely for SERP appearance.
+
+### How To Design URL Structures For AI Retrieval, Not Just Rankings
+**Source:** Search Engine Journal — https://www.searchenginejournal.com/how-to-design-url-structures-for-ai-retrieval-not-just-rankings/571939/
+**Date:** 2026-05-06
+
+Recommends keeping URL structures shallow (roughly three levels deep), human-readable, and descriptive of the actual content or intent — since AI retrieval systems use the URL slug itself as a semantic signal when deciding whether to cite a page, differently from how search engines primarily use it for ranking.
+
+**Why it matters:** When creating new pages on web-ly.co.uk, keep the URL path shallow and use a descriptive slug that states the topic plainly (e.g. `/services/qr-codes/` not `/blog/p/1234/`) — this helps both classic crawling and AI citation.
+
+### Google Is Testing New Bot Authorization Standard
+**Source:** Search Engine Journal — https://www.searchenginejournal.com/google-is-testing-new-bot-authorization-standard/573957/
+**Date:** 2026-05-05
+
+Google is piloting "Web Bot Auth," an experimental cryptographic protocol (HTTP Message Signatures via JSON Web Key Set) that lets sites verify automated traffic through signed credentials rather than relying solely on user-agent strings or IP ranges. It remains experimental — Google isn't signing every request yet.
+
+**Why it matters:** No immediate action needed for web-ly.co.uk; it's worth asking the hosting provider whether/when Web Bot Auth support is planned, but continue relying on existing bot-verification methods (IP/reverse-DNS/user-agent checks) for now.
+
+---
+
+## April 2026
+
+### The Technical SEO Audit Needs A New Layer
+**Source:** Search Engine Journal — https://www.searchenginejournal.com/technical-seo-audit-new-layer/571583/
+**Date:** 2026-04-27
+
+Proposes extending the standard technical SEO audit with five additional checks for the AI-crawler era: robots.txt rules covering individual AI bots (GPTBot, ClaudeBot, PerplexityBot), confirming critical content isn't hidden behind client-side JavaScript, complete structured data, semantic HTML that produces a clean accessibility tree, and monitoring of AI discoverability/extractability signals.
+
+**Why it matters:** Add these five checks to Sentinal's technical audit routine for web-ly.co.uk — most are extensions of existing good practice (structured data, semantic HTML, no JS-only content) rather than net-new work, but explicitly checking AI-bot-specific robots.txt rules is a genuinely new item.
+
+### Google May Expand Unsupported Robots.txt Rules List
+**Source:** Search Engine Journal — https://www.searchenginejournal.com/google-may-expand-unsupported-robots-txt-rules-list/572866/
+**Date:** 2026-04-23
+
+Google plans to expand its documentation of unsupported robots.txt directives, using real-world HTTP Archive data to identify the 10–15 most common non-standard rules people write beyond the four Google actually supports (user-agent, allow, disallow, sitemap), and may broaden how it handles common misspellings of "disallow."
+
+**Why it matters:** Double-check web-ly.co.uk's robots.txt only relies on the four directives Google actually supports — any custom/unsupported directive someone copied from a template is silently ignored, not enforced.
+
+### Google Lists Best Practices For Read More Deep Links
+**Source:** Search Engine Journal — https://www.searchenginejournal.com/google-lists-best-practices-for-read-more-deep-links/572423/
+**Date:** 2026-04-20
+
+Google documented best practices for "Read more" deep-link snippets that jump users to a specific page section: keep the target content visible on initial page load (avoid hiding it in expandable/tabbed sections), don't use JavaScript to control scroll position, and preserve hash fragments in the URL when using the History API.
+
+**Why it matters:** If web-ly.co.uk uses expandable/accordion sections or tabs for long-form content, make sure the underlying content is present and visible in the initial page load (not JS-gated) so Google can both index it and deep-link to it accurately.
+
+### Google Answers If Outbound Links Pass "Poor Signals"
+**Source:** Search Engine Journal — https://www.searchenginejournal.com/google-answers-if-outbound-links-pass-poor-signals/571687/
+**Date:** 2026-04-10
+
+John Mueller clarified that Google generally ignores links from low-quality or policy-violating sites rather than treating them as carrying negative "link cooties" that could harm the linking-to site's own rankings.
+
+**Why it matters:** Don't panic over an occasional low-quality inbound link, and don't worry that linking out to a mediocre resource from web-ly.co.uk will drag down its own rankings — Google's stated position is that it simply disregards such links rather than propagating harm either direction.
+
+### Breaking Content & SEO Silos To Build Entity Authority in AI Search
+**Source:** Search Engine Journal — https://www.searchenginejournal.com/entity-authority-ai-search-victorious-spa/570686/
+**Date:** 2026-04-09
+
+Recommends a four-phase workflow where SEO and content work jointly around 3–5 core entities rather than scattered individual topics, and — going beyond generic "be consistent" entity advice — specifically calls for distributing internal-linking effort across the whole cluster of topically related pages, prioritizing fixes on pages that are relevant but currently under-linked from the rest of the cluster.
+
+**Why it matters:** When doing an internal-link audit of web-ly.co.uk, group pages by the core entity/topic they support (e.g. all QR-code-related pages) and check that under-linked pages in that group get connected from their relevant siblings, not just from the homepage.
+
+### ChatGPT Now Crawls 3.6x More Than Googlebot: What 24M Requests Reveal
+**Source:** Search Engine Journal — https://www.searchenginejournal.com/chatgpt-googlebot-crawl-data-alliai-spa/570885/
+**Date:** 2026-04-07
+
+Data from 24 million requests found ChatGPT-User now generates 3.6x more crawl requests than Googlebot, and most robots.txt files — written for a "Googlebot-first" world — have no explicit directives for AI crawlers like ChatGPT-User, ClaudeBot, or PerplexityBot.
+
+**Why it matters:** Review web-ly.co.uk's robots.txt to explicitly state (allow or block) each major AI crawler by name rather than leaving them to fall through on default behavior, and clean up any stale URLs throwing errors, since AI bots now generate more crawl volume than Google's own crawler.
+
+---
+
+## March 2026
+
+### Google Explains Googlebot Byte Limits And Crawling Architecture
+**Source:** Search Engine Journal — https://www.searchenginejournal.com/google-explains-googlebot-byte-limits-and-crawling-architecture/570961/
+**Date:** 2026-03-31
+
+Gary Illyes explained Googlebot shares crawling infrastructure with other Google products, and confirmed pages get truncated once they exceed 2MB (HTTP headers count toward that limit), with external resources like CSS/JS getting separate byte allowances.
+
+**Why it matters:** Keep critical content, meta tags, and structured data high up in a page's HTML on web-ly.co.uk, and avoid inline base64-encoded images or bloated navigation markup — content pushed past the 2MB mark on a page simply won't be seen by Google at all.
+
+### Google: Pages Are Getting Larger & It Still Matters
+**Source:** Search Engine Journal — https://www.searchenginejournal.com/google-pages-are-getting-larger-it-still-matters/570875/
+**Date:** 2026-03-30
+
+Google's Search Relations team noted the median mobile homepage has nearly tripled in size over the past decade (845KB in 2015 to 2,362KB in 2025); while Google's crawl limit sits at a generous 15MB per URL, page weight still meaningfully affects real users, especially on slower connections.
+
+**Why it matters:** Don't treat Google's high crawl-size ceiling as license to ignore page weight on web-ly.co.uk — keep optimizing images/assets for actual visitor load times, since that's the practical constraint, not Google's crawler limit.
+
+### The Death Of The Static GBP: Why Dynamic Profiles Are The New Local Ranking Factor
+**Source:** Search Engine Journal — https://www.searchenginejournal.com/why-dynamic-profiles-are-the-new-local-ranking-factor/568200/
+**Date:** 2026-03-29
+
+Argues a "set and forget" Google Business Profile no longer performs — active engagement (regular posts, fresh photos, prompt review requests, accurate hours) now functions as a freshness signal for both classic map-pack rankings and AI-driven local discovery.
+
+**Why it matters:** Put a recurring cadence on web-ly.co.uk's/client GBP management — e.g. a weekly post, new photos at least twice a month, and review requests within 24 hours of finishing a job — rather than treating the profile as a one-time setup task.
+
+### Google Adds AI & Bot Labels To Forum, Q&A Structured Data
+**Source:** Search Engine Journal — https://www.searchenginejournal.com/google-adds-ai-bot-labels-to-forum-qa-structured-data/570425/
+**Date:** 2026-03-24
+
+Google updated Discussion Forum and Q&A structured data with a new `digitalSourceType` property to label AI-generated content (`TrainedAlgorithmicMediaDigitalSource` for full AI generation, `AlgorithmicMediaDigitalSource` for simpler automation), plus a `commentCount` property and expanded `sharedContent` subtypes.
+
+**Why it matters:** If web-ly.co.uk or a client site runs a forum, comments section, or Q&A page and uses AI assistance to draft any of that content, add the appropriate `digitalSourceType` value to stay compliant with Google's disclosure expectations for that schema type.
+
+### Google Removes JavaScript SEO Warning, Says It's Outdated
+**Source:** Search Engine Journal — https://www.searchenginejournal.com/google-removes-javascript-seo-warning-says-its-outdated/568829/
+**Date:** 2026-03-04
+
+Google removed long-standing guidance advising site owners to test pages with JavaScript disabled or in a text-only browser, saying the advice is now outdated since Google reliably renders JavaScript and modern assistive technology handles it well.
+
+**Why it matters:** This isn't license to ignore JS-dependent content entirely — Google's renderer is more capable than it used to be, but per other entries in this document (the 5-second rendering window test, ChatGPT's inability to run JS), critical content should still not depend solely on JavaScript execution, particularly for non-Google AI crawlers.
+
+### The Data Reveals: What's Driving Local Rankings Now
+**Source:** Search Engine Journal — https://www.searchenginejournal.com/what-the-data-shows-about-local-rankings/565920/
+**Date:** 2026-03-04
+
+Analysis of Local Pack/Maps ranking factors in 2026 found reputation management — review volume, velocity, ratings, and how promptly owners respond — has become a core ranking driver, with a static high rating no longer enough on its own.
+
+**Why it matters:** For client and web-ly.co.uk local visibility, prioritize a consistent, ongoing flow of new reviews and prompt owner responses over chasing a marginally higher average rating — velocity and responsiveness are the signals actually moving rankings.
+
+### Google Clarifies How It Picks Thumbnails For Search, Discover
+**Source:** Search Engine Journal — https://www.searchenginejournal.com/google-clarifies-how-it-picks-thumbnails-for-search-discover/568628/
+**Date:** 2026-03-02
+
+Google confirmed publishers can influence which image is chosen as a search/Discover thumbnail via the `og:image` meta tag or schema.org properties (`primaryImageOfPage`, or `image` within main entity markup), and recommends choosing relevant, representative images while avoiding generic logos, text-heavy images, and poor aspect ratios.
+
+**Why it matters:** Set an explicit `og:image` (or matching schema image property) on web-ly.co.uk's key pages rather than leaving thumbnail selection to chance — and avoid using the site logo or text-heavy graphics as the designated image.
+
+### What AI Sees When It Visits Your Website (And How To Fix It)
+**Source:** Search Engine Journal — https://www.searchenginejournal.com/how-ai-crawls-sites-scrunchai-spa/568166/
+**Date:** 2026-03-02
+
+AI bots interpret site content differently from humans and from Googlebot; the piece recommends explicitly allowing AI crawlers in robots.txt, serving content via server-rendered HTML rather than heavy client-side JavaScript, and checking server logs to confirm which AI bots are actually crawling the site.
+
+**Why it matters:** Periodically check web-ly.co.uk's server logs for AI-bot user agents (GPTBot, ClaudeBot, PerplexityBot, etc.) to verify they can actually reach and read key pages — this is the same discipline recommended elsewhere in this document for AI-search visibility audits.
+
+---
+
+## February 2026
+
+### Google Explains Why Its Crawler Ignores Your Resource Hints
+**Source:** Search Engine Journal — https://www.searchenginejournal.com/google-explains-why-its-crawler-ignores-your-resource-hints/568321/
+**Date:** 2026-02-26
+
+Google clarified that resource hints like `preconnect`/`prefetch` don't influence Googlebot's crawling behavior, since Google's infrastructure doesn't face the latency issues browsers do; it also reiterated that SEO-relevant meta tags must stay in the HTML `<head>` for security reasons, and that raw HTML validity is not itself a ranking factor.
+
+**Why it matters:** Don't bother adding resource hints to web-ly.co.uk purely to influence Googlebot — they're a real-user performance tool, not a crawling lever — and double-check that no meta/canonical/robots tags have accidentally ended up outside the `<head>`, since Google will disregard them there.
+
+### 5 Ways Emerging Businesses Can Show Up In ChatGPT, Gemini & Perplexity
+**Source:** Search Engine Journal — https://www.searchenginejournal.com/new-business-chatgpt-visibility-nofluff-spa/567226/
+**Date:** 2026-02-18
+
+Recommends five concrete steps for newer/smaller businesses to gain AI-search visibility: map out the brand's core "entity" in clear semantic language, run benchmark prompts periodically to track how AI describes the brand, implement machine-readable technical signals (JSON-LD schema, fast page speed), publish content structured to directly answer likely questions, and earn third-party mentions as an external trust signal.
+
+**Why it matters:** For a small business site like web-ly.co.uk, external validation (being mentioned on other credible sites/directories) matters more to AI visibility than site age — pair basic schema/speed hygiene with active efforts to get named on other people's pages.
+
+### Cloudflare's New Markdown for AI Bots: What You Need To Know
+**Source:** Search Engine Journal — https://www.searchenginejournal.com/cloudflares-new-markdown-for-ai-bots-what-you-need-to-know/567339/
+**Date:** 2026-02-13
+
+Cloudflare launched a feature that automatically converts HTML pages to markdown at the network edge when an AI crawler requests it via content-negotiation headers, substantially cutting the token count AI systems need to process a page (in one example, from roughly 16,000 tokens to 3,000).
+
+**Why it matters:** If web-ly.co.uk or a client site sits behind Cloudflare, check the Content-Signal header defaults (`ai-train`, `search`, `ai-input`) before opting into markdown conversion — decide deliberately whether AI systems should get the lighter, cheaper-to-process version of the site.
+
+### Hidden HTTP Page Can Cause Site Name Problems In Google
+**Source:** Search Engine Journal — https://www.searchenginejournal.com/hidden-http-page-can-cause-site-name-problems-in-google/567011/
+**Date:** 2026-02-11
+
+John Mueller explained that a leftover, non-redirected HTTP version of a homepage can cause Google to display the wrong site name/favicon in search results, because Googlebot may index that stale HTTP page differently than what real users see over HTTPS. Recommends checking the HTTP version directly with `curl` or Search Console's URL Inspection tool.
+
+**Why it matters:** Confirm web-ly.co.uk's HTTP homepage redirects to HTTPS at the server level (not just via a meta refresh or client-side redirect) — an un-redirected HTTP leftover can silently corrupt how the site's name/icon appears in Google results.
