@@ -154,6 +154,54 @@ Recommends optimizing pages for fast "time to value" by placing the direct answe
 
 **Why it matters:** Audit key landing/service pages on web-ly.co.uk to ensure the core answer/value proposition appears immediately under the H1/H2, not several paragraphs in — this helps both scanning users and AI summarizers extract the key point quickly.
 
+### Content optimization: 20 tactics to boost SEO & AI visibility
+**Source:** SEMrush — https://www.semrush.com/blog/content-optimization/
+**Date:** 2026-07-30
+
+Frames optimizing for readers and for search/AI systems as the same task: match search intent by checking what top-ranking pages actually cover, close subtopic gaps via SERP analysis, tighten on-page elements (title tags, meta descriptions, heading hierarchy, internal links), and structure content to directly answer queries for featured snippets/AI Overviews. Also recommends schema markup plus author bios and credible sources to support both rankings and AI citation.
+
+**Why it matters:** When refreshing an existing web-ly.co.uk page, run through this as a single checklist — intent match, subtopic coverage, on-page tags, direct-answer structure, and schema — rather than treating "write for people" and "write for search/AI" as separate passes.
+
+### Keyword mapping for SEO: Guide + free template
+**Source:** SEMrush — https://www.semrush.com/blog/keyword-mapping/
+**Date:** 2026-07-27
+
+Recommends clustering related keywords into topic groups, assigning each cluster to an existing page ("to optimize") or a content gap ("to create"), then naturally working the cluster's keywords into titles, headings, and body copy plus internal links with descriptive anchor text. Recommends reviewing and updating the map quarterly.
+
+**Why it matters:** Build (or update) a simple keyword map for web-ly.co.uk's core pages so each page owns a distinct topic/keyword cluster — this both prevents the cannibalization described below and gives a clear basis for internal linking between related pages.
+
+### What are backlinks in SEO & how do I get them?
+**Source:** SEMrush — https://www.semrush.com/blog/what-are-backlinks/
+**Date:** 2026-07-22
+
+Details seven concrete backlink methods: create genuinely citable resources, find and replace broken links on other sites with your own, respond to journalist requests (e.g. HARO), run digital PR around original data, guest post on relevant sites, mine competitor backlink profiles for replicable placements, and use existing business relationships. Stresses editorial, topically-relevant links over link schemes, which Google penalizes.
+
+**Why it matters:** Prioritize genuinely earned, relevant backlinks over volume for web-ly.co.uk — competitor backlink analysis and existing business/client relationships are the most realistic near-term wins for a small site with limited digital-PR capacity.
+
+### Link building for SEO: What works in 2026
+**Source:** SEMrush — https://www.semrush.com/blog/link-building/
+**Date:** 2026-07-17
+
+Splits tactics into low-effort "link producers" (outreach for lost/unlinked mentions, competitor backlink analysis, resource-page link building, broken link building) and higher-effort "association producers" (linkable assets, digital PR, becoming a media source, guest blogging, partner links), recommending small businesses start with the former before investing in the latter.
+
+**Why it matters:** For web-ly.co.uk, start with low-effort tactics — check for unlinked brand mentions and broken links pointing to competitor pages that could point to Web-ly instead — before investing time in higher-effort digital PR or guest posting.
+
+### How to do AI search optimization for local businesses
+**Source:** SEMrush — https://www.semrush.com/blog/ai-search-optimization-for-local-businesses/
+**Date:** 2026-07-15
+
+Recommends combining core local-SEO fundamentals with AI-search tactics: keep Google Business Profile accurate and detailed (NAP data, services, descriptions), maintain consistent listings across industry directories, publish FAQ content answering real customer questions, and add LocalBusiness/Service/FAQPage schema so AI systems can read business details reliably.
+
+**Why it matters:** For web-ly.co.uk and local client sites, keep NAP details identical across Google Business Profile, the website, and any directory listings, and add LocalBusiness schema plus a genuine FAQ section — consistency across these sources is what AI platforms use to decide which local business to recommend.
+
+### Keyword cannibalization: How to find, fix, and prevent it
+**Source:** SEMrush — https://www.semrush.com/blog/keyword-cannibalization-guide/
+**Date:** 2026-07-14
+
+Recommends identifying pages competing for the same keywords using Search Console, Position Tracking, or site searches, then resolving conflicts via 301 redirects, canonical tags, content differentiation, or re-targeting each page to a distinct keyword. The core preventive practice is building a keyword-to-URL map before publishing so overlaps are caught before pages go live, plus ongoing monitoring.
+
+**Why it matters:** Before adding new pages/blog posts to web-ly.co.uk, check the keyword map to confirm no existing page already targets the same term — merge, redirect, or differentiate rather than letting two pages compete for the same query.
+
 ---
 
 ## June 2026
@@ -269,6 +317,46 @@ Core checklist: confirm indexing status in Search Console/Bing Webmaster Tools (
 Recommends identifying the primary keyword and search intent before writing, structuring content with clear subheadings that naturally work in primary/secondary keywords, prioritizing original value (first-hand experience, expert quotes, original data) over generic rehashes, and adding both internal and external links to establish topical relationships.
 
 **Why it matters:** Apply this as a pre-publish checklist for any new page/post on web-ly.co.uk: confirm target keyword and intent, use descriptive subheadings, include something original, and add relevant internal links to existing pages.
+
+### What are URL parameters? A guide on how to use them
+**Source:** SEMrush — https://www.semrush.com/blog/url-parameters/
+**Date:** 2026-06-26
+
+Recommends canonical tags on parameterized URLs to consolidate link equity onto the primary page, robots.txt rules to block parameter combinations that generate large numbers of near-duplicate pages, and internal links that always point to the clean canonical URL rather than a parameterized variant. Also advises against using URL parameters for localization — use dedicated URLs with hreflang instead.
+
+**Why it matters:** Confirm web-ly.co.uk's internal links (nav, footer, CTAs) always point to clean canonical URLs rather than tracking/query-parameter variants, and add canonical tags anywhere parameters could otherwise create duplicate-content pages.
+
+### Google E-E-A-T: What it is & how it affects SEO
+**Source:** SEMrush — https://www.semrush.com/blog/eeat/
+**Date:** 2026-06-23
+
+Sets out concrete E-E-A-T practices: showcase first-hand experience (original photos, testing, personal results), display author credentials prominently, build authority through quality backlinks and digital PR, and demonstrate trustworthiness via HTTPS, a visible privacy policy, transparent contact details, and genuine customer reviews.
+
+**Why it matters:** Audit web-ly.co.uk for the trust basics — HTTPS, a visible privacy/contact page, and real testimonials/reviews with attribution — and add short author/founder bios to key pages, since these are concrete, checkable E-E-A-T signals rather than abstract ones.
+
+### Content gap analysis: A step-by-step guide
+**Source:** SEMrush — https://www.semrush.com/blog/content-gap-analysis/
+**Date:** 2026-06-23
+
+Lays out seven ways to find content gaps: find keywords competitors rank for that you don't, identify topics where your brand is missing from AI citations/mentions, mine real audience questions from support/sales/reviews, find underperforming existing pages via analytics, compare your content's extractability against top-ranking pages, and check for genuinely original angles versus competitors.
+
+**Why it matters:** Periodically run a lightweight version of this against web-ly.co.uk's service pages — check what competitor small-business sites rank for that Web-ly doesn't cover, and mine real client questions for new page/FAQ topics rather than guessing.
+
+### How to optimize for the agentic web: a guide for marketers
+**Source:** SEMrush — https://www.semrush.com/blog/how-to-optimize-for-the-agentic-web/
+**Date:** 2026-06-16
+
+Recommends fixing standard technical issues (misconfigured robots.txt, slow load times, JS-rendered content agents can't read, broken links, redirect loops, 5xx errors) and adapting content for AI-agent navigation: use specific, unambiguous button/link labels ("Book a demo" rather than "Learn more"), avoid pop-ups that block agent navigation, keep pricing and specs as readable text rather than embedded in images, and add schema markup for products, FAQs, and organization details.
+
+**Why it matters:** Check web-ly.co.uk's CTAs use specific labels rather than vague ones, that pricing/service details are real text (not images), and that no pop-up blocks the main content path — this helps AI-agent browsing and human usability at once.
+
+### How to get your website indexed by Google
+**Source:** SEMrush — https://www.semrush.com/blog/google-index/
+**Date:** 2026-06-02
+
+Recommends submitting an XML sitemap via Search Console, using the URL Inspection tool to request indexing of specific pages, and strengthening internal linking so crawlers can discover new pages. Flags common indexing blockers to check first: robots.txt errors, stray noindex tags, duplicate content, and 404s.
+
+**Why it matters:** When web-ly.co.uk publishes a new page, submit/refresh the sitemap and request indexing via URL Inspection rather than waiting for organic discovery, and rule out robots.txt/noindex/duplicate-content issues first if a page isn't getting indexed.
 
 ---
 
