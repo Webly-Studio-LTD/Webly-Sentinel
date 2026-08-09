@@ -10,7 +10,7 @@ const SECTIONS = [
   { slug: "performance", label: "Speed" },
   { slug: "tech-audit", label: "Audit" },
   { slug: "ai-visibility", label: "AI Search" },
-  { slug: "teardown", label: "Sentinal report" },
+  { slug: "teardown", label: "Sentinel report" },
   { slug: "approvals", label: "Changes" },
 ];
 
@@ -40,7 +40,7 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
               Webly
             </span>
             <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-signal">
-              Sentinal
+              Sentinel
             </span>
           </Link>
           <button

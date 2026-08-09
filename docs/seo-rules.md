@@ -1,6 +1,6 @@
 # SEO Rules
 
-Auto-maintained living reference of current SEO best practice, sourced daily from the SEMrush blog and Search Engine Journal. Each entry cites its source and date. This document is read by Sentinal's Site-Check routine to decide what changes to make to web-ly.co.uk — treat entries here as the current source of truth for on-page/technical SEO practice.
+Auto-maintained living reference of current SEO best practice, sourced daily from the SEMrush blog and Search Engine Journal. Each entry cites its source and date. This document is read by Sentinel's Site-Check routine to decide what changes to make to web-ly.co.uk — treat entries here as the current source of truth for on-page/technical SEO practice.
 
 ---
 
@@ -404,7 +404,7 @@ Walks through Chrome's new Lighthouse "Agentic Browsing" report, which checks th
 
 Core checklist: confirm indexing status in Search Console/Bing Webmaster Tools (check the Pages report for exclusion reasons); fix crawl obstacles like broken redirects, server errors, and unintended robots.txt blocks; and keep Core Web Vitals within target (LCP under 2.5s, INP under 200ms, CLS under 0.1) using PageSpeed Insights. The same technical fixes that help classic search also determine whether AI systems can access the content.
 
-**Why it matters:** Use this as a recurring checklist for Sentinal's technical audits of web-ly.co.uk: indexing status, crawl errors, and the three Core Web Vitals thresholds above.
+**Why it matters:** Use this as a recurring checklist for Sentinel's technical audits of web-ly.co.uk: indexing status, crawl errors, and the three Core Web Vitals thresholds above.
 
 ### 12 SEO writing tips to earn visibility [2026]
 **Source:** SEMrush — https://www.semrush.com/blog/seo-writing/
@@ -636,7 +636,7 @@ Lists six ways to find keywords beyond standard tools: check existing visibility
 
 Proposes extending the standard technical SEO audit with five additional checks for the AI-crawler era: robots.txt rules covering individual AI bots (GPTBot, ClaudeBot, PerplexityBot), confirming critical content isn't hidden behind client-side JavaScript, complete structured data, semantic HTML that produces a clean accessibility tree, and monitoring of AI discoverability/extractability signals.
 
-**Why it matters:** Add these five checks to Sentinal's technical audit routine for web-ly.co.uk — most are extensions of existing good practice (structured data, semantic HTML, no JS-only content) rather than net-new work, but explicitly checking AI-bot-specific robots.txt rules is a genuinely new item.
+**Why it matters:** Add these five checks to Sentinel's technical audit routine for web-ly.co.uk — most are extensions of existing good practice (structured data, semantic HTML, no JS-only content) rather than net-new work, but explicitly checking AI-bot-specific robots.txt rules is a genuinely new item.
 
 ### Google May Expand Unsupported Robots.txt Rules List
 **Source:** Search Engine Journal — https://www.searchenginejournal.com/google-may-expand-unsupported-robots-txt-rules-list/572866/
@@ -708,7 +708,7 @@ Lays out ten link-building tactics ranked roughly by effort: analyzing competito
 
 Lays out nine audit steps: check crawlability/indexability via Search Console, verify AI-bot access and page structure, check Core Web Vitals, review on-page elements (title tags, meta descriptions), assess content quality via engagement metrics, analyze the backlink profile, test mobile/accessibility, and validate schema markup. Recommends prioritizing fixes by severity (errors, warnings, notices) rather than tackling everything at once.
 
-**Why it matters:** Use this as Sentinal's standing audit checklist for web-ly.co.uk — the severity-based prioritization (fix errors before notices) is a practical way to sequence audit findings rather than treating every flagged issue as equally urgent.
+**Why it matters:** Use this as Sentinel's standing audit checklist for web-ly.co.uk — the severity-based prioritization (fix errors before notices) is a practical way to sequence audit findings rather than treating every flagged issue as equally urgent.
 
 ### Local Keyword Research for SEO: What It Is & How to Do It
 **Source:** SEMrush — https://www.semrush.com/blog/local-keyword-research/

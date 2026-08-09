@@ -30,7 +30,7 @@ export default function ConsoleLogin() {
     <main className="flex min-h-screen items-center justify-center bg-paper px-4">
       <form onSubmit={handleSubmit} className="w-full max-w-sm">
         <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-muted">
-          Sentinal console
+          Sentinel console
         </p>
         <h1 className="mt-2 font-display text-2xl font-semibold tracking-tight">Operator sign in</h1>
         <label

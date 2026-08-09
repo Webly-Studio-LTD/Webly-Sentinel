@@ -24,13 +24,13 @@ export function supabaseServer() {
 }
 
 /**
- * Local-dev bypass: with SENTINAL_DEV_OPERATOR_ID set AND the server running
+ * Local-dev bypass: with SENTINEL_DEV_OPERATOR_ID set AND the server running
  * in development, the console skips sign-in and acts as that operator.
  * Never active on production builds.
  */
 export function devOperatorId(): string | null {
   if (process.env.NODE_ENV === "production") return null;
-  return process.env.SENTINAL_DEV_OPERATOR_ID ?? null;
+  return process.env.SENTINEL_DEV_OPERATOR_ID ?? null;
 }
 
 /** The signed-in operator, or null. */

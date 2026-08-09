@@ -1,14 +1,14 @@
-// Session auth for the standalone Sentinal app.
-// The session cookie value is an HMAC derived from SENTINAL_ADMIN_PASSWORD —
+// Session auth for the standalone Sentinel app.
+// The session cookie value is an HMAC derived from SENTINEL_ADMIN_PASSWORD —
 // change the password and every existing session is invalidated.
 // Uses Web Crypto so the same code runs in middleware (edge) and routes (node).
 
-export const SESSION_COOKIE = "sentinal_session";
+export const SESSION_COOKIE = "sentinel_session";
 
-const SESSION_SALT = "sentinal-session-v1";
+const SESSION_SALT = "sentinel-session-v1";
 
 export async function sessionToken(): Promise<string | null> {
-  const password = process.env.SENTINAL_ADMIN_PASSWORD;
+  const password = process.env.SENTINEL_ADMIN_PASSWORD;
   if (!password) return null;
   const enc = new TextEncoder();
   const key = await crypto.subtle.importKey(

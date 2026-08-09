@@ -29,8 +29,8 @@ export default function PortalLogin() {
   return (
     <main className="theme-webly flex min-h-screen items-center justify-center bg-paper px-4 text-ink">
       <form onSubmit={handleSubmit} className="w-full max-w-sm">
-        <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-signal">Webly · Sentinal</p>
-        <h1 className="mt-2 font-display text-2xl font-semibold tracking-tight">Your Sentinal portal</h1>
+        <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-signal">Webly · Sentinel</p>
+        <h1 className="mt-2 font-display text-2xl font-semibold tracking-tight">Your Sentinel portal</h1>
         <p className="mt-2 text-sm text-muted">Sign in with your Webly account.</p>
         <label
           htmlFor="email"

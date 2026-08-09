@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 /* ── Theme variables ──────────────────────────────────────────────────────
-   :root / .theme-light = Sentinal "site-intelligence readout" (light):
+   :root / .theme-light = Sentinel "site-intelligence readout" (light):
    the standalone scanner and the printed teardown report.
    .theme-webly = the Webly brand theme (dark, blue-400, Playfair/Jakarta):
    the agency console. */

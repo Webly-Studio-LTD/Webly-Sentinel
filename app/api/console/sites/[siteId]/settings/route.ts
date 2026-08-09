@@ -25,7 +25,7 @@ export async function PATCH(req: Request, { params }: { params: { siteId: string
       const props = await listGscProperties();
       if (!props.includes(body.property_string)) {
         return NextResponse.json(
-          { error: "That property isn't visible to the Sentinal service account yet" },
+          { error: "That property isn't visible to the Sentinel service account yet" },
           { status: 400 },
         );
       }

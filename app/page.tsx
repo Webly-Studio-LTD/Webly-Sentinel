@@ -52,7 +52,7 @@ function friendlyError(raw: string): ScanError {
     };
   }
   if (r.includes("failed to fetch")) {
-    return { headline: "Couldn't reach the Sentinal server — is `npm run dev` still running?" };
+    return { headline: "Couldn't reach the Sentinel server — is `npm run dev` still running?" };
   }
   if (r.includes("doesn't look like a domain")) {
     return { headline: raw };
@@ -93,13 +93,13 @@ export default function Home() {
       <header className="mb-8 flex items-start justify-between gap-4 print:hidden">
         <div>
           <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-muted">
-            Webly / Sentinal
+            Webly / Sentinel
           </p>
           <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight">
             Site-intelligence teardown
           </h1>
           <p className="mt-2 max-w-lg text-sm text-muted">
-            Point Sentinal at a domain and get a competitive SEO readout — competitors, keyword
+            Point Sentinel at a domain and get a competitive SEO readout — competitors, keyword
             gaps, content opportunities, and quick wins.
           </p>
         </div>

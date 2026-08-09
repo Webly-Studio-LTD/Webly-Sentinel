@@ -1,5 +1,5 @@
 // Client-portal access guards. A client is any signed-in Supabase user who has
-// been granted a site via sentinal_site_clients (operator grants it in the console).
+// been granted a site via sentinel_site_clients (operator grants it in the console).
 
 import { notFound, redirect } from "next/navigation";
 import type { User } from "@supabase/supabase-js";

@@ -77,7 +77,7 @@ export default function ActivityFeed({
       {items.length === 0 ? (
         <div className="mt-4 rounded-lg border border-dashed border-hairline px-6 py-10 text-center">
           <p className="text-sm text-muted">
-            Nothing yet. As Sentinal proposes fixes and publishes content, it all shows up here.
+            Nothing yet. As Sentinel proposes fixes and publishes content, it all shows up here.
           </p>
         </div>
       ) : (

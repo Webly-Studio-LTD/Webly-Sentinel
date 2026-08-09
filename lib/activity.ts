@@ -1,6 +1,6 @@
-// The unified task feed: everything Sentinal can do for a site, in one list.
-// Merges auto on-page checks (sentinal_tasks) with every change it makes
-// (sentinal_changes: SEO fixes, internal links, blog posts). Open items on top,
+// The unified task feed: everything Sentinel can do for a site, in one list.
+// Merges auto on-page checks (sentinel_tasks) with every change it makes
+// (sentinel_changes: SEO fixes, internal links, blog posts). Open items on top,
 // completed items sink to the bottom (most-recently-done first).
 
 import { listChanges, listTasks, type ChangeRow, type TaskRow } from "./console-db";

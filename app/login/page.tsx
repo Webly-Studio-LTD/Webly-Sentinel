@@ -33,7 +33,7 @@ function LoginForm() {
   return (
     <form onSubmit={handleSubmit} className="w-full max-w-sm">
       <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-muted">
-        Webly / Sentinal
+        Webly / Sentinel
       </p>
       <h1 className="mt-2 font-display text-2xl font-semibold tracking-tight">Restricted</h1>
       <label

@@ -4,7 +4,7 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Teardown } from "./types";
 
-const TABLE = "sentinal_teardowns";
+const TABLE = "sentinel_teardowns";
 
 export interface TeardownRow {
   id: string;
@@ -68,7 +68,7 @@ export async function insertLead(lead: {
   const c = db();
   if (!c) return null;
   const { data, error } = await c
-    .from("sentinal_leads")
+    .from("sentinel_leads")
     .insert({
       domain: lead.domain,
       email: lead.email ?? null,
@@ -85,7 +85,7 @@ export async function insertLead(lead: {
 export async function linkLeadTeardown(leadId: string, teardownId: string): Promise<void> {
   const c = db();
   if (!c) return;
-  await c.from("sentinal_leads").update({ teardown_id: teardownId }).eq("id", leadId);
+  await c.from("sentinel_leads").update({ teardown_id: teardownId }).eq("id", leadId);
 }
 
 /** How many leads for this domain since `sinceIso` — used to dedup/rate-limit. */
@@ -93,7 +93,7 @@ export async function leadCountForDomainSince(domain: string, sinceIso: string):
   const c = db();
   if (!c) return 0;
   const { count, error } = await c
-    .from("sentinal_leads")
+    .from("sentinel_leads")
     .select("id", { count: "exact", head: true })
     .eq("domain", domain)
     .gte("created_at", sinceIso);

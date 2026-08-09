@@ -24,7 +24,7 @@ export interface ContentIdea {
 
 export interface Teardown {
   domain: string;
-  brandSummary: string; // what Sentinal understood about the business
+  brandSummary: string; // what Sentinel understood about the business
   positioning: string; // one-line market position
   audience: string; // who they're for
   competitors: Competitor[]; // 4–6

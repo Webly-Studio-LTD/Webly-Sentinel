@@ -54,7 +54,7 @@ export async function POST(
     global: { fetch: (input, init) => fetch(input, { ...init, cache: "no-store" }) },
   });
   const { data: change, error } = await svc
-    .from("sentinal_changes")
+    .from("sentinel_changes")
     .insert({
       site_id: site.id,
       kind: "content",

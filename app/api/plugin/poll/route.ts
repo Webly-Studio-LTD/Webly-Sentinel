@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 
 /**
  * The WordPress plugin polls this with its per-site token. Pull model: the
- * plugin fetches work; Sentinal never gets credentials to the WP site.
+ * plugin fetches work; Sentinel never gets credentials to the WP site.
  * Returns approved changes (capped at 10 per poll) and requested reverts.
  */
 export async function GET(req: Request) {

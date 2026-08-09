@@ -37,10 +37,10 @@ export default function AddSite() {
   return (
     <main className="mx-auto max-w-3xl px-4 py-10 sm:px-8 sm:py-12">
       <header className="mb-8">
-        <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-muted">Sentinal</p>
+        <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-muted">Sentinel</p>
         <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight">Add a site</h1>
         <p className="mt-2 max-w-lg text-sm text-muted">
-          Sentinal scans the site, runs its competitive teardown, and seeds the brand profile —
+          Sentinel scans the site, runs its competitive teardown, and seeds the brand profile —
           then it joins your sites index.
         </p>
       </header>

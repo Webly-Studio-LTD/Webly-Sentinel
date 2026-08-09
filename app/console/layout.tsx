@@ -102,7 +102,7 @@ export default function ConsoleLayout({ children }: { children: React.ReactNode 
           className="flex items-center gap-2.5 px-5 py-5 focus:outline-none focus-visible:ring-2 focus-visible:ring-signal"
         >
           <RadarLogo />
-          <span className="font-display text-xl font-semibold italic tracking-tight">Sentinal</span>
+          <span className="font-display text-xl font-semibold italic tracking-tight">Sentinel</span>
         </Link>
 
         {siteId && sites.length > 0 && (

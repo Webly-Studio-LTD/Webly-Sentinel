@@ -15,7 +15,7 @@ export default async function TasksSection({ params }: { params: { siteId: strin
         <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-muted">{site.url}</p>
         <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight">Tasks</h1>
         <p className="mt-2 max-w-lg text-sm text-muted">
-          Everything Sentinal can do for this site — on-page fixes, internal links, and blog posts.
+          Everything Sentinel can do for this site — on-page fixes, internal links, and blog posts.
           Auto-detected items tick themselves off once live; completed work sinks to the bottom.
         </p>
       </header>

@@ -24,7 +24,7 @@ const weblyBody = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Webly Sentinal",
+  title: "Webly Sentinel",
   description: "Site-intelligence teardown reports",
 };
 

@@ -160,7 +160,7 @@ export default function SettingsPanel(props: SettingsPanelProps) {
             <div className="mt-4 rounded-md border border-warn/50 bg-warn/5 px-4 py-4">
               <p className="text-sm text-ink">
                 Auto mode publishes changes to <strong>{props.siteUrl}</strong> with no review.
-                You&apos;re accountable for what goes live. Sentinal is beta.
+                You&apos;re accountable for what goes live. Sentinel is beta.
               </p>
               <p className="mt-3 font-mono text-[11px] uppercase tracking-[0.2em] text-muted">
                 Type the domain to confirm
@@ -222,9 +222,9 @@ export default function SettingsPanel(props: SettingsPanelProps) {
       <section className={card}>
         <h2 className={heading}>WordPress plugin</h2>
         <p className="mt-2 text-sm text-muted">
-          Install the Sentinal Connector plugin (in the repo under{" "}
+          Install the Sentinel Connector plugin (in the repo under{" "}
           <span className="font-mono text-xs">wordpress-plugin/</span>) and give it this site
-          token. It polls Sentinal for approved changes — Sentinal never gets write access to
+          token. It polls Sentinel for approved changes — Sentinel never gets write access to
           your WordPress.
         </p>
         <p className="mt-3 break-all rounded-md bg-paper px-3 py-2 font-mono text-xs text-ink">

@@ -91,7 +91,7 @@ function fail(op: string, error: { message: string } | null): never {
 
 export async function listSitesFor(userId: string): Promise<SiteRow[]> {
   const { data, error } = await svc()
-    .from("sentinal_sites")
+    .from("sentinel_sites")
     .select("*")
     .eq("user_id", userId)
     .order("created_at");
@@ -101,7 +101,7 @@ export async function listSitesFor(userId: string): Promise<SiteRow[]> {
 
 export async function getSiteFor(userId: string, siteId: string): Promise<SiteRow | null> {
   const { data, error } = await svc()
-    .from("sentinal_sites")
+    .from("sentinel_sites")
     .select("*")
     .eq("id", siteId)
     .eq("user_id", userId)
@@ -112,13 +112,13 @@ export async function getSiteFor(userId: string, siteId: string): Promise<SiteRo
 
 export async function createSite(userId: string, url: string): Promise<SiteRow> {
   const { data, error } = await svc()
-    .from("sentinal_sites")
+    .from("sentinel_sites")
     .insert({ user_id: userId, url })
     .select("*")
     .single();
   if (error) fail("createSite", error);
   // settings row exists from birth
-  await svc().from("sentinal_settings").insert({ site_id: (data as SiteRow).id });
+  await svc().from("sentinel_settings").insert({ site_id: (data as SiteRow).id });
   return data as SiteRow;
 }
 
@@ -139,7 +139,7 @@ export async function updateSite(
     >
   >,
 ): Promise<void> {
-  const { error } = await svc().from("sentinal_sites").update(patch).eq("id", siteId);
+  const { error } = await svc().from("sentinel_sites").update(patch).eq("id", siteId);
   if (error) fail("updateSite", error);
 }
 
@@ -147,7 +147,7 @@ export async function updateSite(
 
 export async function saveSiteTeardown(siteId: string, t: Teardown): Promise<string> {
   const { data, error } = await svc()
-    .from("sentinal_teardowns")
+    .from("sentinel_teardowns")
     .insert({
       domain: t.domain,
       report: t,
@@ -166,7 +166,7 @@ export async function latestSiteTeardown(
   siteId: string,
 ): Promise<{ id: string; report: Teardown; created_at: string } | null> {
   const { data, error } = await svc()
-    .from("sentinal_teardowns")
+    .from("sentinel_teardowns")
     .select("id, report, created_at")
     .eq("site_id", siteId)
     .order("created_at", { ascending: false })
@@ -180,14 +180,14 @@ export async function latestSiteTeardown(
 
 export async function upsertBrand(siteId: string, brand: Partial<Omit<BrandRow, "site_id">>) {
   const { error } = await svc()
-    .from("sentinal_brand")
+    .from("sentinel_brand")
     .upsert({ site_id: siteId, ...brand, updated_at: new Date().toISOString() });
   if (error) fail("upsertBrand", error);
 }
 
 export async function getBrand(siteId: string): Promise<BrandRow | null> {
   const { data, error } = await svc()
-    .from("sentinal_brand")
+    .from("sentinel_brand")
     .select("site_id, summary, positioning, audience, tone, focus_keywords")
     .eq("site_id", siteId)
     .maybeSingle();
@@ -199,14 +199,14 @@ export async function getBrand(siteId: string): Promise<BrandRow | null> {
 
 export async function getSettings(siteId: string): Promise<SettingsRow> {
   const { data, error } = await svc()
-    .from("sentinal_settings")
+    .from("sentinel_settings")
     .select("site_id, master_lock, pro_view, auto_paused")
     .eq("site_id", siteId)
     .maybeSingle();
   if (error) fail("getSettings", error);
   if (data) return data as SettingsRow;
   const { data: created, error: insErr } = await svc()
-    .from("sentinal_settings")
+    .from("sentinel_settings")
     .insert({ site_id: siteId })
     .select("site_id, master_lock, pro_view, auto_paused")
     .single();
@@ -219,7 +219,7 @@ export async function updateSettings(
   patch: Partial<Pick<SettingsRow, "master_lock" | "pro_view" | "auto_paused">>,
 ): Promise<void> {
   const { error } = await svc()
-    .from("sentinal_settings")
+    .from("sentinel_settings")
     .update({ ...patch, updated_at: new Date().toISOString() })
     .eq("site_id", siteId);
   if (error) fail("updateSettings", error);
@@ -233,14 +233,14 @@ export async function insertIssues(
 ): Promise<void> {
   if (!issues.length) return;
   const { error } = await svc()
-    .from("sentinal_issues")
+    .from("sentinel_issues")
     .insert(issues.map((i) => ({ site_id: siteId, ...i })));
   if (error) fail("insertIssues", error);
 }
 
 export async function listIssues(siteId: string) {
   const { data, error } = await svc()
-    .from("sentinal_issues")
+    .from("sentinel_issues")
     .select("*")
     .eq("site_id", siteId)
     .order("detected_at", { ascending: false });
@@ -262,7 +262,7 @@ export async function upsertSnapshot(
   },
 ): Promise<void> {
   const { error } = await svc()
-    .from("sentinal_gsc_snapshots")
+    .from("sentinel_gsc_snapshots")
     .upsert({ site_id: siteId, ...snap }, { onConflict: "site_id,date" });
   if (error) fail("upsertSnapshot", error);
 }
@@ -280,7 +280,7 @@ export async function insertChanges(
 ): Promise<number> {
   if (!changes.length) return 0;
   const { error, count } = await svc()
-    .from("sentinal_changes")
+    .from("sentinel_changes")
     .insert(
       changes.map((c) => ({ site_id: siteId, source: "manual", ...c })),
       { count: "exact" },
@@ -291,7 +291,7 @@ export async function insertChanges(
 
 export async function listChanges(siteId: string): Promise<ChangeRow[]> {
   const { data, error } = await svc()
-    .from("sentinal_changes")
+    .from("sentinel_changes")
     .select("*")
     .eq("site_id", siteId)
     .order("created_at", { ascending: false });
@@ -301,7 +301,7 @@ export async function listChanges(siteId: string): Promise<ChangeRow[]> {
 
 export async function getChange(siteId: string, changeId: string): Promise<ChangeRow | null> {
   const { data, error } = await svc()
-    .from("sentinal_changes")
+    .from("sentinel_changes")
     .select("*")
     .eq("id", changeId)
     .eq("site_id", siteId)
@@ -320,7 +320,7 @@ export async function setChangeStatus(
   if (status === "published") stamp.published_at = new Date().toISOString();
   if (status === "reverted") stamp.reverted_at = new Date().toISOString();
   const { error } = await svc()
-    .from("sentinal_changes")
+    .from("sentinel_changes")
     .update({ status, ...stamp })
     .eq("id", changeId)
     .eq("site_id", siteId);
@@ -331,7 +331,7 @@ export async function setChangeStatus(
 export async function recentChangeCount(siteId: string): Promise<number> {
   const oneHourAgo = new Date(Date.now() - 3600_000).toISOString();
   const { count, error } = await svc()
-    .from("sentinal_changes")
+    .from("sentinel_changes")
     .select("id", { count: "exact", head: true })
     .eq("site_id", siteId)
     .gte("approved_at", oneHourAgo);
@@ -348,7 +348,7 @@ export async function insertDraft(
   },
 ): Promise<DraftRow> {
   const { data, error } = await svc()
-    .from("sentinal_drafts")
+    .from("sentinel_drafts")
     .insert({ site_id: siteId, ...draft })
     .select("*")
     .single();
@@ -358,7 +358,7 @@ export async function insertDraft(
 
 export async function getDraft(siteId: string, draftId: string): Promise<DraftRow | null> {
   const { data, error } = await svc()
-    .from("sentinal_drafts")
+    .from("sentinel_drafts")
     .select("*")
     .eq("id", draftId)
     .eq("site_id", siteId)
@@ -373,7 +373,7 @@ export async function updateDraft(
   patch: Partial<Pick<DraftRow, "status" | "change_id" | "wp_draft_id">>,
 ): Promise<void> {
   const { error } = await svc()
-    .from("sentinal_drafts")
+    .from("sentinel_drafts")
     .update(patch)
     .eq("id", draftId)
     .eq("site_id", siteId);
@@ -382,7 +382,7 @@ export async function updateDraft(
 
 export async function listSiteDrafts(siteId: string): Promise<DraftRow[]> {
   const { data, error } = await svc()
-    .from("sentinal_drafts")
+    .from("sentinel_drafts")
     .select("*")
     .eq("site_id", siteId)
     .order("created_at", { ascending: false });
@@ -408,7 +408,7 @@ export interface TaskRow {
 
 export async function listTasks(siteId: string): Promise<TaskRow[]> {
   const { data, error } = await svc()
-    .from("sentinal_tasks")
+    .from("sentinel_tasks")
     .select("*")
     .eq("site_id", siteId)
     .order("status", { ascending: true }) // open before done
@@ -445,13 +445,13 @@ export async function reconcileAutoTasks(
     if (c.passed) {
       if (cur && cur.status === "open") {
         await svc()
-          .from("sentinal_tasks")
+          .from("sentinel_tasks")
           .update({ status: "done", done_at: now, last_checked_at: now, evidence: c.evidence })
           .eq("id", cur.id);
         completed++;
       } else if (cur) {
         await svc()
-          .from("sentinal_tasks")
+          .from("sentinel_tasks")
           .update({ last_checked_at: now, evidence: c.evidence })
           .eq("id", cur.id);
       }
@@ -459,7 +459,7 @@ export async function reconcileAutoTasks(
     } else {
       open++;
       if (!cur) {
-        await svc().from("sentinal_tasks").insert({
+        await svc().from("sentinel_tasks").insert({
           site_id: siteId,
           kind: c.kind,
           title: c.title,
@@ -472,7 +472,7 @@ export async function reconcileAutoTasks(
       } else {
         // reopen if it had regressed; always refresh evidence
         await svc()
-          .from("sentinal_tasks")
+          .from("sentinel_tasks")
           .update({
             status: "open",
             done_at: null,
@@ -503,7 +503,7 @@ export async function reconcilePerfTasks(
   );
 
   const { data: existing, error } = await svc()
-    .from("sentinal_tasks")
+    .from("sentinel_tasks")
     .select("*")
     .eq("site_id", siteId)
     .like("kind", "perf:%");
@@ -518,7 +518,7 @@ export async function reconcilePerfTasks(
     open++;
     const cur = byKind.get(kind);
     if (!cur) {
-      await svc().from("sentinal_tasks").insert({
+      await svc().from("sentinel_tasks").insert({
         site_id: siteId,
         kind,
         title: opp.title,
@@ -530,7 +530,7 @@ export async function reconcilePerfTasks(
       });
     } else {
       await svc()
-        .from("sentinal_tasks")
+        .from("sentinel_tasks")
         .update({
           status: "open",
           done_at: null,
@@ -545,7 +545,7 @@ export async function reconcilePerfTasks(
   for (const t of existing as TaskRow[]) {
     if (!current.has(t.kind) && t.status === "open") {
       await svc()
-        .from("sentinal_tasks")
+        .from("sentinel_tasks")
         .update({ status: "done", done_at: now, last_checked_at: now })
         .eq("id", t.id);
       completed++;
@@ -557,7 +557,7 @@ export async function reconcilePerfTasks(
 
 export async function addManualTask(siteId: string, title: string): Promise<TaskRow> {
   const { data, error } = await svc()
-    .from("sentinal_tasks")
+    .from("sentinel_tasks")
     .insert({ site_id: siteId, kind: "manual", title, auto: false })
     .select("*")
     .single();
@@ -571,7 +571,7 @@ export async function setTaskStatus(
   status: "open" | "done",
 ): Promise<void> {
   const { error } = await svc()
-    .from("sentinal_tasks")
+    .from("sentinel_tasks")
     .update({ status, done_at: status === "done" ? new Date().toISOString() : null })
     .eq("id", taskId)
     .eq("site_id", siteId);
@@ -601,7 +601,7 @@ export async function latestPerformance(
   strategy: "mobile" | "desktop" = "mobile",
 ): Promise<PerfRow | null> {
   const { data, error } = await svc()
-    .from("sentinal_performance")
+    .from("sentinel_performance")
     .select("*")
     .eq("site_id", siteId)
     .eq("strategy", strategy)
@@ -625,7 +625,7 @@ export async function savePerformance(
     opportunities: unknown;
   },
 ): Promise<void> {
-  const { error } = await svc().from("sentinal_performance").insert({
+  const { error } = await svc().from("sentinel_performance").insert({
     site_id: siteId,
     strategy: p.strategy,
     performance: p.performance,
@@ -660,7 +660,7 @@ export interface AiVisibilityRow {
 
 export async function latestAiVisibility(siteId: string): Promise<AiVisibilityRow | null> {
   const { data, error } = await svc()
-    .from("sentinal_ai_visibility")
+    .from("sentinel_ai_visibility")
     .select("*")
     .eq("site_id", siteId)
     .order("created_at", { ascending: false })
@@ -680,7 +680,7 @@ export async function saveAiVisibility(
     engine: string;
   },
 ): Promise<void> {
-  const { error } = await svc().from("sentinal_ai_visibility").insert({
+  const { error } = await svc().from("sentinel_ai_visibility").insert({
     site_id: siteId,
     visibility_score: v.visibilityScore,
     prompts: v.prompts,
@@ -714,7 +714,7 @@ export interface TechAuditRow {
 
 export async function latestTechAudit(siteId: string): Promise<TechAuditRow | null> {
   const { data, error } = await svc()
-    .from("sentinal_tech_audit")
+    .from("sentinel_tech_audit")
     .select("*")
     .eq("site_id", siteId)
     .order("created_at", { ascending: false })
@@ -735,7 +735,7 @@ export async function saveTechAudit(
     issues: TechAuditIssue[];
   },
 ): Promise<void> {
-  const { error } = await svc().from("sentinal_tech_audit").insert({
+  const { error } = await svc().from("sentinel_tech_audit").insert({
     site_id: siteId,
     health_score: a.healthScore,
     seo_score: a.seoScore,
@@ -751,8 +751,8 @@ export async function saveTechAudit(
 
 export async function listClientSites(userId: string): Promise<SiteRow[]> {
   const { data, error } = await svc()
-    .from("sentinal_site_clients")
-    .select("site:sentinal_sites(*)")
+    .from("sentinel_site_clients")
+    .select("site:sentinel_sites(*)")
     .eq("user_id", userId);
   if (error) fail("listClientSites", error);
   return ((data ?? []) as unknown as { site: SiteRow }[]).map((r) => r.site).filter(Boolean);
@@ -760,8 +760,8 @@ export async function listClientSites(userId: string): Promise<SiteRow[]> {
 
 export async function clientCanAccess(userId: string, siteId: string): Promise<SiteRow | null> {
   const { data, error } = await svc()
-    .from("sentinal_site_clients")
-    .select("site:sentinal_sites(*)")
+    .from("sentinel_site_clients")
+    .select("site:sentinel_sites(*)")
     .eq("user_id", userId)
     .eq("site_id", siteId)
     .maybeSingle();
@@ -778,7 +778,7 @@ export interface SiteClientRow {
 
 export async function listSiteClients(siteId: string): Promise<SiteClientRow[]> {
   const { data, error } = await svc()
-    .from("sentinal_site_clients")
+    .from("sentinel_site_clients")
     .select("id, user_id, granted_at")
     .eq("site_id", siteId)
     .order("granted_at");
@@ -808,7 +808,7 @@ export async function grantClientAccessByEmail(
   if (pErr) fail("grantClientAccess:lookup", pErr);
   if (!profile) return { ok: false, reason: "No Webly account found with that email" };
   const { error } = await svc()
-    .from("sentinal_site_clients")
+    .from("sentinel_site_clients")
     .upsert(
       { site_id: siteId, user_id: (profile as { id: string }).id, granted_by: grantedBy },
       { onConflict: "site_id,user_id" },
@@ -819,7 +819,7 @@ export async function grantClientAccessByEmail(
 
 export async function revokeClientAccess(siteId: string, accessId: string): Promise<void> {
   const { error } = await svc()
-    .from("sentinal_site_clients")
+    .from("sentinel_site_clients")
     .delete()
     .eq("id", accessId)
     .eq("site_id", siteId);
@@ -828,7 +828,7 @@ export async function revokeClientAccess(siteId: string, accessId: string): Prom
 
 /** Every site across all operators — used only by the cron recheck. */
 export async function listAllSites(): Promise<Pick<SiteRow, "id" | "url">[]> {
-  const { data, error } = await svc().from("sentinal_sites").select("id, url");
+  const { data, error } = await svc().from("sentinel_sites").select("id, url");
   if (error) fail("listAllSites", error);
   return data as Pick<SiteRow, "id" | "url">[];
 }
@@ -836,7 +836,7 @@ export async function listAllSites(): Promise<Pick<SiteRow, "id" | "url">[]> {
 /** Sites opted into a content schedule (for the content cron). */
 export async function listScheduledContentSites(cadence: "daily" | "weekly"): Promise<SiteRow[]> {
   const { data, error } = await svc()
-    .from("sentinal_sites")
+    .from("sentinel_sites")
     .select("*")
     .eq("content_schedule", cadence);
   if (error) fail("listScheduledContentSites", error);
@@ -845,7 +845,7 @@ export async function listScheduledContentSites(cadence: "daily" | "weekly"): Pr
 
 export async function getSiteByPluginToken(token: string): Promise<SiteRow | null> {
   const { data, error } = await svc()
-    .from("sentinal_sites")
+    .from("sentinel_sites")
     .select("*")
     .eq("plugin_token", token)
     .maybeSingle();
@@ -855,7 +855,7 @@ export async function getSiteByPluginToken(token: string): Promise<SiteRow | nul
 
 export async function listApprovedChanges(siteId: string): Promise<ChangeRow[]> {
   const { data, error } = await svc()
-    .from("sentinal_changes")
+    .from("sentinel_changes")
     .select("*")
     .eq("site_id", siteId)
     .eq("status", "approved")
@@ -867,7 +867,7 @@ export async function listApprovedChanges(siteId: string): Promise<ChangeRow[]> 
 
 export async function listRevertRequested(siteId: string): Promise<ChangeRow[]> {
   const { data, error } = await svc()
-    .from("sentinal_changes")
+    .from("sentinel_changes")
     .select("*")
     .eq("site_id", siteId)
     .eq("status", "revert_requested")

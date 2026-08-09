@@ -4,7 +4,7 @@ import { SESSION_COOKIE, safeEqual, sessionToken } from "@/lib/auth";
 export const runtime = "nodejs";
 
 export async function POST(req: Request) {
-  const password = process.env.SENTINAL_ADMIN_PASSWORD;
+  const password = process.env.SENTINEL_ADMIN_PASSWORD;
   if (!password) {
     return NextResponse.json({ error: "Auth is not configured" }, { status: 503 });
   }

@@ -15,7 +15,7 @@ export default async function PortalTasks({ params }: { params: { siteId: string
         <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-muted">{site.url}</p>
         <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight">Your tasks</h1>
         <p className="mt-2 max-w-lg text-sm text-muted">
-          Everything Sentinal is doing for your site — SEO fixes, internal links, and blog posts.
+          Everything Sentinel is doing for your site — SEO fixes, internal links, and blog posts.
           Each one ticks off automatically once it&apos;s live, and completed work moves to the
           bottom.
         </p>

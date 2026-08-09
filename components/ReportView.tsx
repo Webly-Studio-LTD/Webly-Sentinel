@@ -51,7 +51,7 @@ export default function ReportView({ teardown, generatedAt }: ReportViewProps) {
         <div className="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
           <div className="max-w-xl">
             <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-signal">
-              Sentinal teardown
+              Sentinel teardown
             </p>
             <h1 className="mt-3 break-all font-mono text-2xl font-medium tracking-tight sm:text-3xl">
               {teardown.domain}
@@ -181,7 +181,7 @@ export default function ReportView({ teardown, generatedAt }: ReportViewProps) {
             against live keyword data before reporting.
           </p>
           <p className="shrink-0 font-mono text-[10px] uppercase tracking-[0.2em] text-muted">
-            <span className="text-signal">Sentinal</span> / Webly
+            <span className="text-signal">Sentinel</span> / Webly
             {generatedAt ? ` — ${generatedAt}` : ""}
           </p>
         </footer>

@@ -1,7 +1,7 @@
 <?php
 /**
- * Plugin Name: Sentinal Connector
- * Description: Pull-model connector for Webly Sentinal. Polls Sentinal for APPROVED changes only (SEO titles, meta descriptions, internal links, article drafts) and applies them. Sentinal never receives credentials for this site; this plugin only ever applies the whitelisted change kinds below.
+ * Plugin Name: Sentinel Connector
+ * Description: Pull-model connector for Webly Sentinel. Polls Sentinel for APPROVED changes only (SEO titles, meta descriptions, internal links, article drafts) and applies them. Sentinel never receives credentials for this site; this plugin only ever applies the whitelisted change kinds below.
  * Version: 0.1.0
  * Author: Webly
  * License: GPL-2.0-or-later
@@ -11,11 +11,11 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-class Sentinal_Connector
+class Sentinel_Connector
 {
-    const OPTION_URL   = 'sentinal_base_url';
-    const OPTION_TOKEN = 'sentinal_site_token';
-    const CRON_HOOK    = 'sentinal_poll_event';
+    const OPTION_URL   = 'sentinel_base_url';
+    const OPTION_TOKEN = 'sentinel_site_token';
+    const CRON_HOOK    = 'sentinel_poll_event';
     // The complete set of change kinds this plugin will ever apply.
     const ALLOWED_KINDS = array('title', 'meta', 'link', 'content');
 
@@ -32,9 +32,9 @@ class Sentinal_Connector
 
     public static function add_schedule($schedules)
     {
-        $schedules['sentinal_five_minutes'] = array(
+        $schedules['sentinel_five_minutes'] = array(
             'interval' => 300,
-            'display'  => 'Every 5 minutes (Sentinal)',
+            'display'  => 'Every 5 minutes (Sentinel)',
         );
         return $schedules;
     }
@@ -42,7 +42,7 @@ class Sentinal_Connector
     public static function activate()
     {
         if (!wp_next_scheduled(self::CRON_HOOK)) {
-            wp_schedule_event(time() + 60, 'sentinal_five_minutes', self::CRON_HOOK);
+            wp_schedule_event(time() + 60, 'sentinel_five_minutes', self::CRON_HOOK);
         }
     }
 
@@ -55,40 +55,40 @@ class Sentinal_Connector
 
     public static function admin_menu()
     {
-        add_options_page('Sentinal', 'Sentinal', 'manage_options', 'sentinal', array(__CLASS__, 'settings_page'));
+        add_options_page('Sentinel', 'Sentinel', 'manage_options', 'sentinel', array(__CLASS__, 'settings_page'));
     }
 
     public static function register_settings()
     {
-        register_setting('sentinal', self::OPTION_URL, array('sanitize_callback' => 'esc_url_raw'));
-        register_setting('sentinal', self::OPTION_TOKEN, array('sanitize_callback' => 'sanitize_text_field'));
+        register_setting('sentinel', self::OPTION_URL, array('sanitize_callback' => 'esc_url_raw'));
+        register_setting('sentinel', self::OPTION_TOKEN, array('sanitize_callback' => 'sanitize_text_field'));
     }
 
     public static function settings_page()
     {
         ?>
         <div class="wrap">
-            <h1>Sentinal Connector</h1>
-            <p>Paste the values from Sentinal &rarr; your site &rarr; Settings &rarr; WordPress plugin.</p>
+            <h1>Sentinel Connector</h1>
+            <p>Paste the values from Sentinel &rarr; your site &rarr; Settings &rarr; WordPress plugin.</p>
             <form method="post" action="options.php">
-                <?php settings_fields('sentinal'); ?>
+                <?php settings_fields('sentinel'); ?>
                 <table class="form-table">
                     <tr>
-                        <th><label for="sentinal_base_url">Sentinal URL</label></th>
-                        <td><input type="url" id="sentinal_base_url" name="<?php echo esc_attr(self::OPTION_URL); ?>"
+                        <th><label for="sentinel_base_url">Sentinel URL</label></th>
+                        <td><input type="url" id="sentinel_base_url" name="<?php echo esc_attr(self::OPTION_URL); ?>"
                                    value="<?php echo esc_attr(get_option(self::OPTION_URL, '')); ?>"
-                                   class="regular-text" placeholder="https://webly-sentinal.vercel.app"></td>
+                                   class="regular-text" placeholder="https://webly-sentinel.vercel.app"></td>
                     </tr>
                     <tr>
-                        <th><label for="sentinal_site_token">Site token</label></th>
-                        <td><input type="text" id="sentinal_site_token" name="<?php echo esc_attr(self::OPTION_TOKEN); ?>"
+                        <th><label for="sentinel_site_token">Site token</label></th>
+                        <td><input type="text" id="sentinel_site_token" name="<?php echo esc_attr(self::OPTION_TOKEN); ?>"
                                    value="<?php echo esc_attr(get_option(self::OPTION_TOKEN, '')); ?>"
                                    class="regular-text" autocomplete="off"></td>
                     </tr>
                 </table>
                 <?php submit_button(); ?>
             </form>
-            <p><em>Last poll:</em> <?php echo esc_html(get_option('sentinal_last_poll', 'never')); ?></p>
+            <p><em>Last poll:</em> <?php echo esc_html(get_option('sentinel_last_poll', 'never')); ?></p>
         </div>
         <?php
     }
@@ -104,7 +104,7 @@ class Sentinal_Connector
         }
 
         $res = wp_remote_get($base . '/api/plugin/poll?token=' . rawurlencode($token), array('timeout' => 20));
-        update_option('sentinal_last_poll', gmdate('Y-m-d H:i:s') . ' UTC');
+        update_option('sentinel_last_poll', gmdate('Y-m-d H:i:s') . ' UTC');
         if (is_wp_error($res) || wp_remote_retrieve_response_code($res) !== 200) {
             return;
         }
@@ -286,4 +286,4 @@ class Sentinal_Connector
     }
 }
 
-Sentinal_Connector::init();
+Sentinel_Connector::init();

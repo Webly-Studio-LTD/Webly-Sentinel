@@ -82,7 +82,7 @@ Return ONLY a JSON object: { "title": string, "metaDescription": string (<=155 c
 
   // Insert draft
   const { data: draft, error: dErr } = await svc
-    .from("sentinal_drafts")
+    .from("sentinel_drafts")
     .insert({
       site_id: site.id,
       title: parsed.title.trim(),
@@ -100,7 +100,7 @@ Return ONLY a JSON object: { "title": string, "metaDescription": string (<=155 c
 
   // Content change (published-now if auto, else pending for approval)
   const { data: change, error: cErr } = await svc
-    .from("sentinal_changes")
+    .from("sentinel_changes")
     .insert({
       site_id: site.id,
       kind: "content",

@@ -17,7 +17,7 @@ export default async function PortalHome() {
     <main className="mx-auto max-w-4xl px-4 py-10 sm:px-8 sm:py-12">
       <header className="mb-8">
         <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-muted">Your sites</p>
-        <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight">Sentinal overview</h1>
+        <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight">Sentinel overview</h1>
       </header>
 
       {sites.length === 0 ? (

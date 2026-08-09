@@ -13,9 +13,9 @@ export default async function SitesIndex() {
     <main className="mx-auto max-w-3xl px-4 py-10 sm:px-8 sm:py-12">
       <header className="mb-8 flex items-end justify-between gap-4">
         <div>
-          <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-muted">Sentinal</p>
+          <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-muted">Sentinel</p>
           <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight">Sites</h1>
-          <p className="mt-2 text-sm text-muted">Every site Sentinal is watching.</p>
+          <p className="mt-2 text-sm text-muted">Every site Sentinel is watching.</p>
         </div>
         <Link
           href="/console/add-site"
@@ -31,7 +31,7 @@ export default async function SitesIndex() {
             No sites yet
           </p>
           <p className="mx-auto mt-2 max-w-md text-sm text-muted">
-            Add your first site — Sentinal will run its teardown and start watching it.
+            Add your first site — Sentinel will run its teardown and start watching it.
           </p>
           <Link
             href="/console/add-site"

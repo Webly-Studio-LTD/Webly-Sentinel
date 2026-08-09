@@ -11,8 +11,8 @@ import type { ChangeRow, SiteRow } from "./console-db";
 
 const execFileAsync = promisify(execFile);
 
-const GIT_NAME = "Sentinal";
-const GIT_EMAIL = "sentinal@webly.local";
+const GIT_NAME = "Sentinel";
+const GIT_EMAIL = "sentinel@webly.local";
 
 function escapeAttr(s: string): string {
   return s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -193,14 +193,14 @@ function articleBody(title: string, bodyMarkdown: string): string {
   // page. Colours inherit from the site theme; the display font is the site's
   // if loaded (Playfair Display) else a serif fallback.
   const style = `<style>
-      .sentinal-article{font-size:1.075rem}
-      .sentinal-article h1{font-family:"Playfair Display",Georgia,serif;font-size:2.5rem;line-height:1.15;font-weight:700;margin:0 0 1.25rem}
-      .sentinal-article h2{font-family:"Playfair Display",Georgia,serif;font-size:1.6rem;line-height:1.25;font-weight:700;margin:2.25rem 0 .75rem}
-      .sentinal-article p{margin:0 0 1.15rem}
-      @media (max-width:640px){.sentinal-article h1{font-size:2rem}.sentinal-article h2{font-size:1.4rem}}
+      .sentinel-article{font-size:1.075rem}
+      .sentinel-article h1{font-family:"Playfair Display",Georgia,serif;font-size:2.5rem;line-height:1.15;font-weight:700;margin:0 0 1.25rem}
+      .sentinel-article h2{font-family:"Playfair Display",Georgia,serif;font-size:1.6rem;line-height:1.25;font-weight:700;margin:2.25rem 0 .75rem}
+      .sentinel-article p{margin:0 0 1.15rem}
+      @media (max-width:640px){.sentinel-article h1{font-size:2rem}.sentinel-article h2{font-size:1.4rem}}
     </style>`;
   return `${style}
-    <article class="sentinal-article" style="max-width:760px;margin:0 auto;padding:32px 20px 80px;line-height:1.7">
+    <article class="sentinel-article" style="max-width:760px;margin:0 auto;padding:32px 20px 80px;line-height:1.7">
       <h1>${escapeText(title)}</h1>
       ${paras}
     </article>`;
@@ -365,7 +365,7 @@ export async function applyChangeWebly(site: SiteRow, change: ChangeRow): Promis
     if (!changed) return { ok: false, error: "Nothing to change (target not found or already applied)" };
     const ref = await gitCommit(
       site.git_repo_path,
-      `Sentinal: ${change.kind}${change.target ? ` on ${change.target}` : ""} [${change.id.slice(0, 8)}]`,
+      `Sentinel: ${change.kind}${change.target ? ` on ${change.target}` : ""} [${change.id.slice(0, 8)}]`,
       site.git_push ? { branch: site.git_branch } : null,
     );
     return { ok: true, ref: ref ?? undefined };
@@ -382,7 +382,7 @@ export async function revertChangeWebly(site: SiteRow, change: ChangeRow): Promi
     if (!changed) return { ok: false, error: "Nothing to revert" };
     const ref = await gitCommit(
       site.git_repo_path,
-      `Sentinal: revert ${change.kind}${change.target ? ` on ${change.target}` : ""} [${change.id.slice(0, 8)}]`,
+      `Sentinel: revert ${change.kind}${change.target ? ` on ${change.target}` : ""} [${change.id.slice(0, 8)}]`,
       site.git_push ? { branch: site.git_branch } : null,
     );
     return { ok: true, ref: ref ?? undefined };

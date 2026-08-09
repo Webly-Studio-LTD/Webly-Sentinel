@@ -1,7 +1,7 @@
 import type { Config } from "tailwindcss";
 
 // Colors route through CSS variables so whole sections can re-theme by scope:
-// :root = the Sentinal "readout" light theme (standalone tool + printed reports)
+// :root = the Sentinel "readout" light theme (standalone tool + printed reports)
 // .theme-webly = the Webly dark theme (the console) — see globals.css
 const v = (name: string) => `rgb(var(--c-${name}) / <alpha-value>)`;
 

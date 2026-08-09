@@ -75,10 +75,10 @@ export default function Dashboard() {
       <header className="mb-8 flex items-end justify-between gap-4">
         <div>
           <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-muted">
-            Webly / Sentinal
+            Webly / Sentinel
           </p>
           <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight">Dashboard</h1>
-          <p className="mt-2 text-sm text-muted">Every teardown Sentinal has generated.</p>
+          <p className="mt-2 text-sm text-muted">Every teardown Sentinel has generated.</p>
         </div>
         <div className="flex shrink-0 items-center gap-4">
           <Link
