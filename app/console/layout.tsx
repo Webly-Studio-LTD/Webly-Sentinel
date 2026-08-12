@@ -105,23 +105,11 @@ export default function ConsoleLayout({ children }: { children: React.ReactNode 
           <span className="font-display text-xl font-semibold italic tracking-tight">Sentinel</span>
         </Link>
 
-        {siteId && sites.length > 0 && (
+        {siteId && (
           <div className="px-4 pb-3">
-            <label htmlFor="site-switcher" className="sr-only">
-              Current site
-            </label>
-            <select
-              id="site-switcher"
-              value={siteId}
-              onChange={(e) => router.push(`/console/sites/${e.target.value}/${section}`)}
-              className="w-full rounded-md border border-ink/15 bg-panel px-2 py-2 font-mono text-xs text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-signal"
-            >
-              {sites.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.url}
-                </option>
-              ))}
-            </select>
+            <p className="truncate font-mono text-xs text-ink/70">
+              {sites.find((s) => s.id === siteId)?.url ?? ""}
+            </p>
           </div>
         )}
 

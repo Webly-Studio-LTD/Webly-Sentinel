@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { listSitesFor } from "@/lib/console-db";
 import { requireOperator } from "@/lib/console-helpers";
+import { buildActivity } from "@/lib/activity";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -8,6 +9,11 @@ export const dynamic = "force-dynamic";
 export default async function SitesIndex() {
   const user = await requireOperator();
   const sites = await listSitesFor(user.id);
+  const openCounts = await Promise.all(
+    sites.map((site) =>
+      buildActivity(site.id).then((items) => items.filter((i) => i.status !== "done").length),
+    ),
+  );
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-10 sm:px-8 sm:py-12">
@@ -45,7 +51,7 @@ export default async function SitesIndex() {
           {sites.map((site, i) => (
             <li key={site.id} className={i > 0 ? "border-t border-hairline" : ""}>
               <Link
-                href={`/console/sites/${site.id}/dashboard`}
+                href={`/console/sites/${site.id}/tasks`}
                 className="flex items-center justify-between gap-4 px-5 py-4 transition-colors hover:bg-paper focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-signal"
               >
                 <div className="flex min-w-0 items-center gap-3">
@@ -65,9 +71,20 @@ export default async function SitesIndex() {
                     </p>
                   </div>
                 </div>
-                <span aria-hidden className="font-mono text-xs text-muted">
-                  →
-                </span>
+                <div className="flex shrink-0 items-center gap-3">
+                  {openCounts[i] > 0 ? (
+                    <span className="rounded-full bg-warn/15 px-2.5 py-1 font-mono text-[11px] text-warn">
+                      {openCounts[i]} open
+                    </span>
+                  ) : (
+                    <span className="rounded-full bg-good/15 px-2.5 py-1 font-mono text-[11px] text-good">
+                      all clear
+                    </span>
+                  )}
+                  <span aria-hidden className="font-mono text-xs text-muted">
+                    →
+                  </span>
+                </div>
               </Link>
             </li>
           ))}
