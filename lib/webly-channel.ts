@@ -27,6 +27,112 @@ function slugify(s: string): string {
   return s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "post";
 }
 
+/** True for a Next.js App Router site — the static shell-scraping path below doesn't
+ * apply (no index.html to scrape; layouts wrap pages automatically instead). */
+async function isNextAppRouter(repo: string): Promise<boolean> {
+  for (const f of ["app/layout.tsx", "app/layout.jsx"]) {
+    try {
+      await fs.access(path.join(repo, f));
+      return true;
+    } catch {
+      /* try next */
+    }
+  }
+  return false;
+}
+
+interface NextShell {
+  imports: string;
+  navJsx: string; // '' if the site's root layout already renders nav globally
+  footerJsx: string; // '' if the site has no shared footer component
+  mainClass: string;
+  articleClass: string;
+  h1Class: string;
+  h2Class: string;
+  pClass: string;
+}
+
+// Per-site shells for the two sites this has been built and verified against.
+// A Next.js site not listed here still gets a working, on-page article — just
+// without that site's own nav/footer/typography, since there is no generic way
+// to discover a site's shared shell components (unlike the static path, which
+// can scrape index.html). Add an entry here for each new Next.js site as it's
+// wired into Sentinel's write path.
+const NEXT_SITE_SHELLS: Record<string, NextShell> = {
+  "/Users/home/code/Fresh-Step": {
+    imports: `import { Nav } from "@/components/Nav";\nimport { Footer } from "@/components/Footer";`,
+    navJsx: "<Nav />",
+    footerJsx: "<Footer />",
+    mainClass: "bg-ink",
+    articleClass: "container-x max-w-2xl pt-32 pb-24",
+    h1Class: "font-display text-4xl md:text-5xl text-cream mb-6",
+    h2Class: "font-display text-2xl text-gold mt-10 mb-3",
+    pClass: "text-muted leading-relaxed mb-5",
+  },
+  "/Users/home/code/Horizn-Site": {
+    imports: `import Footer from "@/components/Footer";`,
+    navJsx: "", // SiteNav is rendered globally by app/layout.tsx
+    footerJsx: "<Footer />",
+    mainClass: "min-h-screen bg-bg",
+    articleClass: "max-w-3xl mx-auto px-5 sm:px-8 pt-28 pb-16 sm:pt-32",
+    h1Class: "text-4xl font-extrabold tracking-tight text-text mb-6",
+    h2Class: "text-2xl font-bold text-text mt-10 mb-3",
+    pClass: "text-text-muted leading-relaxed mb-5",
+  },
+};
+
+const GENERIC_NEXT_SHELL: NextShell = {
+  imports: "",
+  navJsx: "",
+  footerJsx: "",
+  mainClass: "min-h-screen",
+  articleClass: "max-w-2xl mx-auto px-6 py-24",
+  h1Class: "text-4xl font-bold mb-6",
+  h2Class: "text-2xl font-bold mt-10 mb-3",
+  pClass: "leading-relaxed mb-5",
+};
+
+/** Render a full app/blog/<slug>/page.tsx source file. Paragraph text is embedded
+ * via JSON.stringify — that's valid JS string-literal syntax, so it's a safe way
+ * to drop arbitrary generated prose into generated TSX source without either a
+ * template-literal escaping bug or relying on JSX's own (runtime) text escaping. */
+function renderNextArticle(repo: string, title: string, meta: string, bodyMarkdown: string): string {
+  const shell = NEXT_SITE_SHELLS[repo] ?? GENERIC_NEXT_SHELL;
+  const paras = bodyMarkdown
+    .split(/\n{2,}/)
+    .map((p) => {
+      const t = p.trim();
+      if (!t) return "";
+      if (t.startsWith("## ")) return `        <h2 className="${shell.h2Class}">{${JSON.stringify(t.slice(3))}}</h2>`;
+      if (t.startsWith("# ")) return `        <h2 className="${shell.h2Class}">{${JSON.stringify(t.slice(2))}}</h2>`;
+      return `        <p className="${shell.pClass}">{${JSON.stringify(t)}}</p>`;
+    })
+    .filter(Boolean)
+    .join("\n");
+
+  return `import type { Metadata } from "next";
+${shell.imports}
+
+export const metadata: Metadata = {
+  title: ${JSON.stringify(title)},
+  description: ${JSON.stringify(meta)},
+};
+
+export default function BlogPost() {
+  return (
+    <main className="${shell.mainClass}">
+      ${shell.navJsx}
+      <article className="${shell.articleClass}">
+        <h1 className="${shell.h1Class}">{${JSON.stringify(title)}}</h1>
+${paras}
+      </article>
+      ${shell.footerJsx}
+    </main>
+  );
+}
+`;
+}
+
 /** Map a target path ("/", "/about/") to a file inside the repo. */
 async function resolveFile(repo: string, target: string | null): Promise<string | null> {
   const t = (target ?? "/").replace(/^\/+|\/+$/g, "");
@@ -139,8 +245,29 @@ async function applyToFiles(repo: string, change: ChangeRow, revert: boolean): P
     const title = (after?.title as string) ?? "";
     const body = (after?.body as string) ?? "";
     if (!title) return false;
+    const slug = slugify(title);
+
+    if (await isNextAppRouter(repo)) {
+      const dir = path.join(repo, "app", "blog", slug);
+      if (revert) {
+        try {
+          await fs.rm(dir, { recursive: true, force: true });
+          return true;
+        } catch {
+          return false;
+        }
+      }
+      await fs.mkdir(dir, { recursive: true });
+      await fs.writeFile(
+        path.join(dir, "page.tsx"),
+        renderNextArticle(repo, title, (after?.metaDescription as string) ?? "", body),
+        "utf8",
+      );
+      return true;
+    }
+
     const dir = path.join(repo, "blog");
-    const file = path.join(dir, `${slugify(title)}.html`);
+    const file = path.join(dir, `${slug}.html`);
     if (revert) {
       try {
         await fs.unlink(file);
