@@ -6,6 +6,14 @@ Auto-maintained living reference of current SEO best practice, sourced daily fro
 
 ## August 2026
 
+### AI Assistants Are Choosing Local Businesses For Your Customers
+**Source:** Search Engine Journal — https://www.searchenginejournal.com/ai-assistants-are-choosing-local-businesses-for-your-customers/585275/
+**Date:** 2026-08-17
+
+Customers asking an AI assistant for a local recommendation now get a short pre-filtered shortlist rather than a page of options to browse themselves, so AI assistants are effectively doing the comparison shopping customers used to do on their own. Two signal categories decide inclusion: authority signals (accuracy, completeness, and consistency of listings) and engagement signals (reviews, owner responses, Q&A activity, and fresh content).
+
+**Why it matters:** Because the AI shortlist is short, a listing inconsistency that once only dinged rankings can now knock web-ly.co.uk or a client entirely out of consideration — prioritize keeping business info identical across sources and available as crawlable text on-site, not just in images or JS-rendered widgets.
+
 ### AI Referrals Are Recreating The Oldest Mistake In Conversion Optimization
 **Source:** Search Engine Journal — https://www.searchenginejournal.com/ai-referrals-are-recreating-the-oldest-mistake-in-conversion-optimization/584331/
 **Date:** 2026-08-05
