@@ -7,6 +7,7 @@
 
 import { NextResponse } from "next/server";
 import { insertLead, leadCountForDomainSince, linkLeadTeardown, saveTeardown } from "@/lib/db";
+import { notifyBeaconEnquiry } from "@/lib/beacon";
 import { runTeardown, validateDomain } from "@/lib/teardown";
 import type { Teardown } from "@/lib/types";
 
@@ -99,6 +100,7 @@ export async function POST(req: Request) {
   } catch (err) {
     console.error("[free-teardown] lead save failed:", err);
   }
+  await notifyBeaconEnquiry({ domain, email });
 
   try {
     const teardown: Teardown = await runTeardown(domain);
