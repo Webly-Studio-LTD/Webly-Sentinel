@@ -69,5 +69,6 @@ deploy_from_mac() {
 }
 
 deploy_from_mac /Users/home/code/Horizn-Site/website || STATUS=1
+deploy_from_mac /Users/home/code/Fresh-Step || STATUS=1
 
 exit "$STATUS"
