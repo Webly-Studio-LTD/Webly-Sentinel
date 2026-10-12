@@ -69,7 +69,7 @@ const NEXT_SITE_SHELLS: Record<string, NextShell> = {
     h2Class: "font-display text-2xl text-gold mt-10 mb-3",
     pClass: "text-muted leading-relaxed mb-5",
   },
-  "/Users/home/code/Horizn-Site": {
+  "/Users/home/code/Horizn-Site/website": {
     imports: `import Footer from "@/components/Footer";`,
     navJsx: "", // SiteNav is rendered globally by app/layout.tsx
     footerJsx: "<Footer />",
@@ -440,9 +440,12 @@ async function gitCommit(
   // Push AFTER a successful commit → the deploy host publishes to the live domain.
   // A push failure throws, so the caller won't mark the change published.
   if (push) {
+    await rebaseOntoOrigin(repo, push.branch);
     await execFileAsync("git", ["-C", repo, "push", "origin", `HEAD:${push.branch}`], {
       timeout: 60_000,
     });
+    const { stdout: pushed } = await execFileAsync("git", ["-C", repo, "rev-parse", "--short", "HEAD"]);
+    return pushed.trim();
   }
   return sha.trim();
 }
@@ -452,8 +455,25 @@ async function gitCommit(
  * the case where a prior apply committed but the push failed, leaving the change
  * applied locally but not live. Safe to call any time.
  */
+/**
+ * Rebase local commits onto origin/<branch>. A site can share its branch with
+ * other work (Horizn's site lives in website/ of the app repo, whose main also
+ * takes app commits), so without this a push is rejected as non-fast-forward.
+ * On a conflict the rebase is aborted and the error rethrown.
+ */
+async function rebaseOntoOrigin(repo: string, branch: string): Promise<void> {
+  try {
+    await execFileAsync("git", ["-C", repo, "pull", "--rebase", "origin", branch], { timeout: 60_000 });
+  } catch (err) {
+    await execFileAsync("git", ["-C", repo, "rebase", "--abort"]).catch(() => {});
+    throw err;
+  }
+}
+
 export async function pushPending(repo: string, branch: string): Promise<void> {
   try {
+    // Also brings the checkout up to date before this run edits anything.
+    await rebaseOntoOrigin(repo, branch);
     const { stdout } = await execFileAsync("git", [
       "-C", repo,
       "rev-list", "--count", `origin/${branch}..HEAD`,
