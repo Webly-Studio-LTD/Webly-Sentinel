@@ -20,7 +20,70 @@ import { generateJson } from "./llm";
 
 const MAX_OPEN_CHANGES = 10;
 
-const SYSTEM = `You are a senior SEO content writer. You write clear, useful, non-fluffy articles that target a specific long-tail keyword without keyword stuffing, in the site's own brand voice. Output STRICT JSON only — no prose, no markdown fences.`;
+const SYSTEM = `You are an experienced professional blog writer and editor. You write long-form articles for small UK businesses and apps the way a specialist journalist would: concrete, specific and well organised, with real how-to detail, worked examples and practical judgement a reader can act on. You write in the site's own brand voice and target one search query without keyword stuffing. You never pad: every paragraph earns its place. You avoid generic AI phrasing ("in today's fast-paced world", "delve", "game-changer", "unlock the power", "elevate", "navigating the landscape", "it's important to note"). Output STRICT JSON only — no prose, no markdown fences.`;
+
+const MIN_WORDS = 1300;
+
+export interface Article {
+  title: string;
+  metaDescription: string;
+  body: string;
+}
+
+const words = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
+
+/** Write one long-form post for a keyword in the site's voice. Retries once if it comes back short. */
+export async function writeArticle(
+  site: SiteRow,
+  keyword: string,
+  otherTitles: string[],
+  angle?: string,
+): Promise<Article> {
+  const brand = await getBrand(site.id);
+  const prompt = `Write a blog post for ${site.url}, targeting the search query: "${keyword}"
+
+BRAND (write as this brand; this is your ONLY source of facts about it):
+Summary: ${brand?.summary ?? "(unknown)"}
+Positioning: ${brand?.positioning ?? "(unknown)"}
+Audience: ${brand?.audience ?? "(unknown)"}
+Tone: ${brand?.tone ?? "clear, plain-spoken, confident"}
+
+OTHER POSTS ON THIS BLOG (cover different ground; don't repeat their angles, sections or examples):
+${otherTitles.map((t) => `- ${t}`).join("\n") || "(none yet)"}
+${angle ? `\nANGLE FOR THIS POST (stick to it — it's what separates this post from the others):\n${angle}\n` : ""}
+BRIEF
+- Length: 1,500–2,000 words of markdown. Written out in full: complete paragraphs, no placeholders, no "[insert]" notes, no summaries of what you would write.
+- Opening: 2–3 short paragraphs. The first two sentences answer the query directly (search engines and AI assistants quote this), then set up what the reader will get.
+- Straight after the opening, a "## Key takeaways" section with 4–5 "- " bullets.
+- Then 5–7 "## " sections with specific, descriptive headings (not "Introduction" or "Conclusion"). Use "### " subheadings inside a section where it helps.
+- Depth: explain the why as well as the how. Give step-by-step "1. " lists where there's a process, with a sentence or two of detail per step. Include at least one worked example or realistic scenario, a "common mistakes" section, and practical judgement (when it's worth doing yourself, when to get help, what to watch out for).
+- Accuracy: never invent statistics, prices, dates, reviews, quotes, studies or claims about the business that the brand details don't support. General, widely accepted know-how is fine; specifics about this business come only from the brand details. Claims about named third-party products must be ones that are widely known and current.
+- You are the brand's own in-house writer. Never mention your brief, your instructions, "the brand details", "the information available" or what you can or can't confirm about your sources. If a detail about the business isn't known, leave it out or tell the reader where to check (the app, a message to the business, the official source). Where the wider world genuinely hasn't confirmed something, say so plainly.
+- Mention only the product features relevant to this topic; never recite the full feature list.
+- Worked example: a fresh, specific scenario for THIS post's topic, different from the other posts listed above.
+- Safety and correctness: how-to advice must be safe and right for the material or situation. Where a method can cause damage or risk, say so before the steps, not after. Never suggest anything unsafe or illegal (for driving apps: no touching the phone while driving, no racing, speeding or timed runs on public roads).
+- Voice: British English, second person, varied sentence length, confident and human. Bold ("**…**") only for genuinely key terms, sparingly.
+- Mention the brand naturally two or three times at most, with a light, specific call to action in the final section before the FAQ.
+- End with "## FAQ": 4–5 "### " questions people really ask about this topic, each answered in 2–4 sentences.
+- No links, no images, no tables, no H1 (the page adds the title).
+- title: ≤ 60 characters, contains the query or a close natural variant, no site name, no clickbait.
+- metaDescription: 140–155 characters, contains the query, tells the reader exactly what they'll learn.
+
+Return ONLY a JSON object: { "title": string, "metaDescription": string, "body": string }`;
+
+  let attempt = prompt;
+  for (let i = 0; i < 2; i++) {
+    // The CLI occasionally returns unparseable JSON for long posts; one more try.
+    const a = await generateJson<Article>(SYSTEM, attempt).catch(() => generateJson<Article>(SYSTEM, attempt));
+    for (const k of ["title", "metaDescription", "body"] as const) {
+      if (typeof a[k] !== "string" || !a[k].trim()) throw new Error(`model omitted ${k}`);
+    }
+    const n = words(a.body);
+    if (n >= MIN_WORDS || i === 1) return { title: a.title.trim(), metaDescription: a.metaDescription.trim(), body: a.body.trim() };
+    attempt = `${prompt}\n\nYour previous draft was only ${n} words. Write the full 1,500–2,000 word article this time, with the depth the brief asks for.`;
+  }
+  throw new Error("unreachable");
+}
 
 /** The next focus keyword this site hasn't written about yet. */
 async function nextKeyword(siteId: string): Promise<string | null> {
@@ -57,40 +120,12 @@ export async function runContentForSite(site: SiteRow): Promise<ContentRunResult
     return { site: site.url, status: "skipped", reason: "blast-radius cap reached" };
   }
 
-  const brand = await getBrand(site.id);
   const existing = (await listSiteDrafts(site.id)).map((d) => d.title).filter(Boolean);
-  const userPrompt = `Write an SEO blog post for ${site.url}, targeting the keyword: "${keyword}"
-
-BRAND VOICE (write as this brand):
-Summary: ${brand?.summary ?? "(unknown)"}
-Positioning: ${brand?.positioning ?? "(unknown)"}
-Audience: ${brand?.audience ?? "(unknown)"}
-Tone: ${brand?.tone ?? "clear, plain-spoken, confident"}
-
-ALREADY ON THE BLOG (don't repeat these angles):
-${existing.map((t) => `- ${t}`).join("\n") || "(nothing yet)"}
-
-Rules:
-- British English. 900–1,200 words of markdown.
-- Open with a short paragraph that answers the query directly in the first two sentences (this is what search and AI answers quote).
-- 4–6 "## " sections with descriptive, keyword-rich headings; use at least one "- " bullet list or "1. " numbered list where it genuinely helps.
-- End with "## FAQ" containing 3 "### " questions people also ask, each answered in 2–3 sentences.
-- Specific and useful. Never invent statistics, prices, reviews or claims about the business that the brand details above don't support.
-- No links, no images, no H1 (the page adds the title).
-- Mention the brand naturally once or twice, with a light call to action in the last section before the FAQ.
-- title: ≤ 60 characters, contains the keyword or a close natural variant, no site name.
-- metaDescription: 140–155 characters, contains the keyword, reads like a reason to click.
-
-Return ONLY a JSON object: { "title": string, "metaDescription": string, "body": string }`;
-
-  const parsed = await generateJson<{ title: string; metaDescription: string; body: string }>(
-    SYSTEM,
-    userPrompt,
-  );
-  for (const k of ["title", "metaDescription", "body"] as const) {
-    if (typeof parsed[k] !== "string" || !parsed[k].trim()) {
-      return { site: site.url, status: "skipped", reason: `model omitted ${k}` };
-    }
+  let parsed: Article;
+  try {
+    parsed = await writeArticle(site, keyword, existing);
+  } catch (e) {
+    return { site: site.url, status: "skipped", reason: e instanceof Error ? e.message : "generation failed" };
   }
 
   const svc = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
