@@ -31,7 +31,7 @@ export async function callClaudeCli(system: string, user: string): Promise<strin
         bin,
         ["-p", prompt, "--model", "sonnet", "--output-format", "text"],
         {
-          timeout: 110_000, // CLI cold-start + generation can be slow
+          timeout: 300_000, // CLI cold-start + a 1,000-word post can take a few minutes
           maxBuffer: 10 * 1024 * 1024,
           // Strip API-key vars so the CLI uses the user's subscription login,
           // not the (possibly unfunded) key from .env.local.

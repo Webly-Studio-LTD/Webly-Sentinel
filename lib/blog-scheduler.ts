@@ -14,6 +14,8 @@ import {
   updateSettings,
   type SiteRow,
 } from "./console-db";
+import { slugify } from "./blog";
+import { refreshKeywords } from "./keyword-scan";
 import { generateJson } from "./llm";
 
 const MAX_OPEN_CHANGES = 10;
@@ -40,7 +42,12 @@ export interface ContentRunResult {
 }
 
 export async function runContentForSite(site: SiteRow): Promise<ContentRunResult> {
-  const keyword = await nextKeyword(site.id);
+  let keyword = await nextKeyword(site.id);
+  if (!keyword) {
+    // Out of keywords: re-scan the live site for fresh ones rather than stopping.
+    await refreshKeywords(site).catch(() => null);
+    keyword = await nextKeyword(site.id);
+  }
   if (!keyword) return { site: site.url, status: "skipped", reason: "no unused focus keyword" };
 
   const open = (await listChanges(site.id)).filter(
@@ -51,7 +58,8 @@ export async function runContentForSite(site: SiteRow): Promise<ContentRunResult
   }
 
   const brand = await getBrand(site.id);
-  const userPrompt = `Write an SEO article draft for ${site.url}, targeting the keyword: "${keyword}"
+  const existing = (await listSiteDrafts(site.id)).map((d) => d.title).filter(Boolean);
+  const userPrompt = `Write an SEO blog post for ${site.url}, targeting the keyword: "${keyword}"
 
 BRAND VOICE (write as this brand):
 Summary: ${brand?.summary ?? "(unknown)"}
@@ -59,11 +67,21 @@ Positioning: ${brand?.positioning ?? "(unknown)"}
 Audience: ${brand?.audience ?? "(unknown)"}
 Tone: ${brand?.tone ?? "clear, plain-spoken, confident"}
 
-Rules:
-- ~600 words, markdown paragraphs with a couple of ## subheadings.
-- Specific and useful; mention the brand naturally at most once.
+ALREADY ON THE BLOG (don't repeat these angles):
+${existing.map((t) => `- ${t}`).join("\n") || "(nothing yet)"}
 
-Return ONLY a JSON object: { "title": string, "metaDescription": string (<=155 chars), "body": string }`;
+Rules:
+- British English. 900–1,200 words of markdown.
+- Open with a short paragraph that answers the query directly in the first two sentences (this is what search and AI answers quote).
+- 4–6 "## " sections with descriptive, keyword-rich headings; use at least one "- " bullet list or "1. " numbered list where it genuinely helps.
+- End with "## FAQ" containing 3 "### " questions people also ask, each answered in 2–3 sentences.
+- Specific and useful. Never invent statistics, prices, reviews or claims about the business that the brand details above don't support.
+- No links, no images, no H1 (the page adds the title).
+- Mention the brand naturally once or twice, with a light call to action in the last section before the FAQ.
+- title: ≤ 60 characters, contains the keyword or a close natural variant, no site name.
+- metaDescription: 140–155 characters, contains the keyword, reads like a reason to click.
+
+Return ONLY a JSON object: { "title": string, "metaDescription": string, "body": string }`;
 
   const parsed = await generateJson<{ title: string; metaDescription: string; body: string }>(
     SYSTEM,
@@ -110,6 +128,8 @@ Return ONLY a JSON object: { "title": string, "metaDescription": string (<=155 c
         title: parsed.title.trim(),
         body: parsed.body.trim(),
         metaDescription: parsed.metaDescription.trim(),
+        keyword,
+        slug: slugify(keyword),
       },
       diff: {
         label: `Scheduled article targeting “${keyword}” — lands as a draft in WordPress, or commits to the site on the Webly channel.`,

@@ -6,7 +6,7 @@ import { execFile } from "child_process";
 import { promises as fs } from "fs";
 import path from "path";
 import { promisify } from "util";
-import * as cheerio from "cheerio";
+import { removePost, writePost } from "./blog";
 import type { ChangeRow, SiteRow } from "./console-db";
 
 const execFileAsync = promisify(execFile);
@@ -15,7 +15,7 @@ const GIT_NAME = "Sentinel";
 // Must be a real Vercel team member's email, not a synthetic identity — Hobby-tier
 // teams silently BLOCK any deploy whose git author isn't a recognised collaborator.
 // See vault Infra-Decisions 2026-08-12/13.
-const GIT_EMAIL = "admin.webly@gmail.com";
+const GIT_EMAIL = "admin@web-ly.co.uk"; // Vercel owner since the 2026-10-12 account move
 
 function escapeAttr(s: string): string {
   return s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -23,116 +23,6 @@ function escapeAttr(s: string): string {
 function escapeText(s: string): string {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
-function slugify(s: string): string {
-  return s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "post";
-}
-
-/** True for a Next.js App Router site — the static shell-scraping path below doesn't
- * apply (no index.html to scrape; layouts wrap pages automatically instead). */
-async function isNextAppRouter(repo: string): Promise<boolean> {
-  for (const f of ["app/layout.tsx", "app/layout.jsx"]) {
-    try {
-      await fs.access(path.join(repo, f));
-      return true;
-    } catch {
-      /* try next */
-    }
-  }
-  return false;
-}
-
-interface NextShell {
-  imports: string;
-  navJsx: string; // '' if the site's root layout already renders nav globally
-  footerJsx: string; // '' if the site has no shared footer component
-  mainClass: string;
-  articleClass: string;
-  h1Class: string;
-  h2Class: string;
-  pClass: string;
-}
-
-// Per-site shells for the two sites this has been built and verified against.
-// A Next.js site not listed here still gets a working, on-page article — just
-// without that site's own nav/footer/typography, since there is no generic way
-// to discover a site's shared shell components (unlike the static path, which
-// can scrape index.html). Add an entry here for each new Next.js site as it's
-// wired into Sentinel's write path.
-const NEXT_SITE_SHELLS: Record<string, NextShell> = {
-  "/Users/home/code/Fresh-Step": {
-    imports: `import { Nav } from "@/components/Nav";\nimport { Footer } from "@/components/Footer";`,
-    navJsx: "<Nav />",
-    footerJsx: "<Footer />",
-    mainClass: "bg-ink",
-    articleClass: "container-x max-w-2xl pt-32 pb-24",
-    h1Class: "font-display text-4xl md:text-5xl text-cream mb-6",
-    h2Class: "font-display text-2xl text-gold mt-10 mb-3",
-    pClass: "text-muted leading-relaxed mb-5",
-  },
-  "/Users/home/code/Horizn-Site/website": {
-    imports: `import Footer from "@/components/Footer";`,
-    navJsx: "", // SiteNav is rendered globally by app/layout.tsx
-    footerJsx: "<Footer />",
-    mainClass: "min-h-screen bg-bg",
-    articleClass: "max-w-3xl mx-auto px-5 sm:px-8 pt-28 pb-16 sm:pt-32",
-    h1Class: "text-4xl font-extrabold tracking-tight text-text mb-6",
-    h2Class: "text-2xl font-bold text-text mt-10 mb-3",
-    pClass: "text-text-muted leading-relaxed mb-5",
-  },
-};
-
-const GENERIC_NEXT_SHELL: NextShell = {
-  imports: "",
-  navJsx: "",
-  footerJsx: "",
-  mainClass: "min-h-screen",
-  articleClass: "max-w-2xl mx-auto px-6 py-24",
-  h1Class: "text-4xl font-bold mb-6",
-  h2Class: "text-2xl font-bold mt-10 mb-3",
-  pClass: "leading-relaxed mb-5",
-};
-
-/** Render a full app/blog/<slug>/page.tsx source file. Paragraph text is embedded
- * via JSON.stringify — that's valid JS string-literal syntax, so it's a safe way
- * to drop arbitrary generated prose into generated TSX source without either a
- * template-literal escaping bug or relying on JSX's own (runtime) text escaping. */
-function renderNextArticle(repo: string, title: string, meta: string, bodyMarkdown: string): string {
-  const shell = NEXT_SITE_SHELLS[repo] ?? GENERIC_NEXT_SHELL;
-  const paras = bodyMarkdown
-    .split(/\n{2,}/)
-    .map((p) => {
-      const t = p.trim();
-      if (!t) return "";
-      if (t.startsWith("## ")) return `        <h2 className="${shell.h2Class}">{${JSON.stringify(t.slice(3))}}</h2>`;
-      if (t.startsWith("# ")) return `        <h2 className="${shell.h2Class}">{${JSON.stringify(t.slice(2))}}</h2>`;
-      return `        <p className="${shell.pClass}">{${JSON.stringify(t)}}</p>`;
-    })
-    .filter(Boolean)
-    .join("\n");
-
-  return `import type { Metadata } from "next";
-${shell.imports}
-
-export const metadata: Metadata = {
-  title: ${JSON.stringify(title)},
-  description: ${JSON.stringify(meta)},
-};
-
-export default function BlogPost() {
-  return (
-    <main className="${shell.mainClass}">
-      ${shell.navJsx}
-      <article className="${shell.articleClass}">
-        <h1 className="${shell.h1Class}">{${JSON.stringify(title)}}</h1>
-${paras}
-      </article>
-      ${shell.footerJsx}
-    </main>
-  );
-}
-`;
-}
-
 /** Map a target path ("/", "/about/") to a file inside the repo. */
 async function resolveFile(repo: string, target: string | null): Promise<string | null> {
   const t = (target ?? "/").replace(/^\/+|\/+$/g, "");
@@ -215,7 +105,12 @@ async function editFile(file: string, fn: (html: string) => string | null): Prom
   return true;
 }
 
-async function applyToFiles(repo: string, change: ChangeRow, revert: boolean): Promise<boolean> {
+async function applyToFiles(
+  repo: string,
+  siteUrl: string,
+  change: ChangeRow,
+  revert: boolean,
+): Promise<boolean> {
   const value = (v: Record<string, unknown> | null) => (v?.value as string) ?? "";
 
   if (change.kind === "title" || change.kind === "meta") {
@@ -241,48 +136,7 @@ async function applyToFiles(repo: string, change: ChangeRow, revert: boolean): P
   }
 
   if (change.kind === "content") {
-    const after = change.after as Record<string, unknown> | null;
-    const title = (after?.title as string) ?? "";
-    const body = (after?.body as string) ?? "";
-    if (!title) return false;
-    const slug = slugify(title);
-
-    if (await isNextAppRouter(repo)) {
-      const dir = path.join(repo, "app", "blog", slug);
-      if (revert) {
-        try {
-          await fs.rm(dir, { recursive: true, force: true });
-          return true;
-        } catch {
-          return false;
-        }
-      }
-      await fs.mkdir(dir, { recursive: true });
-      await fs.writeFile(
-        path.join(dir, "page.tsx"),
-        renderNextArticle(repo, title, (after?.metaDescription as string) ?? "", body),
-        "utf8",
-      );
-      return true;
-    }
-
-    const dir = path.join(repo, "blog");
-    const file = path.join(dir, `${slug}.html`);
-    if (revert) {
-      try {
-        await fs.unlink(file);
-        return true;
-      } catch {
-        return false;
-      }
-    }
-    await fs.mkdir(dir, { recursive: true });
-    await fs.writeFile(
-      file,
-      await renderArticle(repo, title, (after?.metaDescription as string) ?? "", body),
-      "utf8",
-    );
-    return true;
+    return revert ? removePost(repo, siteUrl, change) : writePost(repo, siteUrl, change);
   }
 
   if (change.kind === "llms_txt") {
@@ -305,118 +159,6 @@ async function applyToFiles(repo: string, change: ChangeRow, revert: boolean): P
   }
 
   return false;
-}
-
-function articleBody(title: string, bodyMarkdown: string): string {
-  const paras = bodyMarkdown
-    .split(/\n{2,}/)
-    .map((p) => {
-      const t = p.trim();
-      if (!t) return "";
-      if (t.startsWith("## ")) return `<h2>${escapeText(t.slice(3))}</h2>`;
-      if (t.startsWith("# ")) return `<h1>${escapeText(t.slice(2))}</h1>`;
-      return `<p>${escapeText(t)}</p>`;
-    })
-    .join("\n      ");
-  // Scoped typography. A site's global reset (e.g. Tailwind preflight) strips
-  // heading sizes, so restore hierarchy here without touching the rest of the
-  // page. Colours inherit from the site theme; the display font is the site's
-  // if loaded (Playfair Display) else a serif fallback.
-  const style = `<style>
-      .sentinel-article{font-size:1.075rem}
-      .sentinel-article h1{font-family:"Playfair Display",Georgia,serif;font-size:2.5rem;line-height:1.15;font-weight:700;margin:0 0 1.25rem}
-      .sentinel-article h2{font-family:"Playfair Display",Georgia,serif;font-size:1.6rem;line-height:1.25;font-weight:700;margin:2.25rem 0 .75rem}
-      .sentinel-article p{margin:0 0 1.15rem}
-      @media (max-width:640px){.sentinel-article h1{font-size:2rem}.sentinel-article h2{font-size:1.4rem}}
-    </style>`;
-  return `${style}
-    <article class="sentinel-article" style="max-width:760px;margin:0 auto;padding:32px 20px 80px;line-height:1.7">
-      <h1>${escapeText(title)}</h1>
-      ${paras}
-    </article>`;
-}
-
-/**
- * Pull the site's own <head> (CSS/fonts), header and footer from its index.html
- * so generated posts render native. Generic — works for any Webly-built site.
- * Returns null if there's no usable template (caller falls back to a bare page).
- */
-async function loadSiteTemplate(
-  repo: string,
-): Promise<{ htmlAttrs: string; head: string; header: string; footer: string } | null> {
-  try {
-    const html = await fs.readFile(path.join(repo, "index.html"), "utf8");
-    const $ = cheerio.load(html);
-    // Drop the homepage's own title/description — the post supplies its own.
-    $("head title, head meta[name='description'], head meta[property^='og:']").remove();
-    const head = ($("head").html() ?? "").trim();
-    if (!head) return null;
-    // Preserve the <html> tag's attributes (e.g. class="light" / lang) — the
-    // theme's colour tokens are often scoped to a class on <html>.
-    const htmlEl = $("html").first();
-    const attrs = htmlEl.length ? (htmlEl.attr() ?? {}) : {};
-    const htmlAttrs = Object.entries(attrs)
-      .map(([k, v]) => (v === "" ? k : `${k}="${escapeAttr(String(v))}"`))
-      .join(" ");
-    const headerEl = $("header").first().length ? $("header").first() : $("nav").first();
-    const footerEl = $("footer").last();
-    return {
-      htmlAttrs: htmlAttrs || 'lang="en"',
-      head,
-      header: headerEl.length ? $.html(headerEl) : "",
-      footer: footerEl.length ? $.html(footerEl) : "",
-    };
-  } catch {
-    return null;
-  }
-}
-
-async function renderArticle(
-  repo: string,
-  title: string,
-  meta: string,
-  bodyMarkdown: string,
-): Promise<string> {
-  const body = articleBody(title, bodyMarkdown);
-  const tpl = await loadSiteTemplate(repo);
-
-  if (tpl) {
-    // Native page: site's <html> attrs (theme class) + head (with <base href="/">
-    // so relative assets resolve from the site root, not /blog/), site header +
-    // footer around the article. Top padding clears a fixed/sticky site nav.
-    return `<!doctype html>
-<html ${tpl.htmlAttrs}>
-  <head>
-    <base href="/">
-    <title>${escapeText(title)}</title>
-    <meta name="description" content="${escapeAttr(meta)}">
-    ${tpl.head}
-  </head>
-  <body>
-    ${tpl.header}
-    <main style="padding-top:6rem">
-    ${body}
-    </main>
-    ${tpl.footer}
-  </body>
-</html>
-`;
-  }
-
-  // Fallback: minimal standalone page.
-  return `<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>${escapeText(title)}</title>
-    <meta name="description" content="${escapeAttr(meta)}">
-  </head>
-  <body style="font-family:system-ui,sans-serif">
-    ${body}
-  </body>
-</html>
-`;
 }
 
 // ── Git ───────────────────────────────────────────────────────────────────
@@ -511,7 +253,7 @@ export interface WriteResult {
 export async function applyChangeWebly(site: SiteRow, change: ChangeRow): Promise<WriteResult> {
   if (!site.git_repo_path) return { ok: false, error: "No git_repo_path configured" };
   try {
-    const changed = await applyToFiles(site.git_repo_path, change, false);
+    const changed = await applyToFiles(site.git_repo_path, site.url, change, false);
     if (!changed) return { ok: false, error: "Nothing to change (target not found or already applied)" };
     const ref = await gitCommit(
       site.git_repo_path,
@@ -528,7 +270,7 @@ export async function applyChangeWebly(site: SiteRow, change: ChangeRow): Promis
 export async function revertChangeWebly(site: SiteRow, change: ChangeRow): Promise<WriteResult> {
   if (!site.git_repo_path) return { ok: false, error: "No git_repo_path configured" };
   try {
-    const changed = await applyToFiles(site.git_repo_path, change, true);
+    const changed = await applyToFiles(site.git_repo_path, site.url, change, true);
     if (!changed) return { ok: false, error: "Nothing to revert" };
     const ref = await gitCommit(
       site.git_repo_path,
