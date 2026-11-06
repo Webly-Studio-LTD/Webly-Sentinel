@@ -262,7 +262,8 @@ export async function applyChangeWebly(site: SiteRow, change: ChangeRow): Promis
     );
     return { ok: true, ref: ref ?? undefined };
   } catch (err) {
-    return { ok: false, error: err instanceof Error ? err.message : "apply failed" };
+    const timedOut = (err as { killed?: boolean }).killed ? " (timed out)" : "";
+    return { ok: false, error: err instanceof Error ? `${err.message.trim()}${timedOut}` : "apply failed" };
   }
 }
 
