@@ -68,8 +68,8 @@ deploy_from_mac() {
   fi
 }
 
-deploy_from_mac /Users/home/code/Horizn-Site/website || STATUS=1
-deploy_from_mac /Users/home/code/Fresh-Step || STATUS=1
-deploy_from_mac /Users/home/code/gameassistant-site || STATUS=1
+deploy_from_mac /Users/Shared/Webly/Horizn-Site/website || STATUS=1
+deploy_from_mac /Users/Shared/Webly/Fresh-Step || STATUS=1
+deploy_from_mac /Users/Shared/Webly/gameassistant-site || STATUS=1
 
 exit "$STATUS"

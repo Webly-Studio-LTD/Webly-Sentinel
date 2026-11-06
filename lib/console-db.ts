@@ -833,6 +833,13 @@ export async function listAllSites(): Promise<Pick<SiteRow, "id" | "url">[]> {
   return data as Pick<SiteRow, "id" | "url">[];
 }
 
+/** Every site with all its fields, for health checks and Jarvis commands. */
+export async function listAllSiteRows(): Promise<SiteRow[]> {
+  const { data, error } = await svc().from("sentinel_sites").select("*");
+  if (error) fail("listAllSiteRows", error);
+  return data as SiteRow[];
+}
+
 /** Sites opted into a content schedule (for the content cron). */
 export async function listScheduledContentSites(cadence: "daily" | "weekly"): Promise<SiteRow[]> {
   const { data, error } = await svc()

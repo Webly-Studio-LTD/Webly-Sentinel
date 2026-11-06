@@ -224,9 +224,9 @@ function blocksHtml(blocks: Block[]): string {
 // the rest of the page. Colours inherit from the site theme.
 // Heading face per static site (default: Web-ly's Playfair Display).
 const STATIC_DISPLAY: Record<string, string> = {
-  "/Users/home/code/gameassistant-site":
+  "/Users/Shared/Webly/gameassistant-site":
     "--sentinel-display:var(--ga-font-display);--sentinel-display-case:uppercase;--sentinel-display-weight:700",
-  "/Users/home/code/webly-northbound-visuals": '--sentinel-display:"Instrument Serif",Georgia,serif;--sentinel-display-weight:400',
+  "/Users/Shared/Webly/webly-northbound-visuals": '--sentinel-display:"Instrument Serif",Georgia,serif;--sentinel-display-weight:400',
 };
 
 const staticStyle = (repo: string) => `<style>
@@ -515,7 +515,7 @@ interface NextShell {
 // way to discover a site's shared shell components. Add an entry for each new
 // Next.js site as it's wired into Sentinel's write path.
 const NEXT_SITE_SHELLS: Record<string, NextShell> = {
-  "/Users/home/code/Fresh-Step": {
+  "/Users/Shared/Webly/Fresh-Step": {
     imports: `import { Nav } from "@/components/Nav";\nimport { Footer } from "@/components/Footer";`,
     navJsx: "<Nav />",
     footerJsx: "<Footer />",
@@ -530,7 +530,7 @@ const NEXT_SITE_SHELLS: Record<string, NextShell> = {
     linkClass: "text-gold underline underline-offset-4",
     cardTitleClass: "font-display text-xl text-cream mt-3 mb-2",
   },
-  "/Users/home/code/Horizn-Site/website": {
+  "/Users/Shared/Webly/Horizn-Site/website": {
     imports: `import Footer from "@/components/Footer";`,
     navJsx: "", // SiteNav is rendered globally by app/layout.tsx
     footerJsx: "<Footer />",

@@ -45,7 +45,7 @@ const f = (family: string, file: string, weight: Weight): FontRef => ({ family, 
 
 // Keyed by git_repo_path, like NEXT_SITE_SHELLS in webly-channel.ts.
 export const CARD_BRANDS: Record<string, CardBrand> = {
-  "/Users/home/code/Fresh-Step": {
+  "/Users/Shared/Webly/Fresh-Step": {
     siteName: "FreshStep",
     bg: "#0E0E10",
     text: "#F7F5EF",
@@ -55,7 +55,7 @@ export const CARD_BRANDS: Record<string, CardBrand> = {
     bodyFont: f("Inter", "inter-600.woff", 600),
     uppercase: true,
   },
-  "/Users/home/code/Horizn-Site/website": {
+  "/Users/Shared/Webly/Horizn-Site/website": {
     siteName: "Horizn",
     bg: "#0a0a0b",
     text: "#f5f5f4",
@@ -64,7 +64,7 @@ export const CARD_BRANDS: Record<string, CardBrand> = {
     displayFont: f("Inter", "inter-800.woff", 800),
     bodyFont: f("Inter", "inter-600.woff", 600),
   },
-  "/Users/home/code/webly-northbound-visuals": {
+  "/Users/Shared/Webly/webly-northbound-visuals": {
     siteName: "Northbound Visuals",
     bg: "#0b0b0c",
     text: "#f4f1ea",
@@ -74,7 +74,7 @@ export const CARD_BRANDS: Record<string, CardBrand> = {
     bodyFont: f("Archivo", "archivo-600.woff", 600),
     titleScale: 1.25,
   },
-  "/Users/home/code/gameassistant-site": {
+  "/Users/Shared/Webly/gameassistant-site": {
     siteName: "Game Assistant",
     bg: "#000000",
     text: "#ffffff",

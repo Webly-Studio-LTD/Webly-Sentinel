@@ -15,6 +15,7 @@ import {
   type SiteRow,
 } from "./console-db";
 import { slugify } from "./blog";
+import { factCheckArticle, type FactCheckIssue } from "./fact-check";
 import { refreshKeywords } from "./keyword-scan";
 import { generateJson } from "./llm";
 
@@ -86,7 +87,7 @@ Return ONLY a JSON object: { "title": string, "metaDescription": string, "body":
 }
 
 /** The next focus keyword this site hasn't written about yet. */
-async function nextKeyword(siteId: string): Promise<string | null> {
+export async function nextKeyword(siteId: string): Promise<string | null> {
   const brand = await getBrand(siteId);
   const focus = brand?.focus_keywords ?? [];
   if (!focus.length) return null;
@@ -98,20 +99,33 @@ async function nextKeyword(siteId: string): Promise<string | null> {
 
 export interface ContentRunResult {
   site: string;
-  status: "published" | "queued" | "skipped";
+  status: "published" | "queued" | "skipped" | "held" | "failed";
   reason?: string;
   keyword?: string;
   title?: string;
+  draftId?: string;
+  issues?: FactCheckIssue[];
 }
 
-export async function runContentForSite(site: SiteRow): Promise<ContentRunResult> {
+export interface ContentRunOptions {
+  /** Fact-check before anything is queued. Bulk runs set this; the daily job doesn't. */
+  factCheck?: boolean;
+}
+
+export async function runContentForSite(site: SiteRow, opts: ContentRunOptions = {}): Promise<ContentRunResult> {
   let keyword = await nextKeyword(site.id);
+  let scanError = "";
   if (!keyword) {
     // Out of keywords: re-scan the live site for fresh ones rather than stopping.
-    await refreshKeywords(site).catch(() => null);
+    await refreshKeywords(site).catch((e) => {
+      scanError = e instanceof Error ? e.message : "keyword scan failed";
+    });
     keyword = await nextKeyword(site.id);
   }
-  if (!keyword) return { site: site.url, status: "skipped", reason: "no unused focus keyword" };
+  if (!keyword) {
+    const reason = `no unused focus keyword${scanError ? ` (keyword scan failed: ${scanError})` : ""}`;
+    return { site: site.url, status: "skipped", reason };
+  }
 
   const open = (await listChanges(site.id)).filter(
     (c) => c.status === "pending" || c.status === "approved",
@@ -147,6 +161,23 @@ export async function runContentForSite(site: SiteRow): Promise<ContentRunResult
     .select("*")
     .single();
   if (dErr) throw new Error(`draft insert: ${dErr.message}`);
+
+  if (opts.factCheck) {
+    const check = await factCheckArticle(site, parsed);
+    // A held post stays a bare draft with no change row. A pending change won't
+    // do: scripts/auto-approve.mjs publishes those on auto-approve sites.
+    if (!check.ok) {
+      return {
+        site: site.url,
+        status: "held",
+        reason: check.error ?? "fact-check found unsupported claims",
+        keyword,
+        title: parsed.title.trim(),
+        draftId: draft.id as string,
+        issues: check.issues,
+      };
+    }
+  }
 
   const settings = await getSettings(site.id);
   const autoMode = !settings.master_lock && !settings.auto_paused;
@@ -185,7 +216,11 @@ export async function runContentForSite(site: SiteRow): Promise<ContentRunResult
   }
 
   if (autoMode) {
-    await applyApprovedWebly(site);
+    const { results } = await applyApprovedWebly(site);
+    const applied = results.find((r) => r.id === change.id);
+    if (applied && !applied.ok) {
+      return { site: site.url, status: "failed", reason: applied.error ?? "apply failed", keyword, title: parsed.title.trim() };
+    }
     return { site: site.url, status: "published", keyword, title: parsed.title.trim() };
   }
   return { site: site.url, status: "queued", keyword, title: parsed.title.trim() };
