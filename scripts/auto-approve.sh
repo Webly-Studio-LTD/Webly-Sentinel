@@ -6,7 +6,9 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 
 # launchd starts with a bare PATH, so npm/node/vercel (Homebrew) aren't found without this.
-export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+# System git comes first: Homebrew git hangs reaching GitHub from ALICE's account
+# (same as scripts/sentinel.sh), which stalls every push.
+export PATH="/usr/bin:/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 
 set -a
 source .env.local
