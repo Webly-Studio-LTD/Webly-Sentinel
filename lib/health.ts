@@ -99,7 +99,7 @@ async function rulesUpdatedAt(root: string): Promise<string | null> {
   try {
     const { stdout } = await execFileAsync(
       "gh",
-      ["api", "repos/adminwebly-jpg/webly-sentinel/contents/seo-intel/state.json", "-H", "Accept: application/vnd.github.raw"],
+      ["api", "repos/Webly-Studio-LTD/Webly-Sentinel/contents/seo-intel/state.json", "-H", "Accept: application/vnd.github.raw"],
       { timeout: 20_000 },
     );
     raw = stdout;

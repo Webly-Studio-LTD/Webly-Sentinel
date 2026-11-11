@@ -4,7 +4,270 @@ Auto-maintained living reference of current SEO best practice, sourced daily fro
 
 ---
 
+## November 2026
+
+### Google's November 2026 Core Update Starts Rolling Out
+**Source:** Search Engine Journal — https://www.searchenginejournal.com/google-november-2026-core-update/596614/
+**Date:** 2026-11-10
+
+Google began rolling out its third core update of 2026 worldwide, in all languages. It says the rollout may take up to two weeks, so it should finish around 24 November. Google gave no specific aims beyond better surfacing relevant, satisfying content. Its advice is to wait until the rollout ends, then compare at least a full week afterwards with a week before it began.
+
+**Why it matters:** Hold off on any traffic diagnosis for web-ly.co.uk and client sites until the update is marked complete on the Search Status Dashboard. Note that the comparison window will overlap Black Friday, which may distort figures for seasonal or commercial pages.
+
+### Google Gemini Business Profile Tools Are Coming To Workspace
+**Source:** Search Engine Journal — https://www.searchenginejournal.com/google-gemini-business-profile-workspace-2/596120/
+**Date:** 2026-11-06
+
+Google says a verified Business Profile can now be linked to Gemini through a Workspace account, though its help page still contradicts this. The Gemini help page no longer excludes the EEA and UK. Linking is still limited to one profile per owner or manager, so agency logins that manage several clients cannot use it yet. Maps profiles with chat enabled now show a Message button (WhatsApp or text), and owners can set hours by describing them in plain language in some regions.
+
+**Why it matters:** Check whether the Gemini link now works for The Fresh Step's Business Profile from a UK account. Test any Message/chat button on client profiles before the busy pre-Christmas period.
+
+### Google Explains How Redirects Affect Ranking Signals
+**Source:** Search Engine Journal — https://www.searchenginejournal.com/google-explains-how-redirects-affect-ranking-signals/595967/
+**Date:** 2026-11-05
+
+Gary Illyes and Cherry Prommawin explained that both 301 and 302 redirects help Google cluster related URLs. Only a 301 acts as a canonical signal and moves ranking signals to the new URL. With a 302, Google keeps showing the old URL. 308 and 307 are the modern permanent and temporary equivalents, and they also keep POST form data. Google prefers server-side redirects to JavaScript or meta-refresh redirects.
+
+**Why it matters:** Use 301 or 308 for every permanent URL change on our sites and client sites, and audit for 302s left behind after migrations. Don't use JavaScript redirects.
+
+### Google Adds Home Service Booking & Quote Links To AI Mode
+**Source:** Search Engine Journal — https://www.searchenginejournal.com/google-ai-mode-home-services-booking-quote-links/595871/
+**Date:** 2026-11-04
+
+AI Mode now shows direct booking and quote links for home-service businesses, through partners such as Angi, Thumbtack, Housecall Pro and Jobber. It is US-only for now. Eligibility rules differ by partner, for example Jobber needs a paid plan and a connected Business Profile at the same address. Google hasn't explained how it picks which businesses to show.
+
+**Why it matters:** This doesn't affect The Fresh Step in the UK yet, but it shows where local service search is going. Keep the Business Profile address, booking flow and reviews in good order so the business is ready if this comes to the UK.
+
+### WebMCP: What it is, why it matters, and what to do now
+**Source:** SEMrush — https://www.semrush.com/blog/webmcp/
+**Date:** 2026-11-04
+
+WebMCP is a draft W3C browser standard, with Google and Microsoft as spec editors. It lets a site expose actions such as search, booking or form submission as structured tools that AI agents can call. It can be set up with HTML attributes or JavaScript, and it is only in origin trials in Chrome 149+ and Edge 150+. HTTPS is required, and prompt injection is still a risk. Semrush advises auditing your most important user actions now but only testing WebMCP on a small scale.
+
+**Why it matters:** Make sure key forms on client sites (Fresh Step bookings, Horizn sign-ups) have clear labels, validation and reliable flows, since agents need those. Don't rebuild anything for WebMCP until it is stable.
+
+### Google Says It's Okay To Block Some JavaScript Resources With Robots.txt
+**Source:** Search Engine Journal — https://www.searchenginejournal.com/google-says-its-okay-to-block-some-javascript-resources-with-robots-txt/595736/
+**Date:** 2026-11-03
+
+John Mueller said you can stop Googlebot rendering an element, such as an age-verification pop-up, by blocking the script that loads it in robots.txt. Blocking the third-party domain that serves it also works. The condition is that the page must still work properly without that resource. He advised against blocking a script that also handles other important jobs.
+
+**Why it matters:** For gameassistant.co.uk (age gates, consent pop-ups) it is acceptable to block single-purpose pop-up scripts. Check with the URL Inspection live test that the page still renders properly.
+
+### Google Lighthouse Update Changes How PageSpeed Insights Simulates Loading
+**Source:** Search Engine Journal — https://www.searchenginejournal.com/pagespeed-insights-scores-lighthouse-update/595698/
+**Date:** 2026-11-02
+
+PageSpeed Insights now runs Lighthouse 13.6.0, which simulates First Contentful Paint (FCP) and Largest Contentful Paint (LCP) differently. Scores often go up on pages that haven't changed, especially JavaScript-heavy ones. The Agentic Resource Discovery audit now checks for `ard.json` first. Chrome DevTools gets Lighthouse 13.6 in Chrome 159 on 8 December.
+
+**Why it matters:** Don't claim credit for a PSI score jump in client reports unless both runs used the same Lighthouse version. Base performance reporting on field data (CrUX) rather than lab scores.
+
+---
+
+## October 2026
+
+### Google Recommends Using Custom 404 Error Pages
+**Source:** Search Engine Journal — https://www.searchenginejournal.com/google-recommends-using-custom-404-error-pages/594908/
+**Date:** 2026-10-29
+
+Google said 404s carry no penalty and don't use up crawl budget the way server errors do. Fixing them is a business decision, not an SEO one. Only redirect a removed page if a genuine like-for-like replacement exists. Otherwise return a 404 or 410, and never send dead pages to the homepage as a catch-all. A good custom 404 page has a friendly message, a search box and links to main sections.
+
+**Why it matters:** Stop redirecting retired pages to the homepage on client sites. Make sure each site has a helpful custom 404 that still returns a real 404 status.
+
+### Pages AI Cited Got Straight To The Answer More Often, Data Shows
+**Source:** Search Engine Journal — https://www.searchenginejournal.com/ai-cited-pages-more-often-got-straight-to-the-answer/594781/
+**Date:** 2026-10-28
+
+An agency study of about 193,500 answers from ChatGPT, AI Mode and AI Overviews found that cited pages opened with a direct answer more often than pages that weren't cited (23% v 14%), and much more often than Google top-10 pages the AI never retrieved. Tables, recent dates, prices and first-hand experience were also linked with citation. The data shows correlation, not cause, and it comes from a firm that sells GEO services.
+
+**Why it matters:** Put the direct answer near the top of Game Assistant guides and Horizn help pages, then the detail. Treat this as a hypothesis to test, not a rule.
+
+### Poisoned SERPs: An update on Google ranking data in Semrush
+**Source:** SEMrush — https://www.semrush.com/blog/poisoned-serps/
+**Date:** 2026-10-27
+
+Semrush says Google appears to have changed how it answers some automated searches, so trackers can receive results that look normal but differ from what real users see. This has been widely linked to Google limiting large-scale scraping, though Google hasn't commented. Semrush says it now filters clearly invalid results and re-collects suspect data. It tells users to check odd ranking swings against Search Console.
+
+**Why it matters:** Use Search Console impressions and clicks as the main source for client reporting. Treat sudden third-party rank-tracker drops as unconfirmed until GSC shows the same thing.
+
+### Google Updates Spam Guide For Shared Pages, Generated Content & Apps
+**Source:** Search Engine Journal — https://www.searchenginejournal.com/google-indexing-advice-shareable-pages-spam-guide/594451/
+**Date:** 2026-10-26
+
+Google's spam guidance has a new section saying that pages users create for sharing, collaboration or utility should be kept out of the index by default. The site owner can face action if users publish spam on them. Google recommends noindex or a robots.txt block. SEJ points out that a page blocked in robots.txt can still be indexed and that its noindex tag will never be seen. Google also suggests watching Search Console for sudden jumps in indexed pages or impressions.
+
+**Why it matters:** If any client site has user-generated or shareable pages (for example Horizn progress or share links, or Game Assistant comments or profiles), give them noindex and leave them crawlable so Google sees the tag. Set alerts for spikes in indexed pages.
+
+### Google Reminds Sites To Serve A 503 During PHP Patch Downtime
+**Source:** Search Engine Journal — https://www.searchenginejournal.com/google-reminds-sites-to-serve-503s-during-server-downtime/593873/
+**Date:** 2026-10-21
+
+For planned downtime, Google says to return a 503 (ideally with Retry-After), and for no more than a day or two, or URLs may drop out of the index. Don't let requests time out, and don't serve 404s, 500s or error pages with a 200 status. Robots.txt should keep returning normally. Mueller noted the 503 can come from the CDN or DNS level if PHP itself is down.
+
+**Why it matters:** Set up a CDN-level 503 maintenance mode for web-ly.co.uk and client sites before the next maintenance window, and keep robots.txt out of it.
+
+### Google Says Why Site Migrations Can Exceed 4 Months
+**Source:** Search Engine Journal — https://www.searchenginejournal.com/google-says-why-site-migrations-can-exceed-4-months/592757/
+**Date:** 2026-10-13
+
+Mueller said a change of domain can sometimes take more than four months to fully process. In one case, Google went back to showing the old domain after an apparent recovery. He advised submitting a Change of Address for both the www and non-www versions. SEJ adds checks for hard-coded old URLs, redirect chains, registrar redirects that lose paths, and sitemaps still listing the old domain.
+
+**Why it matters:** Add Change of Address for both hostnames to the Webly migration checklist, plus checks for redirect paths and sitemaps. Tell clients a migration may need monitoring for six months or more.
+
+### Google Completes September 2026 Spam Update After Nearly 14 Days
+**Source:** Search Engine Journal — https://www.searchenginejournal.com/google-september-2026-spam-update-complete/592283/
+**Date:** 2026-10-08
+
+The September 2026 spam update ran from about 24 September to 8 October, far longer than earlier 2026 spam updates. Google didn't say what it targeted. Rank trackers showed swings from 26 September that real users didn't see. Sites that have been hit may take months to recover after fixing problems.
+
+**Why it matters:** Use 24 Sep to 8 Oct as a fixed comparison window in client Search Console reviews. Only investigate drops that last several days in both impressions and clicks.
+
+### Google AI Overviews now appear for most major brands
+**Source:** SEMrush — https://www.semrush.com/blog/ai-overviews-appearing-for-major-brands/
+**Date:** 2026-10-06
+
+Third-party data (DemandSphere, Ahrefs) shows AI Overviews on more than 80% of tracked branded queries by late September, up from around 26% at the start of the month. Google hasn't announced a change, and the rate has moved around. Semrush advises comparing branded-query CTR in Search Console for a week before and after AI Overviews appeared, and checking what the overview says about the brand while signed out.
+
+**Why it matters:** Check what AI Overviews say for "The Fresh Step", "Horizn" and "Game Assistant" brand searches, and keep the pages they cite accurate. Watch branded CTR, not just rankings.
+
+### Google Explains The "Couldn't Fetch" Sitemap Errors
+**Source:** Search Engine Journal — https://www.searchenginejournal.com/google-explains-couldnt-fetch-sitemap-errors/592040/
+**Date:** 2026-10-06
+
+Martin Splitt and John Mueller said a "couldn't fetch" message for a valid sitemap can have three causes: server load, low crawl demand (often linked to how Google sees the site's quality), or Google simply not needing the sitemap. Mueller said Google may start using it once site quality improves.
+
+**Why it matters:** If a client sitemap shows "couldn't fetch", first check server logs for 5xx errors, then treat it as a possible sign of low site quality rather than a sitemap fault.
+
+### Local SEO: What is it & how to do it
+**Source:** SEMrush — https://www.semrush.com/blog/what-is-local-seo/
+**Date:** 2026-10-05
+
+This updated local SEO guide says AI tools (AI Mode, ChatGPT, Perplexity) now answer many "near me" searches by naming specific businesses. It says they favour businesses whose details match across Google Maps, Yelp, Facebook and the business's own site. Consistent name, address and phone details are presented as a signal of entity clarity for both Google and AI. It also recommends tracking local rankings by town or postcode area, not nationally. Parts of the guide promote Semrush tools.
+
+**Why it matters:** Audit The Fresh Step's name, address, phone and service-area details across its Business Profile, its own site and the main directories. Track rankings at town level for the areas it serves.
+
+### Google Shows How Long Crawling, Indexing & Recovery Can Take
+**Source:** Search Engine Journal — https://www.searchenginejournal.com/google-crawling-indexing-recovery-timing-ranges/591829/
+**Date:** 2026-10-04
+
+Gary Illyes gave typical and worst-case timings:
+- **Finding new URLs:** around 20 hours
+- **Sitemap processing:** about a day, up to 14 days
+- **Canonical changes:** 1–3 weeks
+- **Title and snippet changes:** 1–2 days
+- **Site moves:** 1–3 months, sometimes a year or more
+- **Recovery after a core update:** typically 3–6 months
+
+These are reference points, not guarantees, and delays build on each other from stage to stage.
+
+**Why it matters:** Use these ranges to set client expectations in Webly proposals and reports, especially for migrations and recovery work.
+
+### Google Adds Fake Author Warning To Helpful Content Guidance
+**Source:** Search Engine Journal — https://www.searchenginejournal.com/google-fake-author-warning-site-owner-guidance/591806/
+**Date:** 2026-10-02
+
+Google's people-first content guidance now warns against misleading authorship, such as AI-generated headshots, invented names or false credentials. It calls this a sign of a low-quality page. The quality rater guidelines already told raters to give such pages the Lowest rating.
+
+**Why it matters:** Check that every byline and author page on Game Assistant and client blogs belongs to a real person with accurate credentials. Remove any invented personas.
+
+### Google Tells Sites To Fact-Check AI Content Before Publishing
+**Source:** Search Engine Journal — https://www.searchenginejournal.com/google-fact-check-ai-content-before-publishing/591782/
+**Date:** 2026-10-01
+
+Google's guidance on generative AI content now says AI output can contain errors and hallucinations, and that checking it by hand before publishing is critical. This applies to metadata as well: titles, meta descriptions, structured data and alt text. The warning against scaled content abuse is still there.
+
+**Why it matters:** Add a documented human fact-check step, covering metadata and schema too, to any AI-assisted writing on Webly and client sites.
+
+---
+
+## September 2026
+
+### Google releases September 2026 spam update
+**Source:** SEMrush — https://www.semrush.com/blog/google-spam-update-september-2026/
+**Date:** 2026-09-29
+
+This was Google's fourth spam update of 2026 and the first since the site reputation abuse policy changed on 28 August. Google didn't link the two or say what the update targeted. Rankings were already moving on 23 September, the day before the announcement. Semrush advises treating the rollout as a monitoring period and checking whether competitors moved too.
+
+**Why it matters:** Before blaming a client's drop on a spam update, compare against competitors and against visibility outside Google. Then review the spam policies.
+
+### 10 SEO best practices for Google and AI search
+**Source:** SEMrush — https://www.semrush.com/blog/seo-best-practices/
+**Date:** 2026-09-28
+
+This guide covers SEO for both Google and AI search, in three layers:
+- **Access:** indexing, performance, and managing search and AI-training crawlers separately in robots.txt.
+- **Trust:** E-E-A-T (experience, expertise, authoritativeness, trust), original data, accurate schema and third-party mentions. It cites research finding about 85% of brand mentions in AI search come from third-party pages.
+- **Measurement:** rankings plus AI mentions, citations and AI referral traffic. GA4 now has a default AI Assistant channel.
+
+**Why it matters:** Use it as a checklist for Webly client audits. Set up GA4's AI Assistant channel reporting for all client properties, and put effort into earning reviews and mentions on third-party sites.
+
+### Google Search Console Adds Multimodal Filter For Image-Based Searches
+**Source:** Search Engine Journal — https://www.searchenginejournal.com/google-search-console-multimodal-filter/590781/
+**Date:** 2026-09-24
+
+Search Console's Performance report has a new "multimodal" filter under Web search. It covers image-based searches such as Lens, Circle to Search and image uploads, and shows page-level data but no queries. It is coming to the generative AI report too. The rollout is gradual, and Google hasn't said whether past data is included.
+
+**Why it matters:** Check the multimodal split for Fresh Step (trainer before-and-after photos) and Game Assistant (game screenshots) once it appears. Use it to decide where image optimisation is worth the effort.
+
+### Cloudflare Lets Sites Disallow AI Training Without Blocking Googlebot
+**Source:** Search Engine Journal — https://www.searchenginejournal.com/cloudflare-lets-sites-disallow-ai-training-without-blocking-googlebot/589559/
+**Date:** 2026-09-15
+
+Cloudflare's new Disallow AI Training setting adds a no-training preference to robots.txt but lets Googlebot, Applebot and Bingbot keep crawling for search. Its "Block" option now blocks those crawlers completely, search included. The older Block AI Bots and Managed Robots.txt features are being retired. Google's training opt-out is still Google-Extended, and AI Overviews/AI Mode are controlled separately in Search Console.
+
+**Why it matters:** For any client site on Cloudflare, check which bot setting is on so that search crawlers aren't blocked by mistake. Choose the training opt-out on purpose, not by default.
+
+### Google Adds Post View Counts To Business Profiles
+**Source:** Search Engine Journal — https://www.searchenginejournal.com/google-business-profile-post-view-counts/589128/
+**Date:** 2026-09-10
+
+The Business Profile dashboard now shows view counts for posts (updates, offers, events) from the last 18 months, combined across Search and Maps. The data isn't in the API yet, and Google hasn't defined what counts as a view.
+
+**Why it matters:** Use post views to judge which Fresh Step posts and offers get seen, and report them as a rough guide rather than unique reach.
+
+### Google Says Old Low-Value Pages May Affect Site Recovery
+**Source:** Search Engine Journal — https://www.searchenginejournal.com/google-says-old-low-value-pages-may-affect-site-recovery/588837/
+**Date:** 2026-09-08
+
+Mueller said Google's systems may keep judging a site by its old, low-value programmatic pages even after they have been changed. Recovery takes time and real effort. Adding more generated text to thin pages won't fix it, and removing or rewriting them doesn't trigger recovery straight away.
+
+**Why it matters:** Don't create thin template-generated pages for client sites (for example location-by-location pages for Fresh Step or bulk game-stub pages for Game Assistant). Where they already exist, consolidate or improve them properly.
+
+---
+
 ## August 2026
+### Google Search Console AI Reports Rolled Out Worldwide
+**Source:** Search Engine Journal — https://www.searchenginejournal.com/google-search-console-ai-reports-rolled-out-worldwide/587836/
+**Date:** 2026-08-31
+
+The generative AI performance reports in Search Console, which show AI Overviews and AI Mode impressions by page, country and date, are now available to all sites worldwide. They have no click data. Sites with low AI exposure may see no report. A separate property-level setting can opt a site out of Search AI features without affecting AI training (which Google-Extended controls). The UK CMA expects Google to provide click data and page-level controls by March 2027.
+
+**Why it matters:** Add AI impressions to monthly client reports. Don't use the AI opt-out toggle without first reviewing these numbers with the client.
+
+### Google Updates Site Reputation Abuse (Parasite SEO) Policy
+**Source:** Search Engine Journal — https://www.searchenginejournal.com/google-updates-site-reputation-abuse-policy-removes-penalties-in-eea/587423/
+**Date:** 2026-08-28
+
+From 30 August, Google is phasing out site reputation abuse manual actions for users in the EEA. Elsewhere, manual actions now hit only the section that breaks the policy. Google looks at four factors: whether the third-party content's design matches the host site, the content's quality, its stated or implied authorship, and whether it is duplicated on other sites. Properly integrated third-party content, such as edited freelance work, is unlikely to be actioned.
+
+**Why it matters:** The UK isn't in the EEA, so section-level manual actions should still apply to UK sites (an inference; the article doesn't mention the UK). Any guest or sponsored content on Game Assistant must be edited, attributed and in keeping with the rest of the site.
+
+### Google releases August 2026 spam update: What marketers need to know
+**Source:** SEMrush — https://www.semrush.com/blog/google-august-2026-spam-update/
+**Date:** 2026-08-26
+
+Google's third spam update of 2026 ran from 18 to 21 August. It followed policy expansions earlier in the year covering back-button hijacking and attempts to manipulate AI answers. Google hasn't said whether the update targeted manipulation of AI features. Semrush advises pinning down the timing, which search surface was affected and how competitors moved before blaming the update.
+
+**Why it matters:** Make sure no client site uses back-button hijacking or content written to game AI answers. Log 18–21 August as a known update window in reporting.
+
+### Google Answers If Some Sites Can Ignore GEO And Just Focus On SEO
+**Source:** Search Engine Journal — https://www.searchenginejournal.com/google-answers-if-some-sites-can-ignore-geo-and-just-focus-on-seo/586737/
+**Date:** 2026-08-24
+
+Mueller said nothing special is needed to appear in Google's AI-generated answers. They draw on the normal search index, using the top results for the query and for related "fan-out" queries. SEJ also notes that llms.txt files, which many plugins now generate, aren't used by any search engine or AI chat tool.
+
+**Why it matters:** For Google's AI features, keep putting effort into core SEO on Webly and client sites rather than separate "GEO" work. Don't sell or prioritise llms.txt as a ranking tactic.
+
 
 ### AI Assistants Are Choosing Local Businesses For Your Customers
 **Source:** Search Engine Journal — https://www.searchenginejournal.com/ai-assistants-are-choosing-local-businesses-for-your-customers/585275/
