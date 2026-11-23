@@ -16,6 +16,8 @@ const MAX_QUIET_DAYS = { daily: 2, weekly: 8 };
 const MAX_RULES_AGE_DAYS = 7;
 const OPEN_CHANGE_CAP = 10;
 const DAY = 86_400_000;
+/** Long enough for a post pushed before the 08:15 publish to have been deployed. */
+const DEPLOY_GRACE_MS = 3 * 3_600_000;
 
 export interface SiteHealth {
   url: string;
@@ -77,7 +79,11 @@ export async function checkSite(site: SiteRow, now = Date.now()): Promise<SiteHe
     if (!repoOk) problems.push(`site folder not found: ${site.git_repo_path ?? "(none set)"}`);
   }
 
-  const lastPostLive = last ? await postIsLive(site, last).catch(() => false) : null;
+  // The Mac deploys the site folders once a day (08:15), so a post ALICE pushed
+  // this morning isn't on the live site yet. Whether posts go live is judged by the
+  // newest one old enough to have been through a deploy.
+  const deployed = published.find((c) => now - new Date(c.published_at!).getTime() > DEPLOY_GRACE_MS) ?? null;
+  const lastPostLive = deployed ? await postIsLive(site, deployed).catch(() => false) : null;
   if (lastPostLive === false && site.content_schedule !== "off") problems.push("latest post isn't loading on the live site");
 
   return {
