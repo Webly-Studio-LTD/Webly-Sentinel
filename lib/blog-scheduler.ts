@@ -124,7 +124,32 @@ Return ONLY a JSON object: { "title": string, "metaDescription": string, "body":
   for (const k of ["title", "metaDescription", "body"] as const) {
     if (typeof a[k] !== "string" || !a[k].trim()) throw new Error(`revision omitted ${k}`);
   }
+  // The checker only looks for unsupported claims, so a cut-down or stubbed
+  // revision would pass it: either one is refused, and the post is held.
+  if (words(a.body) < 0.9 * words(article.body)) throw new Error(`the revision cut the post from ${words(article.body)} to ${words(a.body)} words`);
+  if (PLACEHOLDER.test(a.body)) throw new Error("the revision left a placeholder in the post");
   return { title: a.title.trim(), metaDescription: a.metaDescription.trim(), body: a.body.trim() };
+}
+
+// A leftover editing note: "[rest of the post unchanged]", "(Note: the FAQ above is otherwise unchanged.)".
+const PLACEHOLDER = /[[(][^\])\n]{0,80}\b(unchanged|as before|same as (before|above)|rest of (the )?(post|article)|remaining sections?|continues?|insert(ed)? here|revised|revision|fact-?check)\b[^\])\n]{0,80}[\])]|^\s*\(note( to (self|the editor))?:[^)\n]*\)\s*$/im;
+const squash = (s: string) => s.replace(/[*_`#>]/g, "").replace(/\s+/g, " ").trim().toLowerCase();
+
+/** Flagged claims that are still in the revised post word for word (long enough to be a real sentence). */
+export function stillThere(issues: FactCheckIssue[], article: Article): FactCheckIssue[] {
+  const text = squash(`${article.title}\n${article.metaDescription}\n${article.body}`);
+  return issues.filter((i) => {
+    const c = squash(i.claim).replace(/^key takeaways:\s*/, "").replace(/^"|"$/g, "");
+    return c.length >= 40 && text.includes(c);
+  });
+}
+
+async function saveBareDraft(site: SiteRow, keyword: string, a: Article) {
+  const svc = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false } });
+  const { error } = await svc.from("sentinel_drafts").insert({
+    site_id: site.id, title: a.title.trim(), body: a.body.trim(), meta_description: a.metaDescription.trim(), target_keyword: keyword, status: "draft",
+  });
+  if (error) throw new Error(`draft insert: ${error.message}`);
 }
 
 /** The next focus keyword this site hasn't written about yet. */
@@ -140,7 +165,7 @@ export async function nextKeyword(siteId: string): Promise<string | null> {
 
 export interface ContentRunResult {
   site: string;
-  status: "published" | "queued" | "skipped" | "held" | "failed";
+  status: "published" | "queued" | "skipped" | "held" | "failed" | "outdated";
   reason?: string;
   keyword?: string;
   title?: string;
@@ -188,12 +213,20 @@ export async function runContentForSite(site: SiteRow, opts: ContentRunOptions =
   let check: Awaited<ReturnType<typeof factCheckArticle>> | null = null;
   let revised = false;
   if (opts.factCheck) {
-    check = await factCheckArticle(site, parsed);
+    check = await factCheckArticle(site, parsed, { keyword });
+    if (check.outdatedTopic) {
+      // Saved as a bare draft so the keyword counts as used and isn't picked again.
+      await saveBareDraft(site, keyword, parsed);
+      return { site: site.url, status: "outdated", reason: "the topic is out of date", keyword, title: parsed.title.trim() };
+    }
     if (!check.ok && !check.error && check.issues.length) {
       try {
-        parsed = await reviseArticle(site, keyword, parsed, check.issues);
+        const first = check.issues;
+        parsed = await reviseArticle(site, keyword, parsed, first);
         revised = true;
-        check = await factCheckArticle(site, parsed);
+        check = await factCheckArticle(site, parsed, { previous: first, keyword });
+        const left = stillThere(first, parsed);
+        if (left.length) check = { ok: false, issues: [...left, ...check.issues], error: "a flagged claim is still in the revised post" };
       } catch (e) {
         check = { ok: false, issues: check.issues, error: `revision failed: ${e instanceof Error ? e.message : "unknown error"}` };
       }

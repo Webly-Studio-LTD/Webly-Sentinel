@@ -181,7 +181,9 @@ const WRITE_DEADLINE_MS = 30 * 60_000;
 
 /** A reason short enough for a text. A failed CLI call's message is mostly the prompt it was given. */
 const shortReason = (r?: string) =>
-  !r ? "no reason given" : /^Claude CLI failed/.test(r) ? `Claude couldn't write it on this Mac${/ETIMEDOUT|SIGTERM|timed out/i.test(r) ? " (it timed out)" : ""}` : r.replace(/\s+/g, " ").slice(0, 160);
+  !r
+    ? "no reason given"
+    : r.replace(/\s+/g, " ").replace(/Claude CLI (failed|not found).*$/, `Claude couldn't run on this Mac${/ETIMEDOUT|SIGTERM|timed out/i.test(r) ? " (it timed out)" : ""}`).slice(0, 160);
 
 /** One post a due site a day, fact-checked first. See the header for why it skips. */
 async function writeDue(live: boolean): Promise<number> {
@@ -200,7 +202,8 @@ async function writeDue(live: boolean): Promise<number> {
   for (const cadence of cadences) {
     for (const site of await listScheduledContentSites(cadence)) {
       const host = hostOf(site.url);
-      const done = (await listSiteDrafts(site.id)).find((d) => d.created_at?.slice(0, 10) === today);
+      const todays = (await listSiteDrafts(site.id)).filter((d) => d.created_at?.slice(0, 10) === today);
+      const done = todays.find((d) => d.change_id) ?? todays[0];
       if (done?.change_id) {
         say(`${host}: already has today's post, "${done.title}"`);
         continue;
@@ -220,13 +223,20 @@ async function writeDue(live: boolean): Promise<number> {
         say(`FAILED ${host}: no post today, the run ran out of time before reaching it`);
         continue;
       }
-      const r = await runContentForSite(site, { factCheck: true }).catch((e: Error) => ({ site: site.url, status: "skipped" as const, reason: e.message, title: undefined }));
+      const attempt = () => runContentForSite(site, { factCheck: true }).catch((e: Error) => ({ site: site.url, status: "skipped" as const, reason: e.message, title: undefined, keyword: undefined }));
+      let r = await attempt();
+      if (r.status === "outdated") {
+        // An out-of-date topic is dropped (its keyword is used up) and the next one is tried, once.
+        say(`${host}: dropped "${r.keyword}", the topic is out of date`);
+        r = await attempt();
+      }
       if (r.status === "published") say(`${host}: wrote "${r.title}", live at the 08:15 publish`);
       else if (r.status === "queued") say(`${host}: wrote "${r.title}", waiting for approval in Sentinel`);
       else {
         failed = true;
         if (r.status === "held") say(`FAILED ${host}: the fact-check held "${r.title}" back (${shortReason(r.reason)}); it's a draft in Sentinel for a person to look at`);
         else if (r.status === "failed") say(`FAILED ${host}: wrote "${r.title}" but couldn't push it to the site (${shortReason(r.reason)}); \`sentinel.sh retry\` or the next publish sends it`);
+        else if (r.status === "outdated") say(`FAILED ${host}: no post today, the next topic "${r.keyword}" was out of date too`);
         else say(`FAILED ${host}: no post today, ${shortReason(r.reason)}`);
       }
     }
