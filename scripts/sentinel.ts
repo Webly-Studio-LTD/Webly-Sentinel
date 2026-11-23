@@ -9,10 +9,17 @@
 //   sentinel.sh write <site> [--n=3]          shows what would be written
 //   sentinel.sh write <site> [--n=3] --publish   writes, fact-checks and publishes
 //   sentinel.sh factcheck <site> <file.md>    read-only; first line is the title
-//   sentinel.sh job <content|keywords|recheck|performance> [--live]
+//   sentinel.sh job <content|keywords|recheck|performance|write> [--live]
 //
 // Scheduled `job content` is a dry run without --live. It posts the same way the
 // Vercel cron does, so turning on --live before that cron is off doubles the posts.
+//
+// `job write --live` is ALICE's daily writing: one fact-checked post for each site
+// that's due, and none for a site that already has a draft from today (UTC), so a
+// re-run or a late catch-up never doubles a day's post. It is now the only writer:
+// the Vercel content cron is gone from vercel.json and the cloud routine is paused
+// (either would write without the fact-check or this check). It prints plain lines,
+// one per site, for her morning text; "FAILED" marks a site that needs a person.
 
 import { readFile } from "fs/promises";
 import { applyApprovedWebly } from "../lib/apply";
@@ -167,9 +174,71 @@ async function write(name: string, n: number, publish: boolean): Promise<number>
   return failed ? 1 : 0;
 }
 
+const hostOf = (url: string) => url.replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+
+/** No new site is started after this long, so the run ends with its own report, not ALICE's time limit. */
+const WRITE_DEADLINE_MS = 30 * 60_000;
+
+/** A reason short enough for a text. A failed CLI call's message is mostly the prompt it was given. */
+const shortReason = (r?: string) =>
+  !r ? "no reason given" : /^Claude CLI failed/.test(r) ? `Claude couldn't write it on this Mac${/ETIMEDOUT|SIGTERM|timed out/i.test(r) ? " (it timed out)" : ""}` : r.replace(/\s+/g, " ").slice(0, 160);
+
+/** One post a due site a day, fact-checked first. See the header for why it skips. */
+async function writeDue(live: boolean): Promise<number> {
+  const began = Date.now();
+  const today = new Date().toISOString().slice(0, 10);
+  const cadences: ("daily" | "weekly")[] = new Date().getUTCDay() === 1 ? ["daily", "weekly"] : ["daily"];
+  let failed = false;
+  let any = false;
+  // Each line is printed as soon as its site is done, so a run that's stopped
+  // part-way still says what it wrote. No full stop at the end: ALICE joins them.
+  const say = (line: string) => {
+    any = true;
+    console.log(line);
+  };
+  console.log(`Sentinel writing, ${today}${live ? "" : " (dry run, nothing written)"}:`);
+  for (const cadence of cadences) {
+    for (const site of await listScheduledContentSites(cadence)) {
+      const host = hostOf(site.url);
+      const done = (await listSiteDrafts(site.id)).find((d) => d.created_at?.slice(0, 10) === today);
+      if (done?.change_id) {
+        say(`${host}: already has today's post, "${done.title}"`);
+        continue;
+      }
+      if (done) {
+        // A draft with no change behind it was held by the fact-check or stopped part-way.
+        failed = true;
+        say(`FAILED ${host}: today's post "${done.title}" was held back or didn't finish; it's a draft in Sentinel for a person to look at`);
+        continue;
+      }
+      if (!live) {
+        say(`${host}: would write about "${(await nextKeyword(site.id)) ?? "a fresh keyword (it would re-scan first)"}"`);
+        continue;
+      }
+      if (Date.now() - began > WRITE_DEADLINE_MS) {
+        failed = true;
+        say(`FAILED ${host}: no post today, the run ran out of time before reaching it`);
+        continue;
+      }
+      const r = await runContentForSite(site, { factCheck: true }).catch((e: Error) => ({ site: site.url, status: "skipped" as const, reason: e.message, title: undefined }));
+      if (r.status === "published") say(`${host}: wrote "${r.title}", live at the 08:15 publish`);
+      else if (r.status === "queued") say(`${host}: wrote "${r.title}", waiting for approval in Sentinel`);
+      else {
+        failed = true;
+        if (r.status === "held") say(`FAILED ${host}: the fact-check held "${r.title}" back (${shortReason(r.reason)}); it's a draft in Sentinel for a person to look at`);
+        else if (r.status === "failed") say(`FAILED ${host}: wrote "${r.title}" but couldn't push it to the site (${shortReason(r.reason)}); \`sentinel.sh retry\` or the next publish sends it`);
+        else say(`FAILED ${host}: no post today, ${shortReason(r.reason)}`);
+      }
+    }
+  }
+  if (!any) console.log("No site is due a post today");
+  return failed ? 1 : 0;
+}
+
 async function job(name: string, live: boolean): Promise<number> {
   const results: unknown[] = [];
   let failed = false;
+  if (name === "write") return writeDue(live);
   if (name === "content") {
     const cadences: ("daily" | "weekly")[] = new Date().getUTCDay() === 1 ? ["daily", "weekly"] : ["daily"];
     for (const cadence of cadences) {
@@ -218,7 +287,7 @@ async function job(name: string, live: boolean): Promise<number> {
       }
     }
   } else {
-    throw new Error("job must be content, keywords, recheck or performance");
+    throw new Error("job must be content, keywords, recheck, performance or write");
   }
   console.log(JSON.stringify({ job: name, live, results }, null, 2));
   return failed ? 1 : 0;
