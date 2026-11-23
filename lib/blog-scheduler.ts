@@ -18,6 +18,7 @@ import { slugify } from "./blog";
 import { factCheckArticle, type FactCheckIssue } from "./fact-check";
 import { refreshKeywords } from "./keyword-scan";
 import { generateJson } from "./llm";
+import { todayLong } from "./today";
 
 const MAX_OPEN_CHANGES = 10;
 
@@ -42,6 +43,8 @@ export async function writeArticle(
 ): Promise<Article> {
   const brand = await getBrand(site.id);
   const prompt = `Write a blog post for ${site.url}, targeting the search query: "${keyword}"
+
+TODAY: ${todayLong()}. Write for a reader today: anything that has already happened is written as past, and a query about something that's now over (a pre-order, a launch, a deadline) is answered for where things stand now.
 
 BRAND (write as this brand; this is your ONLY source of facts about it):
 Summary: ${brand?.summary ?? "(unknown)"}
@@ -84,6 +87,44 @@ Return ONLY a JSON object: { "title": string, "metaDescription": string, "body":
     attempt = `${prompt}\n\nYour previous draft was only ${n} words. Write the full 1,500–2,000 word article this time, with the depth the brief asks for.`;
   }
   throw new Error("unreachable");
+}
+
+/**
+ * One revision from a failed fact-check: the writer fixes exactly what the
+ * checker listed (soften, hedge, correct or cut the claim) and leaves the rest.
+ * Used once per post; a post that still fails after it is held.
+ */
+export async function reviseArticle(site: SiteRow, keyword: string, article: Article, issues: FactCheckIssue[]): Promise<Article> {
+  const brand = await getBrand(site.id);
+  const prompt = `A fact-checker has reviewed your blog post for ${site.url} (search query: "${keyword}") and listed the problems below. Revise the post so that every listed problem is gone.
+
+TODAY: ${todayLong()}.
+
+BRAND (your ONLY source of facts about the business):
+Summary: ${brand?.summary ?? "(unknown)"}
+Positioning: ${brand?.positioning ?? "(unknown)"}
+
+PROBLEMS TO FIX
+${issues.map((i, n) => `${n + 1}. Claim: ${i.claim}\n   Why: ${i.why}`).join("\n")}
+
+HOW TO FIX THEM
+- For each problem, make the smallest change that fixes it: soften a promise, hedge something unconfirmed ("is expected to"), correct it from the brand details, or cut the sentence.
+- Never add a new fact about the business, a statistic, a price, a date or a quote.
+- If the post is written as if something still to come has not happened yet, and it has, rewrite those parts for where things stand today.
+- Keep everything else as it is: the structure, headings, length, voice and FAQ. Don't mention the fact-check.
+
+YOUR POST
+Title: ${article.title}
+Meta description: ${article.metaDescription}
+
+${article.body}
+
+Return ONLY a JSON object: { "title": string, "metaDescription": string, "body": string }`;
+  const a = await generateJson<Article>(SYSTEM, prompt).catch(() => generateJson<Article>(SYSTEM, prompt));
+  for (const k of ["title", "metaDescription", "body"] as const) {
+    if (typeof a[k] !== "string" || !a[k].trim()) throw new Error(`revision omitted ${k}`);
+  }
+  return { title: a.title.trim(), metaDescription: a.metaDescription.trim(), body: a.body.trim() };
 }
 
 /** The next focus keyword this site hasn't written about yet. */
@@ -142,6 +183,23 @@ export async function runContentForSite(site: SiteRow, opts: ContentRunOptions =
     return { site: site.url, status: "skipped", reason: e instanceof Error ? e.message : "generation failed" };
   }
 
+  // Check, and on a fail with listed problems revise once and check again. The
+  // check alone held every post of the first daily run for small wording issues.
+  let check: Awaited<ReturnType<typeof factCheckArticle>> | null = null;
+  let revised = false;
+  if (opts.factCheck) {
+    check = await factCheckArticle(site, parsed);
+    if (!check.ok && !check.error && check.issues.length) {
+      try {
+        parsed = await reviseArticle(site, keyword, parsed, check.issues);
+        revised = true;
+        check = await factCheckArticle(site, parsed);
+      } catch (e) {
+        check = { ok: false, issues: check.issues, error: `revision failed: ${e instanceof Error ? e.message : "unknown error"}` };
+      }
+    }
+  }
+
   const svc = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
     auth: { persistSession: false },
     global: { fetch: (i, init) => fetch(i, { ...init, cache: "no-store" }) },
@@ -162,15 +220,14 @@ export async function runContentForSite(site: SiteRow, opts: ContentRunOptions =
     .single();
   if (dErr) throw new Error(`draft insert: ${dErr.message}`);
 
-  if (opts.factCheck) {
-    const check = await factCheckArticle(site, parsed);
+  if (check) {
     // A held post stays a bare draft with no change row. A pending change won't
     // do: scripts/auto-approve.mjs publishes those on auto-approve sites.
     if (!check.ok) {
       return {
         site: site.url,
         status: "held",
-        reason: check.error ?? "fact-check found unsupported claims",
+        reason: check.error ?? (revised ? "the fact-check still found problems after one revision" : "fact-check found unsupported claims"),
         keyword,
         title: parsed.title.trim(),
         draftId: draft.id as string,
