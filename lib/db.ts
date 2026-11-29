@@ -1,7 +1,7 @@
-// Server-side only — uses the service role key, which bypasses RLS.
-// Never import from a client component.
+// Server-side only. Never import from a client component.
 
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { fileDb } from "./store/file-db";
 import type { Teardown } from "./types";
 
 const TABLE = "sentinel_teardowns";
@@ -16,21 +16,9 @@ export interface TeardownRow {
   client_id: string | null; // set when the teardown belongs to a Webly customer
 }
 
-let client: SupabaseClient | null = null;
-
-/** Null when SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY aren't configured — callers degrade gracefully. */
+/** Sentinel's data is in files kept on GitHub now (lib/store, 29 Nov 2026). */
 function db(): SupabaseClient | null {
-  const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) return null;
-  if (!client) {
-    client = createClient(url, key, {
-      auth: { persistSession: false },
-      // Next.js patches global fetch with a cache — DB reads must never be cached
-      global: { fetch: (input, init) => fetch(input, { ...init, cache: "no-store" }) },
-    });
-  }
-  return client;
+  return fileDb() as unknown as SupabaseClient;
 }
 
 export function isDbConfigured(): boolean {

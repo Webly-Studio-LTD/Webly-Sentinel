@@ -3,7 +3,8 @@
 //
 //   npx tsx scripts/run-content.ts <site-url> [<site-url> …] [--n=3]
 
-import { createClient } from "@supabase/supabase-js";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { fileDb } from "../lib/store/file-db";
 import { runContentForSite } from "../lib/blog-scheduler";
 import type { SiteRow } from "../lib/console-db";
 
@@ -11,9 +12,7 @@ async function main() {
   const args = process.argv.slice(2);
   const n = Number(args.find((a) => a.startsWith("--n="))?.slice(4) ?? 1);
   const urls = args.filter((a) => !a.startsWith("--"));
-  const db = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
-    auth: { persistSession: false },
-  });
+  const db = fileDb() as unknown as SupabaseClient;
   await Promise.all(
     urls.map(async (url) => {
       for (let i = 0; i < n; i++) {

@@ -48,8 +48,22 @@ async function consoleAuth(req: NextRequest): Promise<NextResponse> {
   return requireSupabaseUser(req, "/console/login");
 }
 
+/**
+ * The client portal is switched off (29 Nov 2026, founders' call): its sign-ins
+ * and client access lived in the Supabase project Sentinel has left. Its code
+ * is still here; delete this check to bring it back once it has a new home.
+ */
+const PORTAL_OFF = true;
+
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
+  if (PORTAL_OFF && (pathname === "/portal" || pathname.startsWith("/portal/") || pathname.startsWith("/api/portal"))) {
+    if (pathname.startsWith("/api/")) return NextResponse.json({ error: "The client portal is switched off" }, { status: 404 });
+    return new NextResponse("The Sentinel client portal is switched off. Please contact Webly Studio.", {
+      status: 404,
+      headers: { "content-type": "text/plain; charset=utf-8" },
+    });
+  }
   if (PUBLIC_PATHS.has(pathname)) return NextResponse.next();
 
   // Plugin channel authenticates per-site inside the route handlers

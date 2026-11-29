@@ -1,5 +1,7 @@
 # Webly Sentinel
 
+> **Data:** since 29 Nov 2026 Sentinel's data is JSON files in the private repo `Webly-Studio-LTD/sentinel-data`, not Supabase. The Supabase notes below are history. See [docs/data-on-github.md](docs/data-on-github.md).
+
 The detection layer of Webly's SEO product. Point it at a domain → get a Soro-style
 competitive **teardown report**: brand summary, competitor map, keyword gaps, content
 ideas with estimated traffic, quick wins, and an opportunity score. The report doubles

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@supabase/supabase-js";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { fileDb } from "@/lib/store/file-db";
 import {
   getDraft,
   getSettings,
@@ -49,10 +50,7 @@ export async function POST(
   const settings = await getSettings(site.id);
   const autoMode = !settings.master_lock && !settings.auto_paused;
 
-  const svc = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
-    auth: { persistSession: false },
-    global: { fetch: (input, init) => fetch(input, { ...init, cache: "no-store" }) },
-  });
+  const svc = fileDb() as unknown as SupabaseClient;
   const { data: change, error } = await svc
     .from("sentinel_changes")
     .insert({
