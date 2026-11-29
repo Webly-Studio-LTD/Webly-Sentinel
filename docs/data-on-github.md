@@ -18,6 +18,8 @@ Since 29 Nov 2026 Sentinel keeps its data as JSON files in the private repo `Web
 - The client portal (`/portal`, `/api/portal`) answers 404: its sign-ins lived in Supabase. Remove `PORTAL_OFF` in `middleware.ts` to bring it back once it has somewhere to live.
 - The free teardown no longer saves the lead or the report. The Web-ly site emails the lead to the inbox before it calls the teardown.
 - The Vercel crons (`recheck`, `performance`) are gone from `vercel.json`: the cloud app has no data to work on. Run `sentinel.sh job recheck --live` or `job performance --live` on the Mac instead.
-- The operator console still runs, locally against the files. On Vercel it has no data.
+- The operator console still runs, locally against the files, as `SENTINEL_DEV_OPERATOR_ID` (the seeded sites belong to that id). On Vercel it has no data.
 
-The one-off scripts (`run-content.ts`, `scan-keywords.ts`, `rewrite-posts.ts`, `rerender-posts.ts`) use the files too, but don't pull or push: run `git pull` in the data folder first and commit after.
+The one-off scripts (`run-content.ts`, `scan-keywords.ts`, `rewrite-posts.ts`, `rerender-posts.ts`) use the files too, but don't pull or push: run `git pull` in the data folder first and commit after. Posts from before the move are kept without their text (it's only on the site), so `rerender-posts.ts` and `rewrite-posts.ts` skip them rather than emptying them.
+
+If a pull clashes (the data changed on GitHub and on the Mac), the run stops with `FAILED` and leaves the folder as it was; sort it out by hand in the data folder.

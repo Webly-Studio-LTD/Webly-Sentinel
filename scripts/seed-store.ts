@@ -68,7 +68,8 @@ async function main() {
     const teardown = await runTeardown(s.url);
     const { data: site } = await db
       .from("sentinel_sites")
-      .insert({ url: s.url, write_channel: "webly_git", git_repo_path: s.repo, git_push: true, git_branch: "main", content_schedule: "daily" })
+      // The operator the local console acts as, so it lists these sites.
+      .insert({ user_id: process.env.SENTINEL_DEV_OPERATOR_ID ?? null, url: s.url, write_channel: "webly_git", git_repo_path: s.repo, git_push: true, git_branch: "main", content_schedule: "daily" })
       .select("*")
       .single();
     const id = (site as { id: string }).id;

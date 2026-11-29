@@ -42,6 +42,11 @@ async function main() {
         const body = (c.after?.body as string) ?? "";
         const kw = ((c.after?.keyword as string) || "").toLowerCase();
         if (only && kw !== only) return;
+        // Posts from before the move to GitHub (29 Nov 2026) are kept without their text.
+        if (!body) {
+          console.log(`${url}  skipped  ${c.after?.title}: no text kept for it (published before the move)`);
+          return;
+        }
         if (!force && words(body) >= minWords) {
           console.log(`${url}  kept     ${words(body)}w  ${c.after?.title}`);
           return;

@@ -39,6 +39,12 @@ async function main() {
 
   const live: ChangeRow[] = [];
   for (const c of (changes ?? []) as ChangeRow[]) {
+    // Posts from before the move to GitHub (29 Nov 2026) are kept without their
+    // text, which is only on the site: re-rendering one would empty it.
+    if (!c.after?.body) {
+      console.log(`skipped ${c.id.slice(0, 8)}  ${c.after?.title ?? ""}: no text kept for it (published before the move)`);
+      continue;
+    }
     const title = (c.after?.title as string) ?? "";
     const keyword = (c.after?.keyword as string) || keywordFor.get(c.id) || title;
     const slug = (c.after?.slug as string) || (keepSlugs ? legacySlug(title) : slugify(keyword));

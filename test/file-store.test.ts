@@ -161,3 +161,42 @@ test("a run's changes are committed and pushed, and the next run on another copy
   const after = await new FileDb(a).from("sentinel_sites").select("url").order("url");
   assert.deepEqual(after.data, [{ url: "a.com" }, { url: "b.com" }]);
 });
+
+test("an undefined value leaves the column alone, as it did when Supabase sent rows as JSON", async () => {
+  fresh();
+  const db = await import("../lib/console-db");
+  const s = await db.createSite("op", "a.com");
+  await db.upsertBrand(s.id, { summary: "Kept", positioning: "Also kept" });
+  await db.upsertBrand(s.id, { summary: undefined, positioning: undefined, tone: "warm" });
+  const b = await db.getBrand(s.id);
+  assert.deepEqual([b?.summary, b?.positioning, b?.tone], ["Kept", "Also kept", "warm"]);
+  await db.insertChanges(s.id, [{ kind: "content", target: null, before: null, after: null, diff: null, status: undefined }]);
+  const [c] = await db.listChanges(s.id);
+  assert.deepEqual([c.status, c.source], ["pending", "manual"], "the defaults still apply");
+});
+
+test("when this Mac's data and GitHub's clash, the pull is undone and says so, leaving no conflict markers", async () => {
+  const root = mkdtempSync(path.join(tmpdir(), "sentinel-clash-"));
+  const git = (cwd: string, ...args: string[]) => execFileSync("git", args, { cwd, stdio: "pipe" }).toString().trim();
+  const remote = path.join(root, "remote.git");
+  git(root, "init", "--bare", "--quiet", "-b", "main", remote);
+  const a = path.join(root, "a");
+  const b = path.join(root, "b");
+  git(root, "clone", "--quiet", remote, a);
+  for (const [k, v] of [["user.email", "t@example.com"], ["user.name", "T"]]) git(a, "config", k, v);
+  writeFileSync(path.join(a, "sentinel_sites.json"), "[]\n");
+  git(a, "add", "-A");
+  git(a, "commit", "--quiet", "-m", "start");
+  git(a, "push", "--quiet", "-u", "origin", "main");
+  git(root, "clone", "--quiet", remote, b);
+  for (const [k, v] of [["user.email", "t@example.com"], ["user.name", "T"]]) git(b, "config", k, v);
+  writeFileSync(path.join(b, "sentinel_sites.json"), '[{"url":"from-github"}]\n');
+  git(b, "commit", "--quiet", "-am", "edited on GitHub");
+  git(b, "push", "--quiet");
+  writeFileSync(path.join(a, "sentinel_sites.json"), '[{"url":"from-this-mac"}]\n');
+
+  const { pullData } = await import("../lib/store/sync");
+  await assert.rejects(pullData(a), /both changed .*sentinel_sites\.json.* a person needs to sort it out/);
+  assert.equal(readFileSync(path.join(a, "sentinel_sites.json"), "utf8"), '[{"url":"from-this-mac"}]\n', "this Mac's version is kept, with no markers");
+  assert.ok(!/rebase/i.test(git(a, "status")), "not left mid-rebase");
+});

@@ -81,7 +81,7 @@ function read(dir: string, table: string): Row[] {
 function write(dir: string, table: string, rows: Row[]) {
   mkdirSync(dir, { recursive: true });
   const file = path.join(dir, `${table}.json`);
-  const tmp = `${file}.${process.pid}.tmp`;
+  const tmp = `${file}.${process.pid}.tmp`; // the data repo's .gitignore keeps these out
   writeFileSync(tmp, `${JSON.stringify(rows, null, 2)}\n`, "utf8");
   renameSync(tmp, file);
 }
@@ -124,6 +124,9 @@ function project(row: Row, columns: string): Row {
 
 type Op = "select" | "insert" | "update" | "upsert" | "delete";
 
+/** Supabase sent rows as JSON, which drops undefined keys: a missing value left the column alone. */
+const defined = (r: Row): Row => Object.fromEntries(Object.entries(r).filter(([, v]) => v !== undefined));
+
 class Query implements PromiseLike<Result> {
   private op: Op = "select";
   private filters: Filter[] = [];
@@ -148,21 +151,21 @@ class Query implements PromiseLike<Result> {
 
   insert(rows: Row | Row[], opts: { count?: string } = {}) {
     this.op = "insert";
-    this.payload = Array.isArray(rows) ? rows : [rows];
+    this.payload = (Array.isArray(rows) ? rows : [rows]).map(defined);
     if (opts.count) this.countMode = true;
     return this;
   }
 
   upsert(rows: Row | Row[], opts: { onConflict?: string } = {}) {
     this.op = "upsert";
-    this.payload = Array.isArray(rows) ? rows : [rows];
+    this.payload = (Array.isArray(rows) ? rows : [rows]).map(defined);
     this.conflict = opts.onConflict ? opts.onConflict.split(",").map((c) => c.trim()) : KEYS[this.table] ?? ["id"];
     return this;
   }
 
   update(patch: Row) {
     this.op = "update";
-    this.patch = patch;
+    this.patch = defined(patch);
     return this;
   }
 

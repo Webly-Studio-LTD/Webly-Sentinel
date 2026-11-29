@@ -27,7 +27,22 @@ export async function pullData(dir = dataDir()): Promise<void> {
   if (!isRepo(dir)) return;
   // Anything left uncommitted by a run that was stopped is kept, not thrown away.
   await commitData("Sentinel: changes left by an earlier run", dir);
-  await git(dir, ["pull", "--rebase", "--quiet"]);
+  await pullRebase(dir);
+}
+
+/**
+ * Pull, putting this Mac's commits on top. If they clash, the rebase is undone
+ * (as webly-channel does for the sites) so the folder is never left half-way
+ * with conflict markers for the next run to commit; it says what clashed.
+ */
+async function pullRebase(dir: string): Promise<void> {
+  try {
+    await git(dir, ["pull", "--rebase", "--quiet"]);
+  } catch (e) {
+    await git(dir, ["rebase", "--abort"]).catch(() => {});
+    const clash = await git(dir, ["diff", "--name-only", "HEAD", "@{u}"]).catch(() => "");
+    throw new Error(`the data on GitHub and on this Mac both changed and couldn't be put together${clash ? ` (${clash.split("\n").join(", ")})` : ""}; a person needs to sort it out in ${dir}: ${e instanceof Error ? e.message.split("\n")[0] : e}`);
+  }
 }
 
 /** Commit whatever changed. Returns true when there was something to commit. */
@@ -47,7 +62,7 @@ export async function pushData(message: string, dir = dataDir()): Promise<boolea
   try {
     await git(dir, ["push", "--quiet"]);
   } catch {
-    await git(dir, ["pull", "--rebase", "--quiet"]);
+    await pullRebase(dir);
     await git(dir, ["push", "--quiet"]);
   }
   return true;
