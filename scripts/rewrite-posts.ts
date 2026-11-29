@@ -7,7 +7,8 @@
 //     [--only=<keyword>] [--angles=<file.json>]   { "<keyword>": "<what this post covers that the others don't>" }
 
 import { readFileSync } from "fs";
-import { createClient } from "@supabase/supabase-js";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { fileDb } from "../lib/store/file-db";
 import { writePost } from "../lib/blog";
 import { writeArticle } from "../lib/blog-scheduler";
 import type { ChangeRow, SiteRow } from "../lib/console-db";
@@ -22,9 +23,7 @@ async function main() {
   const anglesFile = args.find((a) => a.startsWith("--angles="))?.slice(9);
   const angles: Record<string, string> = anglesFile ? JSON.parse(readFileSync(anglesFile, "utf8")) : {};
   const urls = args.filter((a) => !a.startsWith("--"));
-  const db = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
-    auth: { persistSession: false },
-  });
+  const db = fileDb() as unknown as SupabaseClient;
 
   await Promise.all(
     urls.map(async (url) => {

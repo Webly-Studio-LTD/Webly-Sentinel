@@ -1,13 +1,13 @@
 // Public, unauthenticated endpoint for the free-audit widget on the Web-ly
-// marketing site. It captures the visitor's domain (+ optional email) as a lead
-// in Supabase — the core requirement — then runs a teardown when it can and
-// returns a safe summary. Middleware lets this path through unauthenticated;
-// abuse is contained here via CORS allow-listing, per-IP and per-domain limits,
-// and the SSRF guard in validateDomain.
+// marketing site. It runs a teardown when it can and returns a safe summary.
+// Middleware lets this path through unauthenticated; abuse is contained here
+// via CORS allow-listing, a per-IP limit and the SSRF guard in validateDomain.
+//
+// It no longer keeps the lead or the report (29 Nov 2026): they went to the
+// Supabase project Sentinel has left. The Web-ly site emails the lead to the
+// inbox itself, before it calls this.
 
 import { NextResponse } from "next/server";
-import { insertLead, leadCountForDomainSince, linkLeadTeardown, saveTeardown } from "@/lib/db";
-import { notifyBeaconEnquiry } from "@/lib/beacon";
 import { runTeardown, validateDomain } from "@/lib/teardown";
 import type { Teardown } from "@/lib/types";
 
@@ -37,7 +37,7 @@ export async function OPTIONS(req: Request) {
 }
 
 // Best-effort per-IP limiter. In serverless this is per-warm-instance only, so
-// it's a speed bump, not a wall — the per-domain Supabase check is the real one.
+// it's a speed bump, not a wall.
 const HITS = new Map<string, number[]>();
 const IP_WINDOW_MS = 60 * 60 * 1000;
 const IP_MAX = 8;
@@ -60,20 +60,14 @@ export async function POST(req: Request) {
   }
 
   let domainInput: unknown;
-  let emailInput: unknown;
   try {
-    ({ domain: domainInput, email: emailInput } = await req.json());
+    ({ domain: domainInput } = await req.json());
   } catch {
     return json({ error: "Invalid request body" }, 400);
   }
   if (typeof domainInput !== "string" || !domainInput.trim()) {
     return json({ error: "Please enter your website address." }, 400);
   }
-  const email =
-    typeof emailInput === "string" && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(emailInput.trim())
-      ? emailInput.trim().slice(0, 200)
-      : null;
-
   let domain: string;
   try {
     domain = validateDomain(domainInput);
@@ -81,41 +75,12 @@ export async function POST(req: Request) {
     return json({ error: err instanceof Error ? err.message : "That doesn't look like a website address." }, 400);
   }
 
-  // Per-domain abuse guard: block a domain being hammered, but let a genuine
-  // single request through.
-  const twoMinAgo = new Date(Date.now() - 2 * 60 * 1000).toISOString();
-  try {
-    if ((await leadCountForDomainSince(domain, twoMinAgo)) >= 3) {
-      return json({ error: "This site was just audited — please try again in a few minutes." }, 429);
-    }
-  } catch {
-    /* non-fatal */
-  }
-
-  // Always capture the lead first — this is the guaranteed outcome even if the
-  // teardown can't run (e.g. no API credits on prod).
-  let leadId: string | null = null;
-  try {
-    leadId = await insertLead({ domain, email, source: "web-ly-free-audit" });
-  } catch (err) {
-    console.error("[free-teardown] lead save failed:", err);
-  }
-  await notifyBeaconEnquiry({ domain, email });
-
   try {
     const teardown: Teardown = await runTeardown(domain);
-
-    try {
-      const teardownId = await saveTeardown(teardown);
-      if (teardownId && leadId) await linkLeadTeardown(leadId, teardownId);
-    } catch (err) {
-      console.error("[free-teardown] teardown save failed:", err);
-    }
 
     // Return only a safe, presentational subset — never internal fields.
     return json({
       ok: true,
-      captured: true,
       domain: teardown.domain,
       opportunityScore: teardown.opportunityScore,
       estMonthlyTrafficUplift: teardown.estMonthlyTrafficUplift,
@@ -128,10 +93,9 @@ export async function POST(req: Request) {
     });
   } catch (err) {
     console.error("[free-teardown] teardown failed:", err);
-    // The lead is captured; tell the visitor their report is on the way.
+    // The site has emailed the lead in; tell the visitor their report is on the way.
     return json({
       ok: true,
-      captured: Boolean(leadId),
       queued: true,
       message: "Thanks! We've got your site and we'll send your full SEO teardown shortly.",
     });

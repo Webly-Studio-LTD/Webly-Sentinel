@@ -1,24 +1,14 @@
-// Console data layer. All access via the service role (RLS has no policies),
-// so EVERY read/write must be scoped by the operator's user id or a site the
-// operator owns. Server-side only.
+// Console data layer. EVERY read/write must be scoped by the operator's user id
+// or a site the operator owns. Server-side only.
 
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { fileDb } from "./store/file-db";
 import type { Teardown } from "./types";
 
-let client: SupabaseClient | null = null;
-
+// Sentinel's data moved out of Supabase into files kept on GitHub (lib/store,
+// 29 Nov 2026). The file store answers the same calls, so nothing below changed.
 function svc(): SupabaseClient {
-  const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) throw new Error("Supabase server credentials are not configured");
-  if (!client) {
-    client = createClient(url, key, {
-      auth: { persistSession: false },
-      // Next.js patches global fetch with a cache — DB reads must never be cached
-      global: { fetch: (input, init) => fetch(input, { ...init, cache: "no-store" }) },
-    });
-  }
-  return client;
+  return fileDb() as unknown as SupabaseClient;
 }
 
 export interface SiteRow {

@@ -11,11 +11,11 @@ import type { ChangeRow, SiteRow } from "./console-db";
 
 const execFileAsync = promisify(execFile);
 
-const GIT_NAME = "Sentinel";
+export const GIT_NAME = "Sentinel";
 // Must be a real Vercel team member's email, not a synthetic identity — Hobby-tier
 // teams silently BLOCK any deploy whose git author isn't a recognised collaborator.
 // See vault Infra-Decisions 2026-08-12/13.
-const GIT_EMAIL = "admin@web-ly.co.uk"; // Vercel owner since the 2026-10-12 account move
+export const GIT_EMAIL = "admin@web-ly.co.uk"; // Vercel owner since the 2026-10-12 account move
 
 function escapeAttr(s: string): string {
   return s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");

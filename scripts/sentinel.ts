@@ -9,7 +9,14 @@
 //   sentinel.sh write <site> [--n=3]          shows what would be written
 //   sentinel.sh write <site> [--n=3] --publish   writes, fact-checks and publishes
 //   sentinel.sh factcheck <site> <file.md>    read-only; first line is the title
-//   sentinel.sh job <content|keywords|recheck|performance|write> [--live]
+//   sentinel.sh job <content|keywords|recheck|performance|write|publish> [--live]
+//
+// Sentinel's data is files in a private GitHub repo (lib/store), not Supabase.
+// Every command pulls it first and pushes whatever it changed when it ends.
+//
+// `job publish --live` approves and pushes the pending posts of every site with
+// auto-approve on, and retries any approved post that didn't push. It replaced
+// scripts/auto-approve.mjs, which needed a local dev server and the database.
 //
 // Scheduled `job content` is a dry run without --live. It posts the same way the
 // Vercel cron does, so turning on --live before that cron is off doubles the posts.
@@ -23,6 +30,8 @@
 
 import { readFile } from "fs/promises";
 import { applyApprovedWebly } from "../lib/apply";
+import { handleChangeAction } from "../lib/change-actions";
+import { pullData, pushData } from "../lib/store/sync";
 import { runContentForSite, nextKeyword } from "../lib/blog-scheduler";
 import {
   getBrand,
@@ -245,10 +254,55 @@ async function writeDue(live: boolean): Promise<number> {
   return failed ? 1 : 0;
 }
 
+const titleOf = (c: { after: Record<string, unknown> | null; kind: string }) =>
+  typeof c.after?.title === "string" ? `"${c.after.title}"` : `a ${c.kind} change`;
+
+/** The morning publish: one plain line a post, "FAILED" on any that needs a person. */
+async function publishDue(live: boolean): Promise<number> {
+  let failed = false;
+  let any = false;
+  const say = (line: string) => {
+    any = true;
+    console.log(line);
+  };
+  for (const site of await listAllSiteRows()) {
+    const host = hostOf(site.url);
+    const settings = await getSettings(site.id);
+    if (settings.master_lock || settings.auto_paused) continue;
+    // Oldest first, as they were written.
+    const pending = (await listChanges(site.id)).filter((c) => c.status === "pending").reverse();
+    for (const change of pending) {
+      if (!live) {
+        say(`${host}: would publish ${titleOf(change)}`);
+        continue;
+      }
+      const r = await handleChangeAction(site, change, "approve").catch((e: Error) => ({ ok: false as const, status: 502, error: e.message }));
+      if (r.ok) say(`OK ${host}: published ${titleOf(change)}`);
+      else {
+        failed = true;
+        say(`FAILED ${host}: ${titleOf(change)} couldn't be published (${shortReason(r.error)})`);
+      }
+    }
+    if (!live) continue;
+    // An approved post whose push failed earlier (the write step's "couldn't push") goes now.
+    const { results } = await applyApprovedWebly(site);
+    for (const r of results) {
+      if (r.ok) say(`OK ${host}: published a post that hadn't gone out earlier`);
+      else {
+        failed = true;
+        say(`FAILED ${host}: a post approved earlier still couldn't be published (${shortReason(r.error)})`);
+      }
+    }
+  }
+  if (!any) console.log("No posts waiting to be published");
+  return failed ? 1 : 0;
+}
+
 async function job(name: string, live: boolean): Promise<number> {
   const results: unknown[] = [];
   let failed = false;
   if (name === "write") return writeDue(live);
+  if (name === "publish") return publishDue(live);
   if (name === "content") {
     const cadences: ("daily" | "weekly")[] = new Date().getUTCDay() === 1 ? ["daily", "weekly"] : ["daily"];
     for (const cadence of cadences) {
@@ -297,7 +351,7 @@ async function job(name: string, live: boolean): Promise<number> {
       }
     }
   } else {
-    throw new Error("job must be content, keywords, recheck, performance or write");
+    throw new Error("job must be content, keywords, recheck, performance, write or publish");
   }
   console.log(JSON.stringify({ job: name, live, results }, null, 2));
   return failed ? 1 : 0;
@@ -323,14 +377,37 @@ async function main(): Promise<number> {
   }
   if (cmd === "factcheck" && target && file) return factcheck(target, file);
   if (cmd === "job" && target) return job(target, has("--live"));
-  console.error("Usage: sentinel.sh health|seo <site>|history <site>|retry <site>|factcheck <site> <file>|teardown <domain>|write <site> [--n=3] [--publish]|job <name> [--live]");
+  console.error("Usage: sentinel.sh health|seo <site>|history <site>|retry <site>|factcheck <site> <file>|teardown <domain>|write <site> [--n=3] [--publish]|job <content|keywords|recheck|performance|write|publish> [--live]");
   return 2;
 }
 
-main().then(
+/** Pull Sentinel's data, run the command, push what it changed. */
+async function withData(): Promise<number> {
+  try {
+    await pullData();
+  } catch (e) {
+    console.log(`FAILED Sentinel's data couldn't be fetched from GitHub, so nothing was run (${shortReason(e instanceof Error ? e.message : String(e))})`);
+    return 2;
+  }
+  let code = 2;
+  try {
+    code = await main();
+  } finally {
+    try {
+      await pushData(`Sentinel: ${process.argv.slice(2).join(" ") || "run"}`);
+    } catch (e) {
+      console.log(`FAILED Sentinel's data couldn't be saved to GitHub; it's kept on this Mac and goes up with the next run (${shortReason(e instanceof Error ? e.message : String(e))})`);
+      code = Math.max(code, 1);
+    }
+  }
+  return code;
+}
+
+withData().then(
   (code) => process.exit(code),
   (e) => {
-    console.error(e instanceof Error ? e.message : e);
+    // "FAILED" so ALICE's report carries the reason instead of "no reason given".
+    console.error(`FAILED ${e instanceof Error ? e.message : e}`);
     process.exit(2);
   },
 );

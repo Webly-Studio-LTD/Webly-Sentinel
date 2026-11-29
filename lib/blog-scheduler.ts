@@ -2,7 +2,8 @@
 // focus keyword, then queue it as a content change (published now if auto-approve
 // is on, otherwise waiting in the client's Changes queue).
 
-import { createClient } from "@supabase/supabase-js";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { fileDb } from "./store/file-db";
 import { applyApprovedWebly } from "./apply";
 import {
   getBrand,
@@ -145,7 +146,7 @@ export function stillThere(issues: FactCheckIssue[], article: Article): FactChec
 }
 
 async function saveBareDraft(site: SiteRow, keyword: string, a: Article) {
-  const svc = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false } });
+  const svc = fileDb() as unknown as SupabaseClient;
   const { error } = await svc.from("sentinel_drafts").insert({
     site_id: site.id, title: a.title.trim(), body: a.body.trim(), meta_description: a.metaDescription.trim(), target_keyword: keyword, status: "draft",
   });
@@ -233,10 +234,7 @@ export async function runContentForSite(site: SiteRow, opts: ContentRunOptions =
     }
   }
 
-  const svc = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
-    auth: { persistSession: false },
-    global: { fetch: (i, init) => fetch(i, { ...init, cache: "no-store" }) },
-  });
+  const svc = fileDb() as unknown as SupabaseClient;
 
   // Insert draft
   const { data: draft, error: dErr } = await svc

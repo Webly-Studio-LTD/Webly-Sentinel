@@ -1,7 +1,6 @@
 #!/bin/bash
-# Daily launchd entry point: boot a local Sentinel dev server just long enough
-# to auto-approve any pending change on a site with auto-approve on, then stop
-# it again. See scripts/auto-approve.mjs for why this has to run locally.
+# ALICE's 08:15 publish: approve and push the pending posts of every site with
+# auto-approve on, then deploy the site folders that changed.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
@@ -10,42 +9,20 @@ cd "$(dirname "$0")/.."
 # (same as scripts/sentinel.sh), which stalls every push.
 export PATH="/usr/bin:/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 
+if [ ! -x node_modules/.bin/tsx ]; then
+  echo "FAILED Sentinel can't publish: packages aren't installed. Run npm ci in webly-sentinel."
+  exit 2
+fi
+
 set -a
 source .env.local
 set +a
 
-PORT=3901
-export SENTINEL_PORT="$PORT"
-
 echo "=== $(date) ==="
 
-SERVER_PID=""
-cleanup() {
-  if [ -n "$SERVER_PID" ]; then
-    kill "$SERVER_PID" 2>/dev/null
-    wait "$SERVER_PID" 2>/dev/null
-  fi
-}
-trap cleanup EXIT
-
-npm run dev -- -p "$PORT" &
-SERVER_PID=$!
-
-ready=0
-for _ in $(seq 1 30); do
-  if curl -sf "http://localhost:$PORT/console" >/dev/null 2>&1; then
-    ready=1
-    break
-  fi
-  sleep 1
-done
-
-if [ "$ready" -ne 1 ]; then
-  echo "Sentinel dev server never came up on port $PORT — aborting."
-  exit 1
-fi
-
-node scripts/auto-approve.mjs
+# Approve and push the pending posts (and retry any that didn't push). Sentinel's
+# data is files on GitHub now, so this no longer needs a local dev server.
+node_modules/.bin/tsx scripts/sentinel.ts job publish --live
 STATUS=$?
 
 # Sites whose Vercel project can't deploy from GitHub (private org repo on the

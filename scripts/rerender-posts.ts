@@ -10,7 +10,8 @@
 
 import { promises as fs } from "fs";
 import path from "path";
-import { createClient } from "@supabase/supabase-js";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { fileDb } from "../lib/store/file-db";
 import { isNextAppRouter, legacySlug, removePost, slugify, writePost } from "../lib/blog";
 import type { ChangeRow, SiteRow } from "../lib/console-db";
 
@@ -20,9 +21,7 @@ async function main() {
   const keepSlugs = flags.includes("--keep-slugs");
   const drop = (flags.find((f) => f.startsWith("--drop="))?.slice(7) ?? "").split(",").filter(Boolean);
 
-  const db = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
-    auth: { persistSession: false },
-  });
+  const db = fileDb() as unknown as SupabaseClient;
   const { data: site } = await db.from("sentinel_sites").select("*").eq("url", siteUrl).single<SiteRow>();
   if (!site?.git_repo_path) throw new Error(`no webly_git site for ${siteUrl}`);
   const repo = site.git_repo_path;
