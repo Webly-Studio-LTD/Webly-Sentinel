@@ -163,14 +163,43 @@ async function applyToFiles(
 
 // ── Git ───────────────────────────────────────────────────────────────────
 
+/**
+ * Why Sentinel mustn't write to this site folder now, or null if it may (ALICE
+ * audit N95). It writes only on the site's live branch with nothing else
+ * uncommitted in the folder: otherwise its commit would sweep up someone's
+ * unfinished edits, or land on a job's branch, and its push would put that work
+ * on the live branch, where the morning deploy would take it live as GitHub's.
+ */
+async function writeRefusal(repo: string, branch: string): Promise<string | null> {
+  const on = await execFileAsync("git", ["-C", repo, "symbolic-ref", "--quiet", "--short", "HEAD"]).then(
+    (r) => r.stdout.trim(),
+    () => "",
+  );
+  if (on !== branch) return `the site folder is on ${on || "no branch"}, not ${branch}`;
+  const { stdout: status } = await execFileAsync("git", ["-C", repo, "status", "--porcelain", "--", "."]);
+  if (status.trim()) return "the site folder has changes that aren't committed";
+  return null;
+}
+
+/**
+ * Commits on <branch> here that GitHub doesn't have and that Sentinel didn't
+ * make. Sentinel pushes only its own: anyone else's work goes live through a
+ * person's merge, not through a post. Author, not committer: a rebase keeps it.
+ */
+async function othersCommits(repo: string, branch: string): Promise<string[]> {
+  const { stdout } = await execFileAsync("git", ["-C", repo, "log", "--format=%h %an <%ae>", `origin/${branch}..HEAD`]);
+  return stdout.split("\n").filter(Boolean).filter((l) => !l.endsWith(` ${GIT_NAME} <${GIT_EMAIL}>`));
+}
+
 async function gitCommit(
   repo: string,
   message: string,
   push: { branch: string } | null,
 ): Promise<string | null> {
-  await execFileAsync("git", ["-C", repo, "add", "-A"]);
+  // Only this site folder: it's all Sentinel wrote, and writeRefusal found it clean.
+  await execFileAsync("git", ["-C", repo, "add", "-A", "--", "."]);
   // Nothing staged? bail without an empty commit.
-  const { stdout: status } = await execFileAsync("git", ["-C", repo, "status", "--porcelain"]);
+  const { stdout: status } = await execFileAsync("git", ["-C", repo, "status", "--porcelain", "--", "."]);
   if (!status.trim()) return null;
   await execFileAsync("git", [
     "-C", repo,
@@ -183,6 +212,8 @@ async function gitCommit(
   // A push failure throws, so the caller won't mark the change published.
   if (push) {
     await rebaseOntoOrigin(repo, push.branch);
+    const others = await othersCommits(repo, push.branch);
+    if (others.length) throw new Error(`not pushed: the site folder has commits that aren't Sentinel's (${others.join(", ")})`);
     await execFileAsync("git", ["-C", repo, "push", "origin", `HEAD:${push.branch}`], {
       timeout: 60_000,
     });
@@ -214,13 +245,15 @@ async function rebaseOntoOrigin(repo: string, branch: string): Promise<void> {
 
 export async function pushPending(repo: string, branch: string): Promise<void> {
   try {
+    // Never from another branch: that would put a job's branch live (ALICE audit N95).
+    if (await writeRefusal(repo, branch)) return;
     // Also brings the checkout up to date before this run edits anything.
     await rebaseOntoOrigin(repo, branch);
     const { stdout } = await execFileAsync("git", [
       "-C", repo,
       "rev-list", "--count", `origin/${branch}..HEAD`,
     ]);
-    if (Number(stdout.trim()) > 0) {
+    if (Number(stdout.trim()) > 0 && !(await othersCommits(repo, branch)).length) {
       await execFileAsync("git", ["-C", repo, "push", "origin", `HEAD:${branch}`], {
         timeout: 60_000,
       });
@@ -253,6 +286,8 @@ export interface WriteResult {
 export async function applyChangeWebly(site: SiteRow, change: ChangeRow): Promise<WriteResult> {
   if (!site.git_repo_path) return { ok: false, error: "No git_repo_path configured" };
   try {
+    const refused = await writeRefusal(site.git_repo_path, site.git_branch);
+    if (refused) return { ok: false, error: refused };
     const changed = await applyToFiles(site.git_repo_path, site.url, change, false);
     if (!changed) return { ok: false, error: "Nothing to change (target not found or already applied)" };
     const ref = await gitCommit(
@@ -271,6 +306,8 @@ export async function applyChangeWebly(site: SiteRow, change: ChangeRow): Promis
 export async function revertChangeWebly(site: SiteRow, change: ChangeRow): Promise<WriteResult> {
   if (!site.git_repo_path) return { ok: false, error: "No git_repo_path configured" };
   try {
+    const refused = await writeRefusal(site.git_repo_path, site.git_branch);
+    if (refused) return { ok: false, error: refused };
     const changed = await applyToFiles(site.git_repo_path, site.url, change, true);
     if (!changed) return { ok: false, error: "Nothing to revert" };
     const ref = await gitCommit(
