@@ -9,7 +9,7 @@
 //   sentinel.sh write <site> [--n=3]          shows what would be written
 //   sentinel.sh write <site> [--n=3] --publish   writes, fact-checks and publishes
 //   sentinel.sh factcheck <site> <file.md>    read-only; first line is the title
-//   sentinel.sh job <content|keywords|recheck|performance|write|publish> [--live]
+//   sentinel.sh job <content|keywords|recheck|performance|write|publish|draft-status> [--live]
 //
 // Sentinel's data is files in a private GitHub repo (lib/store), not Supabase.
 // Every command pulls it first and pushes whatever it changed when it ends.
@@ -20,6 +20,10 @@
 //
 // Scheduled `job content` is a dry run without --live. It posts the same way the
 // Vercel cron does, so turning on --live before that cron is off doubles the posts.
+//
+// `job draft-status --live` is a one-off: drafts whose post went out before
+// 12 Dec 2026 still say "queued" (the step before publishing), because nothing
+// marked them "published". It marks them; without --live it only counts them.
 //
 // `job write --live` is ALICE's daily writing: one fact-checked post for each site
 // that's due, and none for a site that already has a draft from today (UTC), so a
@@ -43,6 +47,7 @@ import {
   listSiteDrafts,
   listTasks,
   recentChangeCount,
+  updateDraft,
   type SiteRow,
 } from "../lib/console-db";
 import { fetchSearchSummary, leadSentence } from "../lib/gsc-summary";
@@ -298,11 +303,26 @@ async function publishDue(live: boolean): Promise<number> {
   return failed ? 1 : 0;
 }
 
+/** The drafts whose change is published but which still say otherwise (see the header). */
+async function draftStatus(live: boolean): Promise<number> {
+  let total = 0;
+  for (const site of await listAllSiteRows()) {
+    const published = new Set((await listChanges(site.id)).filter((c) => c.status === "published").map((c) => c.id));
+    const stale = (await listSiteDrafts(site.id)).filter((d) => d.change_id && published.has(d.change_id) && d.status !== "published");
+    for (const d of live ? stale : []) await updateDraft(site.id, d.id, { status: "published" });
+    total += stale.length;
+    console.log(`${hostOf(site.url)}: ${stale.length} draft(s) ${live ? "marked" : "would be marked"} published`);
+  }
+  if (!live) console.log(`${total} in all. Nothing changed; add --live to mark them.`);
+  return 0;
+}
+
 async function job(name: string, live: boolean): Promise<number> {
   const results: unknown[] = [];
   let failed = false;
   if (name === "write") return writeDue(live);
   if (name === "publish") return publishDue(live);
+  if (name === "draft-status") return draftStatus(live);
   if (name === "content") {
     const cadences: ("daily" | "weekly")[] = new Date().getUTCDay() === 1 ? ["daily", "weekly"] : ["daily"];
     for (const cadence of cadences) {
@@ -351,7 +371,7 @@ async function job(name: string, live: boolean): Promise<number> {
       }
     }
   } else {
-    throw new Error("job must be content, keywords, recheck, performance, write or publish");
+    throw new Error("job must be content, keywords, recheck, performance, write, publish or draft-status");
   }
   console.log(JSON.stringify({ job: name, live, results }, null, 2));
   return failed ? 1 : 0;
@@ -377,7 +397,7 @@ async function main(): Promise<number> {
   }
   if (cmd === "factcheck" && target && file) return factcheck(target, file);
   if (cmd === "job" && target) return job(target, has("--live"));
-  console.error("Usage: sentinel.sh health|seo <site>|history <site>|retry <site>|factcheck <site> <file>|teardown <domain>|write <site> [--n=3] [--publish]|job <content|keywords|recheck|performance|write|publish> [--live]");
+  console.error("Usage: sentinel.sh health|seo <site>|history <site>|retry <site>|factcheck <site> <file>|teardown <domain>|write <site> [--n=3] [--publish]|job <content|keywords|recheck|performance|write|publish|draft-status> [--live]");
   return 2;
 }
 

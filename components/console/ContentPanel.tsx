@@ -129,7 +129,7 @@ export default function ContentPanel({
               <div className="flex shrink-0 items-center gap-2">
                 <span
                   className={`rounded-sm border px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.15em] ${
-                    d.status === "queued"
+                    d.status === "queued" || d.status === "published"
                       ? "border-good/40 text-good"
                       : "border-signal/40 text-signal"
                   }`}
