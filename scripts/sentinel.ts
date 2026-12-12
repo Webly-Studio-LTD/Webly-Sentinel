@@ -10,6 +10,8 @@
 //   sentinel.sh write <site> [--n=3] --publish   writes, fact-checks and publishes
 //   sentinel.sh factcheck <site> <file.md>    read-only; first line is the title
 //   sentinel.sh job <content|keywords|recheck|performance|write|publish|draft-status> [--live]
+//   sentinel.sh add-site <url> <folder> [--schedule=mon_wed_fri] [--keywords="a|b"] [--live]
+//                                             adds a site that writes to <folder> (see addSiteCmd)
 //
 // Sentinel's data is files in a private GitHub repo (lib/store), not Supabase.
 // Every command pulls it first and pushes whatever it changed when it ends.
@@ -32,12 +34,16 @@
 // (either would write without the fact-check or this check). It prints plain lines,
 // one per site, for her morning text; "FAILED" marks a site that needs a person.
 
+import { execFileSync } from "child_process";
 import { readFile } from "fs/promises";
 import { applyApprovedWebly } from "../lib/apply";
 import { handleChangeAction } from "../lib/change-actions";
 import { pullData, pushData } from "../lib/store/sync";
 import { runContentForSite, nextKeyword } from "../lib/blog-scheduler";
 import {
+  CADENCES,
+  cadencesDue,
+  type ContentSchedule,
   getBrand,
   getSettings,
   latestPerformance,
@@ -57,6 +63,7 @@ import { refreshKeywords } from "../lib/keyword-scan";
 import { refreshPerformance } from "../lib/perf-service";
 import { recheckTasks } from "../lib/task-service";
 import { runTeardown } from "../lib/teardown";
+import { addSite, sitePosts } from "./seed-store";
 
 /** The most posts one site can take in an hour before the kill switch pauses it. */
 const HOURLY_POST_LIMIT = 3;
@@ -203,7 +210,7 @@ const shortReason = (r?: string) =>
 async function writeDue(live: boolean): Promise<number> {
   const began = Date.now();
   const today = new Date().toISOString().slice(0, 10);
-  const cadences: ("daily" | "weekly")[] = new Date().getUTCDay() === 1 ? ["daily", "weekly"] : ["daily"];
+  const cadences = cadencesDue();
   let failed = false;
   let any = false;
   // Each line is printed as soon as its site is done, so a run that's stopped
@@ -324,7 +331,7 @@ async function job(name: string, live: boolean): Promise<number> {
   if (name === "publish") return publishDue(live);
   if (name === "draft-status") return draftStatus(live);
   if (name === "content") {
-    const cadences: ("daily" | "weekly")[] = new Date().getUTCDay() === 1 ? ["daily", "weekly"] : ["daily"];
+    const cadences = cadencesDue();
     for (const cadence of cadences) {
       for (const site of await listScheduledContentSites(cadence)) {
         if (!live) {
@@ -337,7 +344,7 @@ async function job(name: string, live: boolean): Promise<number> {
       }
     }
   } else if (name === "keywords") {
-    const sites = [...(await listScheduledContentSites("daily")), ...(await listScheduledContentSites("weekly"))];
+    const sites = (await Promise.all(CADENCES.map((c) => listScheduledContentSites(c)))).flat();
     for (const site of sites) {
       const unused = await unusedKeywords(site.id);
       if (unused >= MIN_UNUSED_KEYWORDS || !live) {
@@ -377,6 +384,40 @@ async function job(name: string, live: boolean): Promise<number> {
   return failed ? 1 : 0;
 }
 
+/**
+ * Adds a static or Next.js site Sentinel writes to: its folder must be a clean
+ * clone on main with the site's post list (blog/posts.json or app/blog/posts.ts),
+ * every post already on it counted as published. Refuses a site that's already in.
+ * Without --live it says what it would add.
+ */
+async function addSiteCmd(url: string, folder: string, flag: (name: string) => string | undefined, live: boolean): Promise<number> {
+  const host = hostOf(url);
+  const schedule = (flag("--schedule") ?? "off") as ContentSchedule;
+  if (schedule !== "off" && !CADENCES.includes(schedule)) throw new Error(`--schedule must be off or ${CADENCES.join(", ")}`);
+  const keywords = (flag("--keywords") ?? "").split("|").map((k) => k.trim()).filter(Boolean);
+  const sites = await listAllSiteRows();
+  if (sites.some((s) => hostOf(s.url).replace(/^www\./, "") === host.replace(/^www\./, ""))) {
+    console.log(`${host} is a Sentinel site already, so nothing was added`);
+    return 1;
+  }
+  const git = (...args: string[]) => execFileSync("git", ["-C", folder, ...args], { encoding: "utf8" }).trim();
+  const branch = git("symbolic-ref", "--short", "HEAD");
+  if (branch !== "main") throw new Error(`${folder} is on ${branch}, not main`);
+  if (git("status", "--porcelain")) throw new Error(`${folder} has uncommitted changes`);
+  const posts = await sitePosts(folder).catch(() => {
+    throw new Error(`${folder} has no post list (blog/posts.json or app/blog/posts.ts); is the site's own blog change merged and pulled?`);
+  });
+  const say = `${host}: ${posts.length} post(s) already on the site, schedule ${schedule}, ${keywords.length} new keyword(s) to write about first`;
+  if (!live) {
+    console.log(`${say}. Would add it, with its brand from a fresh teardown. Nothing done; add --live to add it.`);
+    return 0;
+  }
+  const operator = process.env.SENTINEL_DEV_OPERATOR_ID ?? sites[0]?.user_id ?? null;
+  await addSite({ url: host, repo: folder, schedule, operator, keywords });
+  console.log(`${say}. Added.`);
+  return 0;
+}
+
 async function main(): Promise<number> {
   const args = process.argv.slice(2);
   const flags = args.filter((a) => a.startsWith("--"));
@@ -397,7 +438,11 @@ async function main(): Promise<number> {
   }
   if (cmd === "factcheck" && target && file) return factcheck(target, file);
   if (cmd === "job" && target) return job(target, has("--live"));
-  console.error("Usage: sentinel.sh health|seo <site>|history <site>|retry <site>|factcheck <site> <file>|teardown <domain>|write <site> [--n=3] [--publish]|job <content|keywords|recheck|performance|write|publish|draft-status> [--live]");
+  if (cmd === "add-site" && target && file) {
+    const flag = (name: string) => flags.find((f) => f.startsWith(`${name}=`))?.slice(name.length + 1);
+    return addSiteCmd(target, file, flag, has("--live"));
+  }
+  console.error("Usage: sentinel.sh health|seo <site>|history <site>|retry <site>|factcheck <site> <file>|teardown <domain>|write <site> [--n=3] [--publish]|job <content|keywords|recheck|performance|write|publish|draft-status> [--live]|add-site <url> <folder> [--schedule=...] [--keywords=a|b] [--live]");
   return 2;
 }
 

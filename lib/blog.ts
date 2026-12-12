@@ -7,6 +7,12 @@
 // Two site shapes:
 //   static  — blog/<slug>.html in the site's own shell, blog/images/, blog/posts.json,
 //             blog/index.html, sitemap.xml
+//             A static site can keep its own blog page (Web-ly does): if blog/index.html
+//             has <!-- sentinel:posts --> ... <!-- /sentinel:posts --> and a card
+//             template, <script type="text/html" id="sentinel-card">, only the list
+//             between the markers is rebuilt, one card a post from the template, and
+//             posts take their shell from that page instead of index.html (see
+//             ownBlogPage).
 //   Next.js — app/blog/<slug>/page.tsx, public/blog/images/, app/blog/posts.ts
 //             (the site's own app/sitemap.ts imports it), app/blog/page.tsx
 
@@ -227,6 +233,7 @@ const STATIC_DISPLAY: Record<string, string> = {
   "/Users/Shared/Webly/gameassistant-site":
     "--sentinel-display:var(--ga-font-display);--sentinel-display-case:uppercase;--sentinel-display-weight:700",
   "/Users/Shared/Webly/webly-northbound-visuals": '--sentinel-display:"Instrument Serif",Georgia,serif;--sentinel-display-weight:400',
+  "/Users/Shared/Webly/Webly-Studio-Site": "--sentinel-display:var(--wl-sans);--sentinel-display-weight:700",
 };
 
 const staticStyle = (repo: string) => `<style>
@@ -260,11 +267,25 @@ const staticStyle = (repo: string) => `<style>
  * so posts render native. Generic — works for any Webly-built static site.
  * Every page-specific tag is stripped; the post supplies its own.
  */
+// Shared header and footer kept between markers by the site's own build (Web-ly's
+// scripts/layout.mjs). A page that has them is copied with them, so the site's
+// build sees its posts as already up to date.
+const CHROME = {
+  header: ["<!-- site:header -->", "<!-- /site:header -->"],
+  footer: ["<!-- site:footer -->", "<!-- /site:footer -->"],
+} as const;
+function marked(html: string, [open, close]: readonly [string, string]): string | null {
+  const a = html.indexOf(open);
+  const b = html.indexOf(close, a);
+  return a >= 0 && b > a ? html.slice(a, b + close.length) : null;
+}
+
 async function loadSiteTemplate(
   repo: string,
-): Promise<{ htmlAttrs: string; head: string; header: string; footer: string } | null> {
+  page = "index.html",
+): Promise<{ htmlAttrs: string; head: string; header: string; footer: string; tail: string } | null> {
   try {
-    const html = await fs.readFile(path.join(repo, "index.html"), "utf8");
+    const html = await fs.readFile(path.join(repo, page), "utf8");
     const $ = cheerio.load(html);
     $(
       [
@@ -290,11 +311,17 @@ async function loadSiteTemplate(
       .join(" ");
     const headerEl = $("header").first().length ? $("header").first() : $("nav").first();
     const footerEl = $("footer").last();
+    const header = marked(html, CHROME.header);
+    const footer = marked(html, CHROME.footer);
+    // With marked chrome, what follows the footer (the site's scripts) comes too.
+    const end = footer ? html.indexOf(CHROME.footer[1]) + CHROME.footer[1].length : -1;
+    const bodyEnd = html.lastIndexOf("</body>");
     return {
       htmlAttrs: htmlAttrs || 'lang="en-GB"',
       head,
-      header: headerEl.length ? $.html(headerEl) : "",
-      footer: footerEl.length ? $.html(footerEl) : "",
+      header: header ?? (headerEl.length ? $.html(headerEl) : ""),
+      footer: footer ?? (footerEl.length ? $.html(footerEl) : ""),
+      tail: end >= 0 && bodyEnd > end ? html.slice(end, bodyEnd).trim() : "",
     };
   } catch {
     return null;
@@ -351,7 +378,8 @@ function headTags(site: SiteInfo, opts: {
 }
 
 async function staticPage(site: SiteInfo, head: string, main: string): Promise<string> {
-  const tpl = await loadSiteTemplate(site.repo);
+  // A site that keeps its own blog page dresses its posts like that page.
+  const tpl = await loadSiteTemplate(site.repo, (await ownBlogPage(site.repo)) ? "blog/index.html" : "index.html");
   if (tpl) {
     // Site's <html> attrs + head (with <base href="/"> so relative assets resolve
     // from the root, not /blog/), site header + footer around the content. Top
@@ -369,7 +397,7 @@ async function staticPage(site: SiteInfo, head: string, main: string): Promise<s
     <main style="padding-top:6rem">
     ${main}
     </main>
-    ${tpl.footer}
+    ${tpl.footer}${tpl.tail ? `\n    ${tpl.tail}` : ""}
   </body>
 </html>
 `;
@@ -423,6 +451,39 @@ async function renderStaticPost(site: SiteInfo, p: PostEntry, blocks: Block[], r
   return staticPage(site, head, main);
 }
 
+const POSTS_MARKERS = ["<!-- sentinel:posts -->", "<!-- /sentinel:posts -->"] as const;
+
+/** The site's own blog page, if it asks Sentinel to fill a marked list in it rather than replace it. */
+async function ownBlogPage(repo: string): Promise<{ html: string; card: string } | null> {
+  const html = await fs.readFile(path.join(repo, "blog/index.html"), "utf8").catch(() => null);
+  if (!html || !marked(html, POSTS_MARKERS)) return null;
+  // A script the browser doesn't run, so its {{url}} isn't a link on the page.
+  const card = html.match(/<script type="text\/html" id="sentinel-card">([\s\S]*?)<\/script>/)?.[1].trim();
+  return card ? { html, card } : null;
+}
+
+/** The site's own blog page with the marked list rebuilt from the manifest, newest first. */
+function fillOwnBlogPage(site: SiteInfo, page: { html: string; card: string }, posts: PostEntry[]): string {
+  const values = (p: PostEntry): Record<string, string> => ({
+    url: escapeAttr(postPath(site, p.slug)),
+    title: escapeText(p.title),
+    description: escapeText(p.description),
+    date: escapeAttr(p.published.slice(0, 10)),
+    dateText: escapeText(displayDate(p.published)),
+  });
+  const cards = posts.map((p) => {
+    const v = values(p);
+    return page.card.replace(/\{\{(\w+)\}\}/g, (m, k: string) => v[k] ?? m);
+  });
+  const [open, close] = POSTS_MARKERS;
+  const a = page.html.indexOf(open);
+  const b = page.html.indexOf(close, a);
+  // The close marker's own indentation is kept, so the page reads as before.
+  const indent = page.html.slice(page.html.lastIndexOf("\n", b) + 1, b);
+  const pad = /^\s*$/.test(indent) ? indent : "";
+  return `${page.html.slice(0, a + open.length)}\n${cards.map((c) => pad + c).join("\n")}\n${pad}${page.html.slice(b)}`;
+}
+
 async function renderStaticIndex(site: SiteInfo, posts: PostEntry[]) {
   const title = `Blog | ${site.siteName}`;
   const description = `Guides and advice from ${site.siteName}.`;
@@ -473,8 +534,12 @@ async function syncSitemap(site: SiteInfo, posts: PostEntry[], removedSlugs: str
     xml = xml.replace(re, "");
   };
   for (const s of removedSlugs) drop(site.origin + postPath(site, s));
+  // The blog page as the sitemap already lists it (/blog or /blog/), so it isn't listed twice.
+  const blogLoc =
+    [blogPath(site), "/blog/", "/blog"].map((p) => site.origin + p).find((l) => xml.includes(`<loc>${l}</loc>`)) ??
+    site.origin + blogPath(site);
   const entries: { loc: string; lastmod: string }[] = [
-    { loc: site.origin + blogPath(site), lastmod: (posts[0]?.modified ?? new Date().toISOString()).slice(0, 10) },
+    { loc: blogLoc, lastmod: (posts[0]?.modified ?? new Date().toISOString()).slice(0, 10) },
     ...posts.map((p) => ({ loc: site.origin + postPath(site, p.slug), lastmod: p.modified.slice(0, 10) })),
   ];
   for (const e of entries) {
@@ -765,7 +830,8 @@ async function writeManifestAndIndex(site: SiteInfo, posts: PostEntry[], removed
   } else {
     await fs.mkdir(path.join(site.repo, "blog"), { recursive: true });
     await fs.writeFile(manifestFile(site), JSON.stringify(posts, null, 2) + "\n", "utf8");
-    await fs.writeFile(path.join(site.repo, "blog/index.html"), await renderStaticIndex(site, posts), "utf8");
+    const own = await ownBlogPage(site.repo);
+    await fs.writeFile(path.join(site.repo, "blog/index.html"), own ? fillOwnBlogPage(site, own, posts) : await renderStaticIndex(site, posts), "utf8");
     await syncSitemap(site, posts, removedSlugs);
   }
 }

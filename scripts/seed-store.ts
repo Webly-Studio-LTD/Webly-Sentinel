@@ -21,6 +21,8 @@ import path from "path";
 import { fileDb } from "../lib/store/file-db";
 import { dataDir } from "../lib/store/file-db";
 import { runTeardown } from "../lib/teardown";
+import type { Teardown } from "../lib/types";
+import type { ContentSchedule } from "../lib/console-db";
 
 const WEBLY = "/Users/Shared/Webly";
 
@@ -47,6 +49,76 @@ export async function sitePosts(repo: string): Promise<Post[]> {
   return JSON.parse(await fs.readFile(path.join(repo, "blog/posts.json"), "utf8"));
 }
 
+/**
+ * Adds one site to the store: its row (auto-approve on), its brand from a fresh
+ * teardown, and every post already on it as a published change and draft, so
+ * their keywords count as used and the health check knows when the last post
+ * went out. `keywords` are added after those, unused, to write about first.
+ */
+export async function addSite(o: {
+  url: string;
+  repo: string;
+  schedule: ContentSchedule;
+  operator: string | null;
+  keywords?: string[];
+  db?: ReturnType<typeof fileDb>;
+  teardown?: (url: string) => Promise<Pick<Teardown, "brandSummary" | "positioning" | "audience">>;
+}): Promise<{ id: string; posts: number }> {
+  const db = o.db ?? fileDb();
+  const posts = (await sitePosts(o.repo)).sort((a, b) => a.published.localeCompare(b.published));
+  const keywords = posts.map((p) => (p.keyword || p.title).trim().toLowerCase());
+  const extra = (o.keywords ?? []).map((k) => k.trim().toLowerCase()).filter((k) => k && !keywords.includes(k));
+  const teardown = await (o.teardown ?? runTeardown)(o.url);
+  const { data: site } = await db
+    .from("sentinel_sites")
+    // The operator the local console acts as, so it lists the site.
+    .insert({ user_id: o.operator, url: o.url, write_channel: "webly_git", git_repo_path: o.repo, git_push: true, git_branch: "main", content_schedule: o.schedule })
+    .select("*")
+    .single();
+  const id = (site as { id: string }).id;
+  await db.from("sentinel_settings").insert({ site_id: id, master_lock: false, auto_paused: false });
+  await db.from("sentinel_brand").insert({
+    site_id: id,
+    summary: teardown.brandSummary,
+    positioning: teardown.positioning,
+    audience: teardown.audience,
+    focus_keywords: [...keywords, ...extra],
+  });
+
+  for (const p of posts) {
+    const keyword = (p.keyword || p.title).trim().toLowerCase();
+    const at = p.published;
+    const out = p.modified ?? p.published;
+    const { data: change } = await db
+      .from("sentinel_changes")
+      .insert({
+        site_id: id,
+        kind: "content",
+        status: "published",
+        source: "auto",
+        before: { title: p.title },
+        after: { title: p.title, metaDescription: p.description ?? "", keyword, slug: p.slug },
+        diff: { label: "Published before the site was added to Sentinel's data", removed: "(no article)", added: p.title },
+        created_at: at,
+        approved_at: at,
+        published_at: out,
+      })
+      .select("id")
+      .single();
+    await db.from("sentinel_drafts").insert({
+      site_id: id,
+      change_id: (change as { id: string }).id,
+      title: p.title,
+      body: "(Published before the site was added to Sentinel's data; the post itself is on the site.)",
+      meta_description: p.description ?? null,
+      target_keyword: keyword,
+      status: "published",
+      created_at: at,
+    });
+  }
+  return { id, posts: posts.length };
+}
+
 async function main() {
   const live = process.argv.includes("--live");
   const db = fileDb();
@@ -57,62 +129,13 @@ async function main() {
   }
 
   for (const s of SITES) {
-    const posts = (await sitePosts(s.repo)).sort((a, b) => a.published.localeCompare(b.published));
-    const keywords = posts.map((p) => (p.keyword || p.title).trim().toLowerCase());
-    const last = posts.at(-1);
+    const posts = await sitePosts(s.repo);
+    const last = posts.sort((a, b) => a.published.localeCompare(b.published)).at(-1);
     if (!live) {
       console.log(`${s.url}: ${posts.length} posts on the site, the newest "${last?.title}" (${last?.modified ?? last?.published}); would add the site and a teardown of it`);
       continue;
     }
-
-    const teardown = await runTeardown(s.url);
-    const { data: site } = await db
-      .from("sentinel_sites")
-      // The operator the local console acts as, so it lists these sites.
-      .insert({ user_id: process.env.SENTINEL_DEV_OPERATOR_ID ?? null, url: s.url, write_channel: "webly_git", git_repo_path: s.repo, git_push: true, git_branch: "main", content_schedule: "daily" })
-      .select("*")
-      .single();
-    const id = (site as { id: string }).id;
-    await db.from("sentinel_settings").insert({ site_id: id, master_lock: false, auto_paused: false });
-    await db.from("sentinel_brand").insert({
-      site_id: id,
-      summary: teardown.brandSummary,
-      positioning: teardown.positioning,
-      audience: teardown.audience,
-      focus_keywords: keywords,
-    });
-
-    for (const p of posts) {
-      const keyword = (p.keyword || p.title).trim().toLowerCase();
-      const at = p.published;
-      const out = p.modified ?? p.published;
-      const { data: change } = await db
-        .from("sentinel_changes")
-        .insert({
-          site_id: id,
-          kind: "content",
-          status: "published",
-          source: "auto",
-          before: { title: p.title },
-          after: { title: p.title, metaDescription: p.description ?? "", keyword, slug: p.slug },
-          diff: { label: "Published before Sentinel's data moved to GitHub", removed: "(no article)", added: p.title },
-          created_at: at,
-          approved_at: at,
-          published_at: out,
-        })
-        .select("id")
-        .single();
-      await db.from("sentinel_drafts").insert({
-        site_id: id,
-        change_id: (change as { id: string }).id,
-        title: p.title,
-        body: "(Published before Sentinel's data moved to GitHub; the post itself is on the site.)",
-        meta_description: p.description ?? null,
-        target_keyword: keyword,
-        status: "published",
-        created_at: at,
-      });
-    }
+    await addSite({ url: s.url, repo: s.repo, schedule: "daily", operator: process.env.SENTINEL_DEV_OPERATOR_ID ?? null });
     console.log(`${s.url}: added, with ${posts.length} posts already on the site and its brand from a fresh teardown`);
   }
   return 0;
