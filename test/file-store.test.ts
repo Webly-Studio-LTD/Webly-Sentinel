@@ -38,6 +38,9 @@ test("updates, scheduled-site lists and settings changes land in the files", asy
   await db.updateSite(b.id, { content_schedule: "weekly" });
   assert.deepEqual((await db.listScheduledContentSites("daily")).map((s) => s.url), ["a.com"]);
   assert.deepEqual((await db.listScheduledContentSites("weekly")).map((s) => s.url), ["b.com"]);
+  const c = await db.createSite("op", "c.com");
+  await db.updateSite(c.id, { content_schedule: "mon_wed_fri" });
+  assert.deepEqual((await db.listScheduledContentSites("mon_wed_fri")).map((s) => s.url), ["c.com"]);
   await db.updateSettings(a.id, { master_lock: false });
   assert.equal((await db.getSettings(a.id)).master_lock, false);
   assert.equal((await db.getSettings(b.id)).master_lock, true, "only that site's row changed");
@@ -225,4 +228,17 @@ test("when this Mac's data and GitHub's clash, the pull is undone and says so, l
   await assert.rejects(pullData(a), /both changed .*sentinel_sites\.json.* a person needs to sort it out/);
   assert.equal(readFileSync(path.join(a, "sentinel_sites.json"), "utf8"), '[{"url":"from-this-mac"}]\n', "this Mac's version is kept, with no markers");
   assert.ok(!/rebase/i.test(git(a, "status")), "not left mid-rebase");
+});
+
+test("which schedules are due: daily every day, weekly on Mondays, mon_wed_fri on those three days", async () => {
+  const { cadencesDue } = await import("../lib/console-db");
+  // 14 Dec 2026 is a Monday.
+  const day = (n: number) => cadencesDue(new Date(Date.UTC(2026, 11, 14 + n, 6)));
+  assert.deepEqual(day(0), ["daily", "weekly", "mon_wed_fri"]);
+  assert.deepEqual(day(1), ["daily"]);
+  assert.deepEqual(day(2), ["daily", "mon_wed_fri"]);
+  assert.deepEqual(day(3), ["daily"]);
+  assert.deepEqual(day(4), ["daily", "mon_wed_fri"]);
+  assert.deepEqual(day(5), ["daily"]);
+  assert.deepEqual(day(6), ["daily"]);
 });

@@ -102,11 +102,12 @@ node_modules/.bin/tsx scripts/sentinel.ts job publish --live
 STATUS=$?
 
 # Each folder with its live branch: the branch Sentinel pushes its posts to
-# (git_branch in sentinel-data's sentinel_sites.json, "main" for all three) and
+# (git_branch in sentinel-data's sentinel_sites.json, "main" for all four) and
 # GitHub's default branch for the repo. Kept here, not read from the data, so
 # changing which branch goes live means changing this pinned script.
 deploy_from_mac /Users/Shared/Webly/Horizn-Site/website main || STATUS=1
 deploy_from_mac /Users/Shared/Webly/Fresh-Step main || STATUS=1
 deploy_from_mac /Users/Shared/Webly/gameassistant-site main || STATUS=1
+deploy_from_mac /Users/Shared/Webly/Webly-Studio-Site main || STATUS=1
 
 exit "$STATUS"

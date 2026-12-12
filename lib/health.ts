@@ -12,7 +12,8 @@ import { getSettings, listAllSiteRows, listChanges, type ChangeRow, type SiteRow
 
 const execFileAsync = promisify(execFile);
 
-const MAX_QUIET_DAYS = { daily: 2, weekly: 8 };
+// mon_wed_fri: the longest gap is Friday to Monday, so 3 days means a missed post.
+const MAX_QUIET_DAYS = { daily: 2, weekly: 8, mon_wed_fri: 3 };
 const MAX_RULES_AGE_DAYS = 7;
 const OPEN_CHANGE_CAP = 10;
 const DAY = 86_400_000;

@@ -74,6 +74,16 @@ export const CARD_BRANDS: Record<string, CardBrand> = {
     bodyFont: f("Archivo", "archivo-600.woff", 600),
     titleScale: 1.25,
   },
+  // Light, as the site is (css/site.css: --wl-bg-light, --wl-ink, --wl-muted, --wl-accent).
+  "/Users/Shared/Webly/Webly-Studio-Site": {
+    siteName: "Web-ly",
+    bg: "#f5f5f7",
+    text: "#1d1d1f",
+    muted: "#6e6e73",
+    accent: "#0071e3",
+    displayFont: f("Inter", "inter-800.woff", 800),
+    bodyFont: f("Inter", "inter-600.woff", 600),
+  },
   "/Users/Shared/Webly/gameassistant-site": {
     siteName: "Game Assistant",
     bg: "#000000",

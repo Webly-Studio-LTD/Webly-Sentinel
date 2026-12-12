@@ -24,7 +24,7 @@ export interface SiteRow {
   git_repo_path: string | null;
   git_push: boolean; // true = push after commit → deploy host publishes to the live domain
   git_branch: string;
-  content_schedule: "off" | "daily" | "weekly";
+  content_schedule: ContentSchedule;
   created_at: string;
 }
 
@@ -840,8 +840,19 @@ export async function listAllSiteRows(): Promise<SiteRow[]> {
   return data as SiteRow[];
 }
 
+/** How often a site gets a post: every day, Mondays, or Monday, Wednesday and Friday. */
+export type ContentSchedule = "off" | "daily" | "weekly" | "mon_wed_fri";
+export type Cadence = Exclude<ContentSchedule, "off">;
+export const CADENCES: Cadence[] = ["daily", "weekly", "mon_wed_fri"];
+
+/** The schedules due a post on this day (UTC). */
+export function cadencesDue(day = new Date()): Cadence[] {
+  const d = day.getUTCDay();
+  return CADENCES.filter((c) => c === "daily" || (c === "weekly" && d === 1) || (c === "mon_wed_fri" && [1, 3, 5].includes(d)));
+}
+
 /** Sites opted into a content schedule (for the content cron). */
-export async function listScheduledContentSites(cadence: "daily" | "weekly"): Promise<SiteRow[]> {
+export async function listScheduledContentSites(cadence: Cadence): Promise<SiteRow[]> {
   const { data, error } = await svc()
     .from("sentinel_sites")
     .select("*")
