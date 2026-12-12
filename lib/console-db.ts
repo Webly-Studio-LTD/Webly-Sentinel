@@ -315,6 +315,16 @@ export async function setChangeStatus(
     .eq("id", changeId)
     .eq("site_id", siteId);
   if (error) fail("setChangeStatus", error);
+  // The draft a post was written from says "published" once its change is, not
+  // "queued" for ever (it used to stop at "queued", the step before).
+  if (status === "published") {
+    const { error: dErr } = await svc()
+      .from("sentinel_drafts")
+      .update({ status: "published" })
+      .eq("change_id", changeId)
+      .eq("site_id", siteId);
+    if (dErr) fail("setChangeStatus draft", dErr);
+  }
 }
 
 /** Count of changes approved/published in the last hour — the auto-mode kill switch input. */

@@ -80,6 +80,32 @@ test("drafts and changes: newest first, status stamps, and the hourly count the 
   assert.ok(done?.approved_at && done?.published_at);
 });
 
+test("a draft says published once its change is published, and only that draft", async () => {
+  fresh();
+  const db = await import("../lib/console-db");
+  const s = await db.createSite("op", "a.com");
+  const other = await db.createSite("op", "b.com");
+  await db.insertChanges(s.id, [
+    { kind: "content", target: null, before: null, after: { title: "One" }, diff: null },
+    { kind: "content", target: null, before: null, after: { title: "Two" }, diff: null },
+  ]);
+  const [c1, c2] = await db.listChanges(s.id);
+  const d1 = await db.insertDraft(s.id, { title: "One", body: "x", meta_description: null, target_keyword: "k1" });
+  const d2 = await db.insertDraft(s.id, { title: "Two", body: "y", meta_description: null, target_keyword: "k2" });
+  const held = await db.insertDraft(s.id, { title: "Held", body: "z", meta_description: null, target_keyword: "k3" });
+  await db.updateDraft(s.id, d1.id, { change_id: c1.id, status: "queued" });
+  await db.updateDraft(s.id, d2.id, { change_id: c2.id, status: "queued" });
+
+  await db.setChangeStatus(s.id, c1.id, "approved");
+  assert.equal((await db.getDraft(s.id, d1.id))?.status, "queued", "approved isn't published yet");
+  await db.setChangeStatus(s.id, c1.id, "published");
+  assert.equal((await db.getDraft(s.id, d1.id))?.status, "published");
+  assert.equal((await db.getDraft(s.id, d2.id))?.status, "queued", "another change's draft is left alone");
+  assert.equal((await db.getDraft(s.id, held.id))?.status, "draft", "a draft with no change is left alone");
+  await db.setChangeStatus(other.id, c2.id, "published");
+  assert.equal((await db.getDraft(s.id, d2.id))?.status, "queued", "scoped to the site");
+});
+
 test("tasks order open before done, then oldest first; like() matches the perf tasks", async () => {
   fresh();
   const { fileDb } = await import("../lib/store/file-db");

@@ -109,7 +109,7 @@ async function main() {
         body: "(Published before Sentinel's data moved to GitHub; the post itself is on the site.)",
         meta_description: p.description ?? null,
         target_keyword: keyword,
-        status: "queued",
+        status: "published",
         created_at: at,
       });
     }
