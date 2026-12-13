@@ -12,6 +12,8 @@
 //   sentinel.sh job <content|keywords|recheck|performance|write|publish|draft-status> [--live]
 //   sentinel.sh add-site <url> <folder> [--schedule=mon_wed_fri] [--keywords="a|b"] [--live]
 //                                             adds a site that writes to <folder> (see addSiteCmd)
+//   sentinel.sh save-post <site> <post.json> --on=YYYY-MM-DD [--live]
+//                                             saves a written post to go out that day (lib/saved-posts.ts)
 //
 // Sentinel's data is files in a private GitHub repo (lib/store), not Supabase.
 // Every command pulls it first and pushes whatever it changed when it ends.
@@ -64,6 +66,7 @@ import { refreshPerformance } from "../lib/perf-service";
 import { recheckTasks } from "../lib/task-service";
 import { runTeardown } from "../lib/teardown";
 import { addSite, sitePosts } from "./seed-store";
+import { listSavedPosts, savedPostDue, savePost } from "../lib/saved-posts";
 
 /** The most posts one site can take in an hour before the kill switch pauses it. */
 const HOURLY_POST_LIMIT = 3;
@@ -236,7 +239,8 @@ async function writeDue(live: boolean): Promise<number> {
         continue;
       }
       if (!live) {
-        say(`${host}: would write about "${(await nextKeyword(site.id)) ?? "a fresh keyword (it would re-scan first)"}"`);
+        const saved = await savedPostDue(site.id);
+        say(saved ? `${host}: would put out the saved post "${saved.title}" (fact-checked first)` : `${host}: would write about "${(await nextKeyword(site.id)) ?? "a fresh keyword (it would re-scan first)"}"`);
         continue;
       }
       if (Date.now() - began > WRITE_DEADLINE_MS) {
@@ -418,6 +422,31 @@ async function addSiteCmd(url: string, folder: string, flag: (name: string) => s
   return 0;
 }
 
+/**
+ * Saves a written post ({ title, metaDescription, body, keyword, source? } in a
+ * JSON file) to go out on a set day through the daily run, fact-check included.
+ * One per site per day, and never a title the site already has.
+ */
+async function savePostCmd(name: string, file: string, on: string | undefined, live: boolean): Promise<number> {
+  const site = await findSite(name);
+  if (site.content_schedule === "off") throw new Error(`${hostOf(site.url)} has no writing schedule, so a saved post would never go out`);
+  if (!on) throw new Error("--on=YYYY-MM-DD is needed: the day the post goes out");
+  const p = JSON.parse(await readFile(file, "utf8")) as Record<string, string>;
+  const title = String(p.title ?? "").trim();
+  const norm = (t: string) => t.trim().toLowerCase();
+  const [drafts, saved] = await Promise.all([listSiteDrafts(site.id), listSavedPosts(site.id)]);
+  if ([...drafts, ...saved].some((d) => norm(d.title) === norm(title))) throw new Error(`${hostOf(site.url)} already has a post called "${title}"`);
+  if (saved.some((s) => s.status === "waiting" && s.publish_on === on)) throw new Error(`${hostOf(site.url)} already has a saved post for ${on}`);
+  const say = `${hostOf(site.url)}: "${title}" to go out on ${on}`;
+  if (!live) {
+    console.log(`${say}. Nothing saved; add --live to save it.`);
+    return 0;
+  }
+  await savePost({ siteId: site.id, title, metaDescription: p.metaDescription, body: p.body, keyword: p.keyword, publishOn: on, source: p.source });
+  console.log(`${say}. Saved.`);
+  return 0;
+}
+
 async function main(): Promise<number> {
   const args = process.argv.slice(2);
   const flags = args.filter((a) => a.startsWith("--"));
@@ -442,7 +471,10 @@ async function main(): Promise<number> {
     const flag = (name: string) => flags.find((f) => f.startsWith(`${name}=`))?.slice(name.length + 1);
     return addSiteCmd(target, file, flag, has("--live"));
   }
-  console.error("Usage: sentinel.sh health|seo <site>|history <site>|retry <site>|factcheck <site> <file>|teardown <domain>|write <site> [--n=3] [--publish]|job <content|keywords|recheck|performance|write|publish|draft-status> [--live]|add-site <url> <folder> [--schedule=...] [--keywords=a|b] [--live]");
+  if (cmd === "save-post" && target && file) {
+    return savePostCmd(target, file, flags.find((f) => f.startsWith("--on="))?.slice(5), has("--live"));
+  }
+  console.error("Usage: sentinel.sh health|seo <site>|history <site>|retry <site>|factcheck <site> <file>|teardown <domain>|write <site> [--n=3] [--publish]|job <content|keywords|recheck|performance|write|publish|draft-status> [--live]|add-site <url> <folder> [--schedule=...] [--keywords=a|b] [--live]|save-post <site> <post.json> --on=YYYY-MM-DD [--live]");
   return 2;
 }
 

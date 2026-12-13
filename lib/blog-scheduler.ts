@@ -18,6 +18,7 @@ import {
 import { slugify } from "./blog";
 import { factCheckArticle, type FactCheckIssue } from "./fact-check";
 import { refreshKeywords } from "./keyword-scan";
+import { listSavedPosts, markSavedPostUsed, savedPostDue } from "./saved-posts";
 import { generateJson } from "./llm";
 import { todayLong } from "./today";
 
@@ -158,8 +159,9 @@ export async function nextKeyword(siteId: string): Promise<string | null> {
   const brand = await getBrand(siteId);
   const focus = brand?.focus_keywords ?? [];
   if (!focus.length) return null;
+  // A saved post's keyword counts as used: it goes out on its own day (./saved-posts).
   const used = new Set(
-    (await listSiteDrafts(siteId)).map((d) => d.target_keyword.trim().toLowerCase()),
+    [...(await listSiteDrafts(siteId)), ...(await listSavedPosts(siteId))].map((d) => d.target_keyword.trim().toLowerCase()),
   );
   return focus.find((k) => !used.has(k.trim().toLowerCase())) ?? null;
 }
@@ -180,9 +182,11 @@ export interface ContentRunOptions {
 }
 
 export async function runContentForSite(site: SiteRow, opts: ContentRunOptions = {}): Promise<ContentRunResult> {
-  let keyword = await nextKeyword(site.id);
+  // A post saved for today goes out instead of a new one (./saved-posts).
+  const saved = await savedPostDue(site.id);
+  let keyword = saved ? saved.target_keyword : await nextKeyword(site.id);
   let scanError = "";
-  if (!keyword) {
+  if (!keyword && !saved) {
     // Out of keywords: re-scan the live site for fresh ones rather than stopping.
     await refreshKeywords(site).catch((e) => {
       scanError = e instanceof Error ? e.message : "keyword scan failed";
@@ -201,12 +205,18 @@ export async function runContentForSite(site: SiteRow, opts: ContentRunOptions =
     return { site: site.url, status: "skipped", reason: "blast-radius cap reached" };
   }
 
-  const existing = (await listSiteDrafts(site.id)).map((d) => d.title).filter(Boolean);
   let parsed: Article;
-  try {
-    parsed = await writeArticle(site, keyword, existing);
-  } catch (e) {
-    return { site: site.url, status: "skipped", reason: e instanceof Error ? e.message : "generation failed" };
+  if (saved) {
+    parsed = { title: saved.title, metaDescription: saved.meta_description, body: saved.body };
+    // Taken now, so a held or out-of-date one isn't offered again tomorrow.
+    await markSavedPostUsed(site.id, saved.id);
+  } else {
+    const existing = (await listSiteDrafts(site.id)).map((d) => d.title).filter(Boolean);
+    try {
+      parsed = await writeArticle(site, keyword, existing);
+    } catch (e) {
+      return { site: site.url, status: "skipped", reason: e instanceof Error ? e.message : "generation failed" };
+    }
   }
 
   // Check, and on a fail with listed problems revise once and check again. The
