@@ -208,8 +208,6 @@ export async function runContentForSite(site: SiteRow, opts: ContentRunOptions =
   let parsed: Article;
   if (saved) {
     parsed = { title: saved.title, metaDescription: saved.meta_description, body: saved.body };
-    // Taken now, so a held or out-of-date one isn't offered again tomorrow.
-    await markSavedPostUsed(site.id, saved.id);
   } else {
     const existing = (await listSiteDrafts(site.id)).map((d) => d.title).filter(Boolean);
     try {
@@ -228,6 +226,9 @@ export async function runContentForSite(site: SiteRow, opts: ContentRunOptions =
     if (check.outdatedTopic) {
       // Saved as a bare draft so the keyword counts as used and isn't picked again.
       await saveBareDraft(site, keyword, parsed);
+      // Taken once its draft exists, so a held or out-of-date one isn't offered
+      // again, and one that never got that far (a crash) is tried the next day.
+      if (saved) await markSavedPostUsed(site.id, saved.id);
       return { site: site.url, status: "outdated", reason: "the topic is out of date", keyword, title: parsed.title.trim() };
     }
     if (!check.ok && !check.error && check.issues.length) {
@@ -260,6 +261,7 @@ export async function runContentForSite(site: SiteRow, opts: ContentRunOptions =
     .select("*")
     .single();
   if (dErr) throw new Error(`draft insert: ${dErr.message}`);
+  if (saved) await markSavedPostUsed(site.id, saved.id);
 
   if (check) {
     // A held post stays a bare draft with no change row. A pending change won't

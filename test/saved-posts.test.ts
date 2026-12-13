@@ -68,3 +68,18 @@ test("on its day the writer puts out the saved post as written, once, and writes
   assert.equal(saved.status, "used");
   assert.ok(saved.used_at);
 });
+
+test("a saved post isn't used up when its day's run is skipped before anything is written", async () => {
+  const s = await site();
+  const { savePost, listSavedPosts } = await import("../lib/saved-posts");
+  const { runContentForSite } = await import("../lib/blog-scheduler");
+  const db = await import("../lib/console-db");
+  await savePost({ siteId: s.id, ...POST, publishOn: new Date().toISOString().slice(0, 10) });
+  // Ten open changes: the blast-radius cap skips the run before anything is written.
+  const { fileDb } = await import("../lib/store/file-db");
+  for (let i = 0; i < 10; i++) await (fileDb() as any).from("sentinel_changes").insert({ site_id: s.id, kind: "content", status: "pending" });
+  const r = await runContentForSite(s, { factCheck: false });
+  assert.equal(r.status, "skipped");
+  assert.equal((await listSavedPosts(s.id))[0].status, "waiting", "still there for the next run");
+  assert.equal((await db.listSiteDrafts(s.id)).length, 0);
+});

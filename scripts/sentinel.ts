@@ -436,7 +436,7 @@ async function savePostCmd(name: string, file: string, on: string | undefined, l
   const norm = (t: string) => t.trim().toLowerCase();
   const [drafts, saved] = await Promise.all([listSiteDrafts(site.id), listSavedPosts(site.id)]);
   if ([...drafts, ...saved].some((d) => norm(d.title) === norm(title))) throw new Error(`${hostOf(site.url)} already has a post called "${title}"`);
-  if (saved.some((s) => s.status === "waiting" && s.publish_on === on)) throw new Error(`${hostOf(site.url)} already has a saved post for ${on}`);
+  if (saved.some((s) => s.publish_on === on)) throw new Error(`${hostOf(site.url)} already has a saved post for ${on}`);
   const say = `${hostOf(site.url)}: "${title}" to go out on ${on}`;
   if (!live) {
     console.log(`${say}. Nothing saved; add --live to save it.`);
