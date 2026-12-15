@@ -15,7 +15,8 @@ async function guard(userId: string | undefined, siteId: string) {
   return { site };
 }
 
-export async function GET(_req: Request, { params }: { params: { siteId: string } }) {
+export async function GET(_req: Request, props: { params: Promise<{ siteId: string }> }) {
+  const params = await props.params;
   const user = await currentUser();
   const g = await guard(user?.id, params.siteId);
   if ("error" in g) return NextResponse.json({ error: g.error }, { status: g.status });
@@ -23,7 +24,8 @@ export async function GET(_req: Request, { params }: { params: { siteId: string 
 }
 
 /** action: "recheck" (re-scan + auto-resolve) | "add" (manual task) | "toggle" */
-export async function POST(req: Request, { params }: { params: { siteId: string } }) {
+export async function POST(req: Request, props: { params: Promise<{ siteId: string }> }) {
+  const params = await props.params;
   const user = await currentUser();
   const g = await guard(user?.id, params.siteId);
   if ("error" in g) return NextResponse.json({ error: g.error }, { status: g.status });

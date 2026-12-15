@@ -5,7 +5,8 @@ import { requireSite } from "@/lib/console-helpers";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-export default async function YourSiteSection({ params }: { params: { siteId: string } }) {
+export default async function YourSiteSection(props: { params: Promise<{ siteId: string }> }) {
+  const params = await props.params;
   const { site } = await requireSite(params.siteId);
   const brand = await getBrand(site.id);
 

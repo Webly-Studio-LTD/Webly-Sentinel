@@ -7,7 +7,8 @@ export const runtime = "nodejs";
 export const maxDuration = 60;
 
 /** Re-run the teardown for a site the operator owns. */
-export async function POST(_req: Request, { params }: { params: { siteId: string } }) {
+export async function POST(_req: Request, props: { params: Promise<{ siteId: string }> }) {
+  const params = await props.params;
   const user = await currentUser();
   if (!user) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
 

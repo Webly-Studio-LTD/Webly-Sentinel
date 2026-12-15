@@ -24,8 +24,9 @@ const MAX_OPEN_CHANGES = 10;
  */
 export async function POST(
   _req: Request,
-  { params }: { params: { siteId: string; draftId: string } },
+  props: { params: Promise<{ siteId: string; draftId: string }> }
 ) {
+  const params = await props.params;
   const user = await currentUser();
   if (!user) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
   const site = await getSiteFor(user.id, params.siteId);

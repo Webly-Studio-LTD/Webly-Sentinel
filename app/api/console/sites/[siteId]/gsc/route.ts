@@ -14,7 +14,8 @@ const RANGES: Record<string, number> = {
   "16m": 486, // Lifetime — GSC keeps ~16 months, this is the honest maximum
 };
 
-export async function GET(req: Request, { params }: { params: { siteId: string } }) {
+export async function GET(req: Request, props: { params: Promise<{ siteId: string }> }) {
+  const params = await props.params;
   const user = await currentUser();
   if (!user) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
   const site = await getSiteFor(user.id, params.siteId);

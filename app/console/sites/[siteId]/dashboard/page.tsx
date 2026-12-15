@@ -7,7 +7,8 @@ import { requireSite } from "@/lib/console-helpers";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-export default async function SiteDashboard({ params }: { params: { siteId: string } }) {
+export default async function SiteDashboard(props: { params: Promise<{ siteId: string }> }) {
+  const params = await props.params;
   const { site } = await requireSite(params.siteId);
 
   if (!site.property_string) {

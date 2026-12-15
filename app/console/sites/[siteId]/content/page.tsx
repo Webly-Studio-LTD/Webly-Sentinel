@@ -5,7 +5,8 @@ import { requireSite } from "@/lib/console-helpers";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-export default async function ContentSection({ params }: { params: { siteId: string } }) {
+export default async function ContentSection(props: { params: Promise<{ siteId: string }> }) {
+  const params = await props.params;
   const { site } = await requireSite(params.siteId);
   const [drafts, teardown] = await Promise.all([
     listSiteDrafts(site.id),
