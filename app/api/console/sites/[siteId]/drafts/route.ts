@@ -9,7 +9,8 @@ export const dynamic = "force-dynamic";
 
 const SYSTEM = `You are a senior SEO content writer. You write clear, useful, non-fluffy articles that target a specific long-tail keyword without keyword stuffing, in the site's own brand voice. Output STRICT JSON only — no prose, no markdown fences.`;
 
-export async function GET(_req: Request, { params }: { params: { siteId: string } }) {
+export async function GET(_req: Request, props: { params: Promise<{ siteId: string }> }) {
+  const params = await props.params;
   const user = await currentUser();
   if (!user) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
   const site = await getSiteFor(user.id, params.siteId);
@@ -18,7 +19,8 @@ export async function GET(_req: Request, { params }: { params: { siteId: string 
 }
 
 /** Generate a brand-voice article draft for a target keyword. */
-export async function POST(req: Request, { params }: { params: { siteId: string } }) {
+export async function POST(req: Request, props: { params: Promise<{ siteId: string }> }) {
+  const params = await props.params;
   const user = await currentUser();
   if (!user) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
   const site = await getSiteFor(user.id, params.siteId);

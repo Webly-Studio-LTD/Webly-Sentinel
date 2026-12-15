@@ -7,7 +7,8 @@ import { requireSite } from "@/lib/console-helpers";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-export default async function ApprovalsSection({ params }: { params: { siteId: string } }) {
+export default async function ApprovalsSection(props: { params: Promise<{ siteId: string }> }) {
+  const params = await props.params;
   const { site } = await requireSite(params.siteId);
   const [settings, changes] = await Promise.all([getSettings(site.id), listChanges(site.id)]);
 

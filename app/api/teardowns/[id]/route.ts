@@ -3,7 +3,8 @@ import { deleteTeardown, isDbConfigured } from "@/lib/db";
 
 export const runtime = "nodejs";
 
-export async function DELETE(_req: Request, { params }: { params: { id: string } }) {
+export async function DELETE(_req: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   if (!isDbConfigured()) {
     return NextResponse.json({ error: "Storage is not configured" }, { status: 503 });
   }

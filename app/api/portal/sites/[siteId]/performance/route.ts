@@ -11,7 +11,8 @@ function strat(req: Request): "mobile" | "desktop" {
   return new URL(req.url).searchParams.get("strategy") === "desktop" ? "desktop" : "mobile";
 }
 
-export async function GET(req: Request, { params }: { params: { siteId: string } }) {
+export async function GET(req: Request, props: { params: Promise<{ siteId: string }> }) {
+  const params = await props.params;
   const user = await currentUser();
   if (!user) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
   const site = await clientCanAccess(user.id, params.siteId);
@@ -19,7 +20,8 @@ export async function GET(req: Request, { params }: { params: { siteId: string }
   return NextResponse.json({ latest: await latestPerformance(site.id, strat(req)) });
 }
 
-export async function POST(req: Request, { params }: { params: { siteId: string } }) {
+export async function POST(req: Request, props: { params: Promise<{ siteId: string }> }) {
+  const params = await props.params;
   const user = await currentUser();
   if (!user) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
   const site = await clientCanAccess(user.id, params.siteId);

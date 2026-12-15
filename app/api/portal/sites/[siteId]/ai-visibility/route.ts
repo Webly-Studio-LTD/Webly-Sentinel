@@ -7,7 +7,8 @@ export const runtime = "nodejs";
 export const maxDuration = 90;
 export const dynamic = "force-dynamic";
 
-export async function GET(_req: Request, { params }: { params: { siteId: string } }) {
+export async function GET(_req: Request, props: { params: Promise<{ siteId: string }> }) {
+  const params = await props.params;
   const user = await currentUser();
   if (!user) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
   const site = await clientCanAccess(user.id, params.siteId);
@@ -15,7 +16,8 @@ export async function GET(_req: Request, { params }: { params: { siteId: string 
   return NextResponse.json({ latest: await latestAiVisibility(site.id) });
 }
 
-export async function POST(_req: Request, { params }: { params: { siteId: string } }) {
+export async function POST(_req: Request, props: { params: Promise<{ siteId: string }> }) {
+  const params = await props.params;
   const user = await currentUser();
   if (!user) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
   const site = await clientCanAccess(user.id, params.siteId);

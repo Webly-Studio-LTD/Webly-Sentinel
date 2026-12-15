@@ -7,7 +7,8 @@ import { getTeardown, isDbConfigured } from "@/lib/db";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-export default async function ReportPage({ params }: { params: { id: string } }) {
+export default async function ReportPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   if (!isDbConfigured()) notFound();
 
   const row = await getTeardown(params.id).catch(() => null);

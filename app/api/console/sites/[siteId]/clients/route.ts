@@ -10,7 +10,8 @@ import { currentUser } from "@/lib/supabase/server";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-export async function GET(_req: Request, { params }: { params: { siteId: string } }) {
+export async function GET(_req: Request, props: { params: Promise<{ siteId: string }> }) {
+  const params = await props.params;
   const user = await currentUser();
   if (!user) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
   const site = await getSiteFor(user.id, params.siteId);
@@ -18,7 +19,8 @@ export async function GET(_req: Request, { params }: { params: { siteId: string 
   return NextResponse.json({ clients: await listSiteClients(site.id) });
 }
 
-export async function POST(req: Request, { params }: { params: { siteId: string } }) {
+export async function POST(req: Request, props: { params: Promise<{ siteId: string }> }) {
+  const params = await props.params;
   const user = await currentUser();
   if (!user) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
   const site = await getSiteFor(user.id, params.siteId);
@@ -39,7 +41,8 @@ export async function POST(req: Request, { params }: { params: { siteId: string 
   return NextResponse.json({ ok: true, clients: await listSiteClients(site.id) });
 }
 
-export async function DELETE(req: Request, { params }: { params: { siteId: string } }) {
+export async function DELETE(req: Request, props: { params: Promise<{ siteId: string }> }) {
+  const params = await props.params;
   const user = await currentUser();
   if (!user) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
   const site = await getSiteFor(user.id, params.siteId);

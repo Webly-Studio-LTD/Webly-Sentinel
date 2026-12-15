@@ -9,7 +9,8 @@ export const dynamic = "force-dynamic";
 
 const RANGES: Record<string, number> = { "28d": 28, "90d": 90, "12m": 365, "16m": 486 };
 
-export async function GET(req: Request, { params }: { params: { siteId: string } }) {
+export async function GET(req: Request, props: { params: Promise<{ siteId: string }> }) {
+  const params = await props.params;
   const user = await currentUser();
   if (!user) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
   const site = await clientCanAccess(user.id, params.siteId);

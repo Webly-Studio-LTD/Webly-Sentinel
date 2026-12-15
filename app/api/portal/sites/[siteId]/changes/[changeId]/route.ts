@@ -9,8 +9,9 @@ export const runtime = "nodejs";
 // site the client has been granted. Webly-git sites apply in-process.
 export async function PATCH(
   req: Request,
-  { params }: { params: { siteId: string; changeId: string } },
+  props: { params: Promise<{ siteId: string; changeId: string }> }
 ) {
+  const params = await props.params;
   const user = await currentUser();
   if (!user) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
   const site = await clientCanAccess(user.id, params.siteId);

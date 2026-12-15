@@ -10,7 +10,8 @@ export const runtime = "nodejs";
  *   autoApprove = true  → master_lock OFF (changes publish automatically)
  *   autoApprove = false → master_lock ON  (changes wait in their approvals)
  */
-export async function PATCH(req: Request, { params }: { params: { siteId: string } }) {
+export async function PATCH(req: Request, props: { params: Promise<{ siteId: string }> }) {
+  const params = await props.params;
   const user = await currentUser();
   if (!user) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
   const site = await clientCanAccess(user.id, params.siteId);

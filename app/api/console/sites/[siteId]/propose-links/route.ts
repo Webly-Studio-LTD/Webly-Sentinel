@@ -45,7 +45,8 @@ interface LinkProposal {
 }
 
 /** Crawl the site, find orphans + anchor opportunities, queue link insertions. */
-export async function POST(_req: Request, { params }: { params: { siteId: string } }) {
+export async function POST(_req: Request, props: { params: Promise<{ siteId: string }> }) {
+  const params = await props.params;
   const user = await currentUser();
   if (!user) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
   const site = await getSiteFor(user.id, params.siteId);

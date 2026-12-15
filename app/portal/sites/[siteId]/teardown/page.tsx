@@ -6,7 +6,8 @@ import { requireClientSite } from "@/lib/portal-helpers";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-export default async function PortalTeardown({ params }: { params: { siteId: string } }) {
+export default async function PortalTeardown(props: { params: Promise<{ siteId: string }> }) {
+  const params = await props.params;
   const { site } = await requireClientSite(params.siteId);
   const teardown = await latestSiteTeardown(site.id);
 

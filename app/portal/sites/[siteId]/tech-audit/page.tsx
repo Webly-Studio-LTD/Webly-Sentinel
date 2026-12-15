@@ -5,7 +5,8 @@ import { requireClientSite } from "@/lib/portal-helpers";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-export default async function PortalTechAudit({ params }: { params: { siteId: string } }) {
+export default async function PortalTechAudit(props: { params: Promise<{ siteId: string }> }) {
+  const params = await props.params;
   const { site } = await requireClientSite(params.siteId);
   const latest = await latestTechAudit(site.id);
 

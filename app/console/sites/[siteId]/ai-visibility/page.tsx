@@ -5,7 +5,8 @@ import { requireSite } from "@/lib/console-helpers";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-export default async function AiVisibilitySection({ params }: { params: { siteId: string } }) {
+export default async function AiVisibilitySection(props: { params: Promise<{ siteId: string }> }) {
+  const params = await props.params;
   const { site } = await requireSite(params.siteId);
   const latest = await latestAiVisibility(site.id);
 
