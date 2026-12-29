@@ -203,11 +203,15 @@ const hostOf = (url: string) => url.replace(/^https?:\/\//, "").replace(/\/.*$/,
 /** No new site is started after this long, so the run ends with its own report, not ALICE's time limit. */
 const WRITE_DEADLINE_MS = 30 * 60_000;
 
-/** A reason short enough for a text. A failed CLI call's message is mostly the prompt it was given. */
+/** A reason short enough for a text. */
 const shortReason = (r?: string) =>
   !r
     ? "no reason given"
-    : r.replace(/\s+/g, " ").replace(/Claude CLI (failed|not found).*$/, `Claude couldn't run on this Mac${/ETIMEDOUT|SIGTERM|timed out/i.test(r) ? " (it timed out)" : ""}`).slice(0, 160);
+    : r
+        .replace(/\s+/g, " ")
+        .replace(/Claude CLI not found.*$/, "Claude Code isn't installed on this Mac")
+        .replace(/Claude CLI failed: /, "Claude couldn't run: ")
+        .slice(0, 160);
 
 /** One post a due site a day, fact-checked first. See the header for why it skips. */
 async function writeDue(live: boolean): Promise<number> {
