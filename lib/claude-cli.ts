@@ -19,6 +19,24 @@ function cleanEnv(): NodeJS.ProcessEnv {
   return env;
 }
 
+/**
+ * Why a call failed, in a line. Node's own message is "Command failed: claude -p"
+ * followed by the whole prompt, which hid the reason (28 Dec 2026: an expired
+ * sign-in was reported as the start of the prompt). The CLI prints its reason as
+ * its answer; what it prints to stderr can be a warning about something else.
+ */
+export function cliReason(err: unknown): string {
+  const e = err as { killed?: boolean; code?: unknown; stdout?: unknown; stderr?: unknown; cmd?: unknown; message?: unknown };
+  if (e?.killed) return "it timed out";
+  const printed = [e?.stdout, e?.stderr].map((t) => String(t ?? "").replace(/\s+/g, " ").trim());
+  const said = printed.find(Boolean) ?? "";
+  if (/not logged in|login reached its time limit|please run \/login/i.test(said)) return "its sign-in on this Mac has run out (run claude auth login)";
+  if (said) return said.slice(0, 200);
+  // No output, and the message isn't the command line with the prompt in it.
+  if (!e?.cmd && e?.message) return String(e.message).slice(0, 200);
+  return `it stopped with code ${String(e?.code ?? "unknown")} and gave no reason`;
+}
+
 export async function callClaudeCli(system: string, user: string): Promise<string> {
   // -p (print) mode has no separate system-prompt channel across all CLI
   // versions, so fold the system prompt into the top of the prompt.
@@ -46,9 +64,7 @@ export async function callClaudeCli(system: string, user: string): Promise<strin
         lastError = err;
         continue;
       }
-      throw new Error(
-        `Claude CLI failed: ${err instanceof Error ? err.message.slice(0, 300) : "unknown error"}`,
-      );
+      throw new Error(`Claude CLI failed: ${cliReason(err)}`);
     }
   }
   throw new Error(
